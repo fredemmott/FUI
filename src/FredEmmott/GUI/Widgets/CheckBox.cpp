@@ -15,6 +15,8 @@
 #endif
 
 #ifdef FUI_ENABLE_SKIA
+#include <skia/core/SkPathBuilder.h>
+
 #include "FredEmmott/GUI/SkiaRenderer.hpp"
 #endif
 
@@ -376,7 +378,7 @@ void CheckBoxGlyph::PaintOwnContent(
 
   const auto length = GetPartialStrokeLength(now);
 
-  SkPath path;
+  SkPathBuilder path;
   path.moveTo(P1.mX, P1.mY);
   if (length < L12) {
     const auto [x, y] = P1 + (L12_Unit * length);
@@ -386,7 +388,7 @@ void CheckBoxGlyph::PaintOwnContent(
     const auto [x, y] = P2 + (L23_Unit * (length - L12));
     path.lineTo(x, y);
   }
-  canvas->drawPath(path, paint);
+  canvas->drawPath(path.detach(), paint);
 }
 
 const SkPath& CheckBoxGlyph::GetCompleteSkiaPath() const {
@@ -394,9 +396,11 @@ const SkPath& CheckBoxGlyph::GetCompleteSkiaPath() const {
   if (!p.isEmpty()) {
     return p;
   }
-  p.moveTo(P1.mX, P1.mY);
-  p.lineTo(P2.mX, P2.mY);
-  p.lineTo(P3.mX, P3.mY);
+  SkPathBuilder b;
+  b.moveTo(P1.mX, P1.mY);
+  b.lineTo(P2.mX, P2.mY);
+  b.lineTo(P3.mX, P3.mY);
+  p = b.detach();
   return p;
 }
 #endif

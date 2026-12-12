@@ -3,7 +3,7 @@
 
 #include <skia/core/SkMatrix.h>
 #include <skia/core/SkRect.h>
-#include <skia/effects/SkGradientShader.h>
+#include <skia/effects/SkGradient.h>
 
 #include "LinearGradientBrush.hpp"
 
@@ -44,10 +44,10 @@ void LinearGradientBrush::InitializeSkiaShader() {
   auto& [shader, scaleMatrix] = *mSkiaCache;
 
   std::vector<float> positions;
-  std::vector<SkColor> colors;
+  std::vector<SkColor4f> colors;
   for (auto&& [pos, color]: mStops) {
     positions.push_back(pos);
-    colors.push_back(color.as<SkColor>());
+    colors.push_back(color.as<SkColor4f>());
   }
   const auto xRange = (mEnd.mX - mStart.mX);
   const auto yRange = (mEnd.mY - mStart.mY);
@@ -67,8 +67,16 @@ void LinearGradientBrush::InitializeSkiaShader() {
     mScaleTransform.mScaleX, mScaleTransform.mScaleY, centerX, centerY);
   const SkPoint ends[] = {{mStart.mX, mStart.mY}, {mEnd.mX, mEnd.mY}};
 
-  shader = SkGradientShader::MakeLinear(
-    ends, colors.data(), positions.data(), mStops.size(), SkTileMode::kClamp);
+  const SkGradient gradient {
+    SkGradient::Colors {
+      colors,
+      positions,
+      SkTileMode::kClamp,
+    },
+    SkGradient::Interpolation {},
+  };
+
+  shader = SkShaders::LinearGradient(ends, gradient);
 }
 
 }// namespace FredEmmott::GUI

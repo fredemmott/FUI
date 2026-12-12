@@ -33,6 +33,8 @@ struct is_native_color_t : std::false_type {};
 #ifdef FUI_ENABLE_SKIA
 template <>
 struct is_native_color_t<SkColor> : std::true_type {};
+template <>
+struct is_native_color_t<SkColor4f> : std::true_type {};
 #endif
 
 #ifdef FUI_ENABLE_DIRECT2D
@@ -51,6 +53,7 @@ class ColorConstant final {
   FromRGBA128F(const float r, const float g, const float b, const float a) {
     ColorConstant ret {};
 #ifdef FUI_ENABLE_SKIA
+    ret.mSkia4f = {r, g, b, a};
     ret.mSkia = SkColorSetARGB(
       static_cast<uint8_t>(std::round(a * 255)),
       static_cast<uint8_t>(std::round(r * 255)),
@@ -78,6 +81,7 @@ class ColorConstant final {
     ColorConstant ret {};
 #ifdef FUI_ENABLE_SKIA
     ret.mSkia = SkColorSetARGB(a, r, g, b);
+    ret.mSkia4f = {r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f};
 #else
     ret.mBGRA32 = std::bit_cast<uint32_t>(std::array<uint8_t, 4> {b, g, r, a});
 #endif
@@ -124,10 +128,10 @@ class ColorConstant final {
     return std::tuple {mD2D.r, mD2D.g, mD2D.b, mD2D.a};
 #elifdef FUI_ENABLE_SKIA
     return std::tuple {
-      SkColorGetR(mSkia) / 255.0f,
-      SkColorGetG(mSkia) / 255.0f,
-      SkColorGetB(mSkia) / 255.0f,
-      SkColorGetA(mSkia) / 255.0f,
+      mSkia4f.fR,
+      mSkia4f.fG,
+      mSkia4f.fB,
+      mSkia4f.fA,
     };
 #endif
   }
@@ -179,6 +183,9 @@ class ColorConstant final {
     if constexpr (std::same_as<T, SkColor>) {
       return mSkia;
     }
+    if constexpr (std::same_as<T, SkColor4f>) {
+      return mSkia4f;
+    }
 #endif
 #ifdef FUI_ENABLE_DIRECT2D
     if constexpr (std::same_as<T, D2D1_COLOR_F>) {
@@ -191,6 +198,7 @@ class ColorConstant final {
  private:
 #ifdef FUI_ENABLE_SKIA
   SkColor mSkia {};
+  SkColor4f mSkia4f {};
   static_assert(std::endian::native == std::endian::little);
   // Equivalently...
   static_assert(SkColorSetARGB(0, 0xff, 0, 0) == 0x00ff0000);

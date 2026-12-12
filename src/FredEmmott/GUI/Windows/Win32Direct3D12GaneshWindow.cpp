@@ -6,6 +6,14 @@
 #include <d3d11_4.h>
 #include <dwmapi.h>
 #include <skia/core/SkColorSpace.h>
+#include <skia/gpu/ganesh/GrBackendSemaphore.h>
+#include <skia/gpu/ganesh/GrBackendSurface.h>
+#include <skia/gpu/ganesh/GrDirectContext.h>
+#include <skia/gpu/ganesh/SkSurfaceGanesh.h>
+#include <skia/gpu/ganesh/d3d/GrD3DBackendContext.h>
+#include <skia/gpu/ganesh/d3d/GrD3DBackendSemaphore.h>
+#include <skia/gpu/ganesh/d3d/GrD3DBackendSurface.h>
+#include <skia/gpu/ganesh/d3d/GrD3DDirectContext.h>
 #include <wil/win32_helpers.h>
 
 #include <FredEmmott/GUI/SkiaRenderer.hpp>
@@ -20,20 +28,6 @@
 
 #include "FredEmmott/GUI/detail/renderer_detail.hpp"
 #include "FredEmmott/GUI/detail/win32_detail/CopySoftwareBitmap.hpp"
-
-#if __has_include(<skia/gpu/ganesh/GrDirectContext.h>)
-#include <skia/gpu/ganesh/GrBackendSemaphore.h>
-#include <skia/gpu/ganesh/GrBackendSurface.h>
-#include <skia/gpu/ganesh/GrDirectContext.h>
-#include <skia/gpu/ganesh/SkSurfaceGanesh.h>
-#include <skia/gpu/ganesh/d3d/GrD3DBackendContext.h>
-#else
-#include <skia/gpu/GrBackendSemaphore.h>
-#include <skia/gpu/GrBackendSurface.h>
-#include <skia/gpu/GrDirectContext.h>
-#include <skia/gpu/d3d/GrD3DBackendContext.h>
-#include <skia/gpu/ganesh/SkSurfaceGanesh.h>
-#endif
 
 namespace FredEmmott::GUI {
 namespace {
@@ -226,7 +220,7 @@ Win32Direct3D12GaneshWindow::SharedResources::Get(IDXGIFactory4* dxgiFactory) {
   skiaD3DContext.fAdapter.retain(ret->mDXGIAdapter.get());
   skiaD3DContext.fDevice.retain(ret->mD3DDevice.get());
   skiaD3DContext.fQueue.retain(ret->mD3DCommandQueue.get());
-  ret->mSkContext = GrDirectContext::MakeDirect3D(skiaD3DContext);
+  ret->mSkContext = GrDirectContexts::MakeD3D(skiaD3DContext);
 
   UINT d3d11Flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
   if constexpr (Config::Debug) {
@@ -383,7 +377,7 @@ void Win32Direct3D12GaneshWindow::CreateRenderTargets() {
   // or Release() will be made', and this is true as far as the *constructor* is
   // called; however, the *destructor* will call `Release()`
   backBufferInfo.fResource->AddRef();
-  GrBackendRenderTarget backBufferRT(
+  const auto backBufferRT = GrBackendRenderTargets::MakeD3D(
     static_cast<int>(desc.Width),
     static_cast<int>(desc.Height),
     backBufferInfo);
@@ -404,8 +398,7 @@ void Win32Direct3D12GaneshWindow::AfterPaintFrame(
   GrD3DFenceInfo fenceInfo {};
   fenceInfo.fFence.retain(mD3DFence.get());
   fenceInfo.fValue = mFrame.mFenceValue;
-  GrBackendSemaphore flushSemaphore;
-  flushSemaphore.initDirect3D(fenceInfo);
+  auto flushSemaphore = GrBackendSemaphores::MakeD3D(fenceInfo);
 
   mSkContext->flush(
     mFrame.mSkSurface.get(),

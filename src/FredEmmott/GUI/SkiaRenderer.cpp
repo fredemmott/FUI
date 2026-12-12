@@ -22,6 +22,10 @@
 #include "detail/win32_detail.hpp"
 #endif
 
+#include <skia/core/SkPathBuilder.h>
+#include <skia/gpu/ganesh/d3d/GrD3DBackendSemaphore.h>
+#include <skia/gpu/ganesh/d3d/GrD3DBackendSurface.h>
+
 namespace FredEmmott::GUI {
 
 namespace {
@@ -212,7 +216,7 @@ void SkiaRenderer::StrokeRoundedRect(
     return;
   }
 
-  SkPath path;
+  SkPathBuilder path;
   bool attached = false;
   const auto MoveOrLineTo = [&](const Point& point) {
     if (std::exchange(attached, true)) {
@@ -321,7 +325,7 @@ void SkiaRenderer::StrokeRoundedRect(
       false);
   }
 
-  mCanvas->drawPath(path, paint);
+  mCanvas->drawPath(path.detach(), paint);
 }
 
 void SkiaRenderer::StrokeArc(
@@ -420,7 +424,7 @@ std::unique_ptr<ImportedTexture> SkiaRenderer::ImportTexture(
           "Unsupported DXGI format: {}", std::to_underlying(d3dDesc.Format)));
   }
 
-  const GrD3DTextureResourceInfo skiaDesc {
+  const GrD3DTextureResourceInfo grDesc {
     // AdoptTextureFrom() takes ownership of the texture
     texture.detach(),
     /* alloc = */ nullptr,
@@ -430,15 +434,16 @@ std::unique_ptr<ImportedTexture> SkiaRenderer::ImportTexture(
     d3dDesc.MipLevels,
     d3dDesc.SampleDesc.Quality,
   };
+  const auto grTexture = GrBackendTextures::MakeD3D(
+    static_cast<int>(d3dDesc.Width),
+    static_cast<int>(d3dDesc.Height),
+    grDesc,
+    "Imported from D3D12 to Skia");
 
-  const GrBackendTexture skiaTexture(d3dDesc.Width, d3dDesc.Height, skiaDesc);
   ret->mSkiaImage = SkImages::AdoptTextureFrom(
-    mNativeDevice.mSkiaContext,
-    skiaTexture,
-    kTopLeft_GrSurfaceOrigin,
-    colorType);
+    mNativeDevice.mSkiaContext, grTexture, kTopLeft_GrSurfaceOrigin, colorType);
 
-  return std::move(ret);
+  return ret;
 }
 
 std::unique_ptr<ImportedFence> SkiaRenderer::ImportFence(
@@ -473,8 +478,7 @@ void SkiaRenderer::DrawTexture(
 
 #ifdef _WIN32
     fence->fValue = fenceValue;
-    GrBackendSemaphore semaphore;
-    semaphore.initDirect3D(*fence);
+    const auto semaphore = GrBackendSemaphores::MakeD3D(*fence);
     mNativeDevice.mSkiaContext->wait(1, &semaphore, false);
 #endif
   }
