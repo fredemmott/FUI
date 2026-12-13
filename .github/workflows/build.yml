@@ -88,6 +88,14 @@ jobs:
             -Name GitHubPackages `
             -UserName "${{ env.NUGET_USERNAME }}" `
             -Password "${{ secrets.GITHUB_TOKEN }}"
+      - name: Remove standalone LLVM from PATH
+        # GitHub Actions runners include another LLVM - not just the one that is included with Visual Studio.
+        #
+        # This can be older than the Microsoft STL requires.
+        shell: pwsh
+        run: |
+          $filteredPath = ($env:PATH -split ';' | Where-Object { $_ -and ($_ -notlike 'C:\Program Files\LLVM*') }) -join ';'
+          "PATH=$filteredPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Configure
         shell: pwsh
         run: |
