@@ -89,7 +89,7 @@ class LinearGradientBrush final {
 #ifdef FUI_ENABLE_SKIA
   struct SkiaCache {
     sk_sp<SkShader> mShader;
-    SkMatrix mScaleMatrix {};
+    SkMatrix mScaleMatrix;
     bool operator==(const SkiaCache&) const noexcept = default;
   };
   std::optional<SkiaCache> mSkiaCache;
