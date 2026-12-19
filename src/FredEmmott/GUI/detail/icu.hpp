@@ -12,9 +12,10 @@
 #include <unicode/ubrk.h>
 #include <unicode/unum.h>
 #include <unicode/utext.h>
-#elif defined(NTDDI_VERSION) && NTDDI_VERSION >= NTDDI_WIN10_RS2
+#elif defined(NTDDI_VERSION)
 // Use ICU from the Windows SDK
-static_assert(FredEmmott::GUI::Config::MinimumWindowsTarget >= NTDDI_VERSION);
+static_assert(FredEmmott::GUI::Config::MinimumWindowsTarget >= NTDDI_WIN10_RS2);
+static_assert(NTDDI_VERSION >= FredEmmott::GUI::Config::MinimumWindowsTarget);
 #include <icucommon.h>
 #include <icui18n.h>
 #else
