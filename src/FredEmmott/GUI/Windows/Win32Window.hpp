@@ -97,7 +97,7 @@ class Win32Window : public Window {
     HINSTANCE hPrevInstance,
     LPWSTR lpCmdLine,
     int nCmdShow,
-    void (*appTick)(Win32Window&),
+    std::move_only_function<void(Win32Window&)> appTick,
     const WindowOptions& windowOptions = {},
     const WinMainOptions& options = {});
 

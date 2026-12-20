@@ -279,7 +279,7 @@ int Win32Window::WinMain(
   [[maybe_unused]] HINSTANCE hPrevInstance,
   [[maybe_unused]] LPWSTR lpCmdLine,
   int nCmdShow,
-  void (*appTick)(Win32Window&),
+  std::move_only_function<void(Win32Window&)> appTick,
   const WindowOptions& windowOptions,
   const WinMainOptions& options) {
   // Some launchers (e.g. debuggers) expect to be able to observe or stop

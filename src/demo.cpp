@@ -463,7 +463,7 @@ int WINAPI wWinMain(
     hPrevInstance,
     lpCmdLine,
     nCmdShow,
-    [](fui::Win32Window& window) { AppTick(window); },
+    &AppTick,
     {
       .mTitle = "Initial Window Title",
       .mHorizontalResizeMode = fui::Window::ResizeMode::AllowGrow,
