@@ -48,13 +48,12 @@ class Win32Window;
 
 struct WinMainOptions {
   struct Hooks {
-    void (*mBeforeWindow)() {nullptr};
-    std::unique_ptr<Win32Window> (*mCreateWindow)(
-      HINSTANCE instance,
-      UINT showCommand,
-      const WindowOptions&) {nullptr};
-    void (*mBeforeMainLoop)(Win32Window&) {nullptr};
-    void (*mAfterMainLoop)(Win32Window&, int exitCode) {nullptr};
+    std::move_only_function<void()> mBeforeWindow;
+    std::move_only_function<std::unique_ptr<
+      Win32Window>(HINSTANCE instance, UINT showCommand, const WindowOptions&)>
+      mCreateWindow;
+    std::move_only_function<void(Win32Window&)> mBeforeMainLoop;
+    std::move_only_function<void(Win32Window&, int exitCode)> mAfterMainLoop;
   };
 
   enum class COMMode {
@@ -99,7 +98,7 @@ class Win32Window : public Window {
     int nCmdShow,
     std::move_only_function<void(Win32Window&)> appTick,
     const WindowOptions& windowOptions = {},
-    const WinMainOptions& options = {});
+    WinMainOptions options = {});
 
   ~Win32Window() override;
 

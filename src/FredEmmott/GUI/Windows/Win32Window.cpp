@@ -281,20 +281,20 @@ int Win32Window::WinMain(
   int nCmdShow,
   std::move_only_function<void(Win32Window&)> appTick,
   const WindowOptions& windowOptions,
-  const WinMainOptions& options) {
+  WinMainOptions options) {
   // Some launchers (e.g. debuggers) expect to be able to observe or stop
   // the process via the console
   std::ignore = AttachConsole(ATTACH_PARENT_PROCESS);
 
   void (*comCleanupFun)() {nullptr};
-  const auto cleanupCOM = felly::scope_exit([options, &comCleanupFun]() {
-    if (
-      comCleanupFun
-      && options.mCOMCleanupMode
-        == WinMainOptions::COMCleanupMode::Uninitialize) {
-      comCleanupFun();
-    }
-  });
+  const auto cleanupCOM = felly::scope_exit(
+    [cleanupMode = options.mCOMCleanupMode, &comCleanupFun]() {
+      if (
+        comCleanupFun
+        && cleanupMode == WinMainOptions::COMCleanupMode::Uninitialize) {
+        comCleanupFun();
+      }
+    });
 
   using COMMode = WinMainOptions::COMMode;
   switch (options.mCOMMode) {
@@ -388,8 +388,8 @@ void Win32Window::CreateNativeWindow() {
     .lpszClassName = className.c_str(),
   };
   if (!RegisterClassW(&wc)) {
-    if (const auto error = GetLastError();
-        error != ERROR_CLASS_ALREADY_EXISTS) {
+    if (
+      const auto error = GetLastError(); error != ERROR_CLASS_ALREADY_EXISTS) {
       ThrowHResult(HRESULT_FROM_WIN32(error));
     }
   }
@@ -1049,8 +1049,8 @@ Win32Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     throw std::logic_error("hwnd mismatch");
   }
 
-  if (LRESULT result {};
-      DwmDefWindowProc(hwnd, uMsg, wParam, lParam, &result)) {
+  if (
+    LRESULT result {}; DwmDefWindowProc(hwnd, uMsg, wParam, lParam, &result)) {
     return result;
   }
 
@@ -1660,8 +1660,8 @@ void Win32Window::WaitFrameImpl(
     std::back_inserter(handles));
   handles.push_back(mWaitFrameInterruptEvent.get());
 
-  if (const auto now = clock::now();
-      until != time_point::max() && until > now) {
+  if (
+    const auto now = clock::now(); until != time_point::max() && until > now) {
     /* Using SetWaitableTimer because the standard timeout isn't high enough
      * resolution to maintain a reasonable approximation of 60hz.
      *
