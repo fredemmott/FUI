@@ -59,7 +59,7 @@ using NavigationViewResult = Result<
   void,
   immediate_detail::NavigationViewResultMixin>;
 
-template <selectable_key T>
+template <selectable_key_storage T>
 NavigationViewResult BeginNavigationView(
   T* selectedKey,
   const ID id = ID {std::source_location::current()}) {
@@ -129,7 +129,8 @@ NavigationViewItemResult BeginNavigationViewItem(
         ->SetIcon(icon)
         ->SetText(label);
 
-  const auto selectedThisFrame = SelectionManager<T>::BeginItem(key, w);
+  using TS = selectable_key_storage_t<std::decay_t<T>>;
+  const auto selectedThisFrame = SelectionManager<TS>::BeginItem(key, w);
   if (!w->IsSelected()) {
     return {w, false};
   }

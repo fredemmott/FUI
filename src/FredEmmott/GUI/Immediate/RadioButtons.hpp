@@ -29,7 +29,7 @@ void EndRadioButtons();
  * - it sets the flexbox gap property correctly
  * - optionally, it adds a header with the correct margin.
  */
-template <selectable_key T>
+template <selectable_key_storage T>
 Result<&EndRadioButtons> BeginRadioButtons(
   T* const selectedKey,
   const std::string_view title = {},

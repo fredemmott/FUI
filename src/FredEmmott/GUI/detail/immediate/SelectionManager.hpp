@@ -7,7 +7,7 @@
 
 namespace FredEmmott::GUI::Immediate::immediate_detail {
 
-template <selectable_key T>
+template <selectable_key_storage T>
 class SelectionManager : public Widgets::Context {
  public:
   [[nodiscard]]
@@ -83,8 +83,9 @@ class SelectionManager : public Widgets::Context {
       return;
     }
 
-    if (const auto it = std::ranges::find(items, *state, &Item::mKey);
-        it != items.end()) {
+    if (
+      const auto it = std::ranges::find(items, *state, &Item::mKey);
+      it != items.end()) {
       mSelectedKey = it->mKey;
       it->mItem->Select();
       std::ignore = it->mItem->ConsumeWasSelected();
@@ -118,14 +119,16 @@ class SelectionManager : public Widgets::Context {
     Get(container).BeginContainer(state);
   }
 
+  template <selectable_key U>
+    requires std::same_as<T, selectable_key_storage_t<std::decay_t<U>>>
   [[nodiscard]]
-  static bool BeginItem(const T& key, Widgets::ISelectionItem* item) {
+  static bool BeginItem(const U& key, Widgets::ISelectionItem* item) {
     auto& self = *item->GetSelectionContainer()
                     ->GetWidget()
                     ->GetContext<SelectionManager<T>>();
     const auto widget = item->GetWidget();
     const auto ctx = widget->GetOrCreateContext<ItemContext>();
-    ctx->mKey = key;
+    ctx->mKey = selectable_key_traits<std::decay_t<U>>::to_key(key);
     const auto idx = self.mNextIndex++;
 
     if (idx < self.mAllKeys.size()) {

@@ -15,25 +15,43 @@ concept hashable = requires(T v) {
   { std::hash<T> {}(v) } -> std::convertible_to<std::size_t>;
 };
 
+class ID;
+
+template <class T>
+struct id_traits {
+  static auto to_id(const T&) noexcept = delete;
+};
+
+template <class T>
+concept has_make_id = requires(const T& v) {
+  { id_traits<std::decay_t<T>>::to_id(v) } -> std::convertible_to<ID>;
+};
+
 class ID final {
  public:
   using value_type = uint64_t;
   ID() = delete;
 
-  template <size_t N>
-  explicit constexpr ID(const char (&id)[N])
-    : ID(std::string_view {id, N - 1}) {}
-
-  explicit constexpr ID(const std::convertible_to<value_type> auto id)
-    : mID(id) {}
-
-  template <hashable T>
-    requires(!std::convertible_to<T, value_type>)
-  explicit constexpr ID(const T& id) : mID(std::hash<T> {}(id)) {}
+  explicit constexpr ID(const has_make_id auto& id)
+    : ID(id_traits<std::decay_t<decltype(id)>>::to_id(id)) {}
 
   explicit constexpr ID(const std::source_location& location);
 
   explicit constexpr ID(const std::string_view string) : mID(Hash(string)) {}
+
+  template <size_t N>
+  explicit constexpr ID(const char (&id)[N])
+    : ID(std::string_view {id, N - 1}) {}
+
+  explicit constexpr ID(const std::integral auto id)
+    : mID(static_cast<value_type>(id)) {}
+  template <class T>
+    requires std::is_enum_v<T> && (!has_make_id<T>)
+  explicit constexpr ID(const T value) : mID(static_cast<value_type>(value)) {}
+
+  template <hashable T>
+    requires(!std::integral<T>) && (!has_make_id<T>) && (!std::is_enum_v<T>)
+  explicit constexpr ID(const T& id) : mID(std::hash<T> {}(id)) {}
 
   template <class... TArgs>
     requires(sizeof...(TArgs) > 0)
