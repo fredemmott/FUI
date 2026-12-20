@@ -32,7 +32,8 @@ RadioButtonResult<&EndRadioButton, void> BeginRadioButton(
   FUI_ASSERT(clicked);
   using namespace immediate_detail;
   const auto widget = BeginWidget<Widgets::RadioButton>(id);
-  *clicked = SelectionManager<T>::BeginItem(key, widget);
+  using TS = selectable_key_storage_t<std::decay_t<T>>;
+  *clicked = SelectionManager<TS>::BeginItem(key, widget);
   return widget;
 }
 
