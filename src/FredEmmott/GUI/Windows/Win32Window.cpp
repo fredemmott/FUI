@@ -318,9 +318,18 @@ int Win32Window::WinMain(
 
   std::unique_ptr<Win32Window> window;
   if (options.mHooks.mCreateWindow) {
-    window = options.mHooks.mCreateWindow(hInstance, nCmdShow, windowOptions);
+    auto expected
+      = options.mHooks.mCreateWindow(hInstance, nCmdShow, windowOptions);
+    if (!expected) {
+      return expected.error();
+    }
+    window = std::move(*expected);
   } else {
     window = CreateAny(hInstance, nCmdShow, windowOptions);
+  }
+
+  if (!window) {
+    return EXIT_FAILURE;
   }
 
   if (options.mHooks.mBeforeMainLoop) {

@@ -13,6 +13,7 @@
 #include <FredEmmott/GUI/Point.hpp>
 #include <FredEmmott/GUI/Window.hpp>
 #include <chrono>
+#include <expected>
 #include <optional>
 
 namespace FredEmmott::GUI::Widgets {
@@ -49,8 +50,10 @@ class Win32Window;
 struct WinMainOptions {
   struct Hooks {
     std::move_only_function<void()> mBeforeWindow;
-    std::move_only_function<std::unique_ptr<
-      Win32Window>(HINSTANCE instance, UINT showCommand, const WindowOptions&)>
+    std::move_only_function<std::expected<std::unique_ptr<Win32Window>, int>(
+      HINSTANCE instance,
+      UINT showCommand,
+      const WindowOptions&)>
       mCreateWindow;
     std::move_only_function<void(Win32Window&)> mBeforeMainLoop;
     std::move_only_function<void(Win32Window&, int exitCode)> mAfterMainLoop;
