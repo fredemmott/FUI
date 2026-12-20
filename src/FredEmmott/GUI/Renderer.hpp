@@ -40,6 +40,8 @@ struct ImportedTexture {
  */
 struct ImportedFence {
   virtual ~ImportedFence() = default;
+  /// Wait (on CPU) for the fence to reach the specified value
+  virtual void Wait(uint64_t value) = 0;
 };
 
 struct GPUCompletionFlag {

@@ -38,10 +38,20 @@ struct ImportedSkiaTexture : ImportedTexture {
 struct ImportedSkiaFence : ImportedFence {
   ~ImportedSkiaFence() override = default;
 
+  void Wait(uint64_t value) override;
+
 #ifdef _WIN32
   GrD3DFenceInfo mSkiaFence {};
 #endif
 };
+
+void ImportedSkiaFence::Wait(uint64_t value) {
+#ifndef _WIN32
+#error "ImportedSkiaFence::WaitOnCPU is not implemented"
+#endif
+  // A null event handle makes this a blocking wait
+  std::ignore = mSkiaFence.fFence->SetEventOnCompletion(value, nullptr);
+}
 
 SkPaint::Cap GetSkiaStrokeCap(const StrokeCap cap) {
   using enum StrokeCap;

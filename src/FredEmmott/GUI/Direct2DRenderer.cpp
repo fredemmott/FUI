@@ -41,7 +41,13 @@ struct ImportedDirect2DTexture : ImportedTexture {
 struct ImportedDirect3DFence : ImportedFence {
   ~ImportedDirect3DFence() override = default;
   wil::com_ptr<ID3D11Fence> mFence;
+  void Wait(uint64_t value) override;
 };
+
+void ImportedDirect3DFence::Wait(const uint64_t value) {
+  // A null event handle makes this a blocking wait
+  CheckHResult(mFence->SetEventOnCompletion(value, nullptr));
+}
 
 }// namespace
 
