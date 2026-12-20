@@ -161,7 +161,8 @@ NavigationViewItemResult BeginNavigationViewSettingsItem(
     = immediate_detail::ChildlessWidget<Widgets::NavigationViewSettingsItem>(id)
         ->SetText(label);
 
-  const auto selectedThisFrame = SelectionManager<T>::BeginItem(key, w);
+  using TS = selectable_key_storage_t<std::decay_t<T>>;
+  const auto selectedThisFrame = SelectionManager<TS>::BeginItem(key, w);
   if (!w->IsSelected()) {
     return {w, false};
   }
