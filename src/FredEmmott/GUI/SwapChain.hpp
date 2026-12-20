@@ -46,8 +46,10 @@ class SwapChain final {
   SwapChain& operator=(SwapChain&&) = default;
   ~SwapChain();
 
+  /// Begin a frame with the desired texture size in physical pixels.
+  /// Returns no frame for an empty size or an unavailable swapchain.
   [[nodiscard]]
-  std::optional<BeginFrameInfo> BeginFrame();
+  std::optional<BeginFrameInfo> BeginFrame(BasicSize<uint16_t> size);
   void EndFrame(const BeginFrameInfo&, const EndFrameInfo&);
 
   bool operator==(const SwapChain& other) const noexcept {

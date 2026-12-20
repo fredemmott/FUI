@@ -5,6 +5,8 @@
 
 #include <FredEmmott/GUI.hpp>
 #include <FredEmmott/GUI/detail/win32_detail.hpp>
+#include <condition_variable>
+#include <mutex>
 
 #include "demo.hpp"
 
@@ -123,36 +125,49 @@ struct TextureProducer {
   }
 };
 struct SwapChainPusher {
-  fui::SwapChain mSwapChain;
-  wil::unique_handle mFence {};
-  std::atomic<uint64_t> mFenceValue {};
-  bool mEarlySignal {false};
-
-  static constexpr fui::Size Size {128, 128};
-
-  SwapChainPusher(fui::SwapChain swapChain) : mSwapChain(std::move(swapChain)) {
+  SwapChainPusher() {
     mThread = std::jthread {std::bind_front(&SwapChainPusher::Run, this)};
-    mInterruptEvent.create();
   }
 
   ~SwapChainPusher() {
-    mThread.request_stop();
-    SetEvent(mInterruptEvent.get());
+    {
+      const std::unique_lock lock(mMutex);
+      mThread.request_stop();
+    }
+    mChanged.notify_all();
+    mThread.join();
   }
 
-  void SetSwapchain(fui::SwapChain swapChain) {
-    if (swapChain == mSwapChain) {
+  void SetState(
+    fui::SwapChain swapChain,
+    const fui::BasicSize<uint16_t> pixelSize,
+    const bool earlySignal) {
+    const std::unique_lock lock(mMutex);
+    if (
+      swapChain == mSwapChain && pixelSize == mPixelSize
+      && earlySignal == mEarlySignal) {
       return;
     }
-    const std::unique_lock lock(mMutex);
     mSwapChain = std::move(swapChain);
-    SetEvent(mInterruptEvent.get());
+    mPixelSize = pixelSize;
+    mEarlySignal = earlySignal;
+    ++mRevision;
+    mChanged.notify_all();
   }
 
  private:
-  std::jthread mThread;
   std::mutex mMutex;
-  wil::unique_event mInterruptEvent {};
+  std::condition_variable mChanged;
+  fui::SwapChain mSwapChain;
+  fui::BasicSize<uint16_t> mPixelSize {};
+  bool mEarlySignal {false};
+  uint64_t mRevision {};
+  wil::com_ptr<ID3D11Device5> mDevice;
+  wil::com_ptr<ID3D11DeviceContext4> mContext;
+  wil::com_ptr<ID3D11Fence> mFence;
+  wil::unique_handle mFenceHandle;
+  uint64_t mFenceValue {};
+  std::jthread mThread;
 
   void Run(const std::stop_token& stop) {
     using fui::win32_detail::CheckHResult;
@@ -173,87 +188,85 @@ struct SwapChainPusher {
       basicDevice.put(),
       nullptr,
       basicContext.put()));
-    const auto device = basicDevice.query<ID3D11Device5>();
-    const auto context = basicContext.query<ID3D11DeviceContext4>();
+    mDevice = basicDevice.query<ID3D11Device5>();
+    mContext = basicContext.query<ID3D11DeviceContext4>();
 
-    wil::com_ptr<ID3D11Fence> fence;
-    CheckHResult(device->CreateFence(
-      0, D3D11_FENCE_FLAG_SHARED, IID_PPV_ARGS(fence.put())));
-    CheckHResult(
-      fence->CreateSharedHandle(nullptr, GENERIC_ALL, nullptr, mFence.put()));
-    bool fenceIsNew = true;
+    CheckHResult(mDevice->CreateFence(
+      0, D3D11_FENCE_FLAG_SHARED, IID_PPV_ARGS(mFence.put())));
+    CheckHResult(mFence->CreateSharedHandle(
+      nullptr, GENERIC_ALL, nullptr, mFenceHandle.put()));
 
+    std::unique_lock lock(mMutex);
+    while (!stop.stop_requested()) {
+      auto swapChain = mSwapChain;
+      const auto pixelSize = mPixelSize;
+      const auto earlySignal = mEarlySignal;
+      const auto revision = mRevision;
+      lock.unlock();
+      const auto rendered
+        = Render(std::move(swapChain), pixelSize, earlySignal);
+      lock.lock();
+      if (!rendered) {
+        mChanged.wait(
+          lock, [&] { return stop.stop_requested() || mRevision != revision; });
+      } else {
+        mChanged.wait_for(lock, std::chrono::milliseconds(100), [&] {
+          return stop.stop_requested() || mRevision != revision;
+        });
+      }
+    }
+  }
+  bool Render(
+    fui::SwapChain swapChain,
+    const fui::BasicSize<uint16_t> pixelSize,
+    const bool earlySignal) {
+    const auto begin = swapChain.BeginFrame(pixelSize);
+    if (!begin) {
+      return false;
+    }
+
+    using fui::win32_detail::CheckHResult;
     static constexpr float Red[4] {1.f, 0.f, 0.f, 1.f};
     static constexpr float Green[4] {0.f, 1.f, 0.f, 1.f};
     static constexpr float White[4] {1.f, 1.f, 1.f, 1.f};
-    while (!stop.stop_requested()) {
-      std::unique_lock lock(mMutex);
+    wil::com_ptr<ID3D11Texture2D> texture;
+    CheckHResult(mDevice->OpenSharedResource1(
+      begin->mTexture, IID_PPV_ARGS(texture.put())));
+    wil::com_ptr<ID3D11RenderTargetView> rtv;
+    CheckHResult(
+      mDevice->CreateRenderTargetView(texture.get(), nullptr, rtv.put()));
 
-      const auto begin = [&] {
-        auto ret = mSwapChain.BeginFrame();
-        while (!(ret || stop.stop_requested())) {
-          lock.unlock();
-          const auto cancel = std::stop_callback(
-            stop, [&] { SetEvent(mInterruptEvent.get()); });
-          std::ignore = mInterruptEvent.wait();
-          lock.lock();
-          ret = mSwapChain.BeginFrame();
-        }
-        ResetEvent(mInterruptEvent.get());
-        return ret;
-      }();
-      if (stop.stop_requested()) {
-        return;
-      }
-      if (!begin) {
-        return;
-      }
+    ++mFenceValue;
+    const auto now = std::chrono::steady_clock::now();
+    const auto offset
+      = (std::chrono::duration_cast<std::chrono::milliseconds>(
+           now.time_since_epoch())
+           .count()
+         / 10)
+      % begin->mTextureSize.mWidth;
+    const D3D11_RECT line {
+      static_cast<LONG>(offset),
+      0,
+      static_cast<LONG>(offset + 1),
+      static_cast<LONG>(begin->mTextureSize.mHeight),
+    };
 
-      const auto start = std::chrono::steady_clock::now();
-      wil::com_ptr<ID3D11Texture2D> texture;
-      CheckHResult(device->OpenSharedResource1(
-        begin->mTexture, IID_PPV_ARGS(texture.put())));
-      wil::com_ptr<ID3D11RenderTargetView> rtv;
-      CheckHResult(
-        device->CreateRenderTargetView(texture.get(), nullptr, rtv.put()));
-
-      ++mFenceValue;
-
-      const auto offset
-        = (std::chrono::duration_cast<std::chrono::milliseconds>(
-             start.time_since_epoch())
-             .count()
-           / 10)
-        % std::llround(Size.mWidth);
-      const D3D11_RECT line {
-        static_cast<LONG>(offset),
-        0,
-        static_cast<LONG>(offset + 1),
-        static_cast<LONG>(Size.mHeight),
-      };
-
-      context->ClearRenderTargetView(rtv.get(), Red);
-      context->ClearView(rtv.get(), White, &line, 1);
-      if (mEarlySignal) {
-        CheckHResult(context->Signal(fence.get(), mFenceValue));
-      }
-      std::this_thread::sleep_for(std::chrono::milliseconds(1));
-      context->ClearRenderTargetView(rtv.get(), Green);
-      context->ClearView(rtv.get(), White, &line, 1);
-      if (!mEarlySignal) {
-        CheckHResult(context->Signal(fence.get(), mFenceValue));
-      }
-
-      const fui::SwapChain::EndFrameInfo end {
-        .mFence = mFence.get(),
-        .mFenceValue = mFenceValue,
-        .mFenceIsNew = std::exchange(fenceIsNew, false),
-      };
-      mSwapChain.EndFrame(*begin, end);
-
-      const auto elapsed = std::chrono::steady_clock::now() - start;
-      std::this_thread::sleep_for(std::chrono::milliseconds(100) - elapsed);
+    mContext->ClearRenderTargetView(rtv.get(), Red);
+    mContext->ClearView(rtv.get(), White, &line, 1);
+    const fui::SwapChain::EndFrameInfo end {
+      .mFence = mFenceHandle.get(),
+      .mFenceValue = mFenceValue,
+    };
+    if (earlySignal) {
+      CheckHResult(mContext->Signal(mFence.get(), mFenceValue));
     }
+    mContext->ClearRenderTargetView(rtv.get(), Green);
+    mContext->ClearView(rtv.get(), White, &line, 1);
+    if (!earlySignal) {
+      CheckHResult(mContext->Signal(mFence.get(), mFenceValue));
+    }
+    swapChain.EndFrame(*begin, end);
+    return true;
   }
 };
 
@@ -364,9 +377,10 @@ void demo_win32() {
     const auto card = BeginDemoCard().Scoped();
 
     static TextureProducer textureSource;
+    static bool earlySignal {false};
     textureSource.WaitUntilReady();
-    fuii::ToggleSwitch(&textureSource.mEarlySignal)
-      .Caption("Early fence signal");
+    fuii::ToggleSwitch(&earlySignal).Caption("Early fence signal");
+    textureSource.mEarlySignal = earlySignal;
     fuii::GPUTexture(
       fui::ImportedTexture::HandleKind::NTHandle,
       textureSource.mTexture.get(),
@@ -379,23 +393,28 @@ void demo_win32() {
           .Height(TextureProducer::Size.mHeight));
   }
 
+  static float panelWidth {128};
+  static float panelHeight {128};
   {
     fuii::Label("SwapChainPanel() - push from D3D11").Subtitle();
     const auto card = BeginDemoCard().Scoped();
 
     static bool active {false};
-    static TextureProducer textureSource;
+    static bool earlySignal {false};
     fuii::ToggleSwitch(&active).Caption("Active");
-    fuii::ToggleSwitch(&textureSource.mEarlySignal)
-      .Caption("Early fence signal");
-    fuii::SwapChainPanel([](const auto& swapChain) {
-      static SwapChainPusher swapChainPusher {{}};
-      swapChainPusher.SetSwapchain(active ? swapChain : fui::SwapChain {});
-      swapChainPusher.mEarlySignal = textureSource.mEarlySignal;
-    })
-      .Styled(
-        fui::Style()
-          .Width(SwapChainPusher::Size.mWidth)
-          .Height(SwapChainPusher::Size.mHeight));
+    fuii::ToggleSwitch(&earlySignal).Caption("Early fence signal");
+    fuii::HSlider(&panelWidth, 64, 512).Caption("Panel width");
+    fuii::HSlider(&panelHeight, 64, 512).Caption("Panel height");
+    fuii::SwapChainPanel()
+      .OnFrame(
+        [isActive = active, signalEarly = earlySignal](
+          fui::SwapChain swapChain, const fui::BasicSize<uint16_t> pixelSize) {
+          static SwapChainPusher swapChainPusher;
+          swapChainPusher.SetState(
+            isActive ? std::move(swapChain) : fui::SwapChain {},
+            pixelSize,
+            signalEarly);
+        })
+      .Styled(fui::Style().Width(panelWidth).Height(panelHeight));
   }
 }

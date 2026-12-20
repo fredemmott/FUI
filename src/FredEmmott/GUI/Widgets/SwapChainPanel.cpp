@@ -3,30 +3,21 @@
 
 #include "SwapChainPanel.hpp"
 
-#include <d3d11_3.h>
-
-#include <felly/guarded_data.hpp>
-#include <felly/numeric_cast.hpp>
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
 #include "FredEmmott/GUI/SwapChain_Resources.hpp"
 #include "FredEmmott/GUI/Window.hpp"
-#include "FredEmmott/GUI/detail/win32_detail.hpp"
 
 #ifdef FUI_ENABLE_DIRECT2D
 #include "FredEmmott/GUI/Direct2DRenderer.hpp"
 #endif
 #ifdef FUI_ENABLE_SKIA
-#include <d3d12.h>
-
 #include "FredEmmott/GUI/SkiaRenderer.hpp"
 #endif
 
 namespace FredEmmott::GUI::Widgets {
-
-namespace {
-using namespace win32_detail;
-constexpr auto SwapChainLength = 3;
-}// namespace
 
 SwapChainPanel::SwapChainPanel(Window* const window)
   : Widget(window, LiteralStyleClass {"SwapChainPanel"}, {}) {
@@ -36,168 +27,103 @@ SwapChainPanel::SwapChainPanel(Window* const window)
 
 SwapChainPanel::~SwapChainPanel() {
   mResources->mGuarded.lock()->mOwnerWindow = nullptr;
+  mResources->mReady.test_and_set();
+  mResources->mReady.notify_all();
 }
 
 SwapChain SwapChainPanel::GetSwapChain() const noexcept {
   return SwapChain {mResources};
 }
 
+void SwapChainPanel::SetFrameCallback(FrameCallback callback) {
+  mFrameCallback = std::move(callback);
+}
+
 void SwapChainPanel::PaintOwnContent(
   Renderer* renderer,
   const Rect& rect,
   const Style&) const {
-  const_cast<SwapChainPanel*>(this)->Init(renderer, rect.mSize);
+  const_cast<SwapChainPanel*>(this)->Init(renderer);
 
-  const auto lock = mResources->mGuarded.lock();
+  const auto physicalLength = [renderer](const float length) -> uint16_t {
+    const auto physical = renderer->GetPhysicalLength(length);
+    if (!std::isfinite(physical) || physical <= 0) {
+      return 0;
+    }
+    return static_cast<uint16_t>(std::min(
+      std::ceil(physical), static_cast<float>(std::numeric_limits<uint16_t>::max())));
+  };
+  const BasicSize<uint16_t> size {
+    physicalLength(rect.mSize.mWidth), physicalLength(rect.mSize.mHeight)};
+  if (mFrameCallback) {
+    mFrameCallback(GetSwapChain(), size);
+  }
+
+  auto lock = mResources->mGuarded.lock();
+  std::erase_if(lock->mTreadmill, [](const Resources::TreadmillEntry& entry) {
+    const auto producerComplete
+      = !entry.mFence || entry.mFence->HaveCompleted(entry.mFenceValue);
+    const auto rendererComplete
+      = !entry.mCompletionFlag || entry.mCompletionFlag->IsComplete();
+    return producerComplete && rendererComplete;
+  });
   if (!lock->mContent) {
     return;
   }
-  auto& content = *lock->mContent;
-
-  const auto r = mResources.get();
-  if (content.mFenceIsNew || content.mFenceHandle != r->mFenceHandle) {
-    r->mFenceHandle = content.mFenceHandle;
-    r->mFence = renderer->ImportFence(r->mFenceHandle);
+  auto& slot = lock->mTextures[lock->mContent->mTextureIndex];
+  if (!slot.mImportedTexture) {
+    slot.mImportedTexture = renderer->ImportTexture(
+      ImportedTexture::HandleKind::NTHandle,
+      slot.mTexture->GetSharedHandle());
+  }
+  if (!slot.mDrawFence) {
+    slot.mDrawFence = renderer->ImportFence(slot.mFenceHandle.get());
   }
   renderer->DrawTexture(
-    rect, rect, content.mTexture, r->mFence.get(), content.mFenceValue);
-  mResources->mCompletionFlag = renderer->GetGPUCompletionFlagForCurrentFrame();
+    Rect {Size {
+      static_cast<float>(slot.mSize.mWidth),
+      static_cast<float>(slot.mSize.mHeight)}},
+    rect, slot.mImportedTexture.get(), slot.mDrawFence.get(), slot.mFenceValue);
+  slot.mCompletionFlag = renderer->GetGPUCompletionFlagForCurrentFrame();
 }
 
-void SwapChainPanel::Init(Renderer* renderer, const Size& size) {
+void SwapChainPanel::Init(Renderer* renderer) {
   if (mResources && mResources->mReady.test()) {
     return;
   }
   const auto initialized =
 #ifdef FUI_ENABLE_DIRECT2D
-    InitD3D11(renderer, size) ||
+    InitD3D11(renderer) ||
 #endif
 #ifdef FUI_ENABLE_SKIA
-    InitSkia(renderer, size) ||
+    InitSkia(renderer) ||
 #endif
     false;
   FUI_ALWAYS_ASSERT(initialized);
+  {
+    auto guarded = mResources->mGuarded.lock();
+    guarded->mTextureFactory = renderer->GetTextureFactory();
+    FUI_ALWAYS_ASSERT(guarded->mTextureFactory);
+  }
   FUI_ALWAYS_ASSERT(!mResources->mReady.test_and_set());
   mResources->mReady.notify_all();
 }
 
 #ifdef FUI_ENABLE_DIRECT2D
-bool SwapChainPanel::InitD3D11(
-  ID3D11Device3* device,
-  Renderer* renderer,
-  const Size& size) {
-  const auto r = mResources.get();
-
-  r->mTextureSize = {
-    felly::numeric_cast<DWORD>(size.mWidth),
-    felly::numeric_cast<DWORD>(size.mHeight),
-  };
-
-  const D3D11_TEXTURE2D_DESC1 desc {
-    .Width = r->mTextureSize.mWidth,
-    .Height = r->mTextureSize.mHeight,
-    .MipLevels = 1,
-    .ArraySize = 1,
-    .Format = DXGI_FORMAT_B8G8R8A8_UNORM,
-    .SampleDesc = {1, 0},
-    .BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET,
-    .MiscFlags
-    = D3D11_RESOURCE_MISC_SHARED_NTHANDLE | D3D11_RESOURCE_MISC_SHARED,
-  };
-
-  wil::com_ptr<ID3D11DeviceContext> ctx;
-  device->GetImmediateContext(ctx.put());
-  static constexpr float Transparent[4] {0, 0, 0, 0};
-  for (auto i = 0; i < SwapChainLength; ++i) {
-    auto& texture = r->mD3D11.mTextures[i];
-    CheckHResult(device->CreateTexture2D1(&desc, nullptr, texture.put()));
-    wil::com_ptr<ID3D11RenderTargetView> rtv;
-    CheckHResult(
-      device->CreateRenderTargetView(texture.get(), nullptr, rtv.put()));
-    ctx->ClearRenderTargetView(rtv.get(), Transparent);
-    const auto resource = texture.query<IDXGIResource1>();
-    CheckHResult(resource->CreateSharedHandle(
-      nullptr,
-      DXGI_SHARED_RESOURCE_READ | DXGI_SHARED_RESOURCE_WRITE,
-      nullptr,
-      &r->mTextureHandles[i]));
-    r->mImportedTextures[i] = renderer->ImportTexture(
-      ImportedTexture::HandleKind::NTHandle, r->mTextureHandles[i]);
-  }
-
-  return true;
-}
-#endif
-
-#ifdef FUI_ENABLE_DIRECT2D
-bool SwapChainPanel::InitD3D11(Renderer* raw, const Size& size) {
+bool SwapChainPanel::InitD3D11(Renderer* raw) {
   const auto renderer = direct2d_renderer_cast(raw);
   if (!renderer) {
     return false;
   }
-  const auto d3d = renderer->GetD3DDevice();
-  return this->InitD3D11(d3d, renderer, size);
+  return true;
 }
 #endif
 
 #ifdef FUI_ENABLE_SKIA
-bool SwapChainPanel::InitSkia(Renderer* rawRenderer, const Size& size) {
+bool SwapChainPanel::InitSkia(Renderer* rawRenderer) {
   const auto renderer = skia_renderer_cast(rawRenderer);
   if (!renderer) {
     return false;
-  }
-  const auto& d3d12 = renderer->GetNativeDevice();
-  return InitD3D12(d3d12.mD3DDevice, renderer, size);
-}
-bool SwapChainPanel::InitD3D12(
-  ID3D12Device* device,
-  Renderer* renderer,
-  const Size& size) {
-  const auto r = mResources.get();
-  r->mTextureSize = {
-    felly::numeric_cast<DWORD>(size.mWidth),
-    felly::numeric_cast<DWORD>(size.mHeight),
-  };
-
-  static constexpr D3D12_CLEAR_VALUE ClearValue {
-    .Format = DXGI_FORMAT_B8G8R8A8_UNORM,
-    .Color = {0, 0, 0, 0},
-  };
-  const D3D12_RESOURCE_DESC ResourceDesc {
-    .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D,
-    .Alignment = 0,
-    .Width = r->mTextureSize.mWidth,
-    .Height = r->mTextureSize.mHeight,
-    .DepthOrArraySize = 1,
-    .MipLevels = 1,
-    .Format = DXGI_FORMAT_B8G8R8A8_UNORM,
-    .SampleDesc = {.Count = 1, .Quality = 0},
-    .Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN,
-    .Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
-      | D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS};
-  static constexpr D3D12_HEAP_PROPERTIES HeapProperties {
-    .Type = D3D12_HEAP_TYPE_DEFAULT,
-    .CreationNodeMask = 1,
-    .VisibleNodeMask = 1,
-  };
-
-  for (auto i = 0; i < SwapChainLength; ++i) {
-    auto& texture = r->mD3D12.mTextures[i];
-    CheckHResult(device->CreateCommittedResource(
-      &HeapProperties,
-      D3D12_HEAP_FLAG_SHARED,
-      &ResourceDesc,
-      D3D12_RESOURCE_STATE_COMMON,
-      &ClearValue,
-      IID_PPV_ARGS(texture.put())));
-    CheckHResult(device->CreateSharedHandle(
-      texture.get(),
-      nullptr,
-      GENERIC_ALL,
-      nullptr,
-      &mResources->mTextureHandles[i]));
-    r->mImportedTextures[i] = renderer->ImportTexture(
-      ImportedTexture::HandleKind::NTHandle, mResources->mTextureHandles[i]);
   }
   return true;
 }

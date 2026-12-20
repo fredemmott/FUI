@@ -99,6 +99,9 @@ class Direct2DRenderer final : public Renderer {
     ImportedTexture::HandleKind,
     HANDLE) const override;
   [[nodiscard]]
+  std::shared_ptr<ImportedTextureFactory> GetTextureFactory()
+    const override;
+  [[nodiscard]]
   std::unique_ptr<ImportedTexture> ImportSoftwareBitmap(
     const SoftwareBitmap& in) const override;
 

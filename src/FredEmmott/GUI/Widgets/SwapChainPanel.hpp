@@ -3,6 +3,7 @@
 #pragma once
 
 #include <FredEmmott/GUI/SwapChain.hpp>
+#include <functional>
 
 #include "Widget.hpp"
 
@@ -17,6 +18,8 @@ class SwapChainPanel final : public Widget {
   ~SwapChainPanel() override;
 
   SwapChain GetSwapChain() const noexcept;
+  using FrameCallback = std::function<void(SwapChain, BasicSize<uint16_t>)>;
+  void SetFrameCallback(FrameCallback callback);
 
  protected:
   void PaintOwnContent(Renderer*, const Rect&, const Style&) const override;
@@ -25,27 +28,21 @@ class SwapChainPanel final : public Widget {
   friend class ::FredEmmott::GUI::SwapChain;
   using Resources = SwapChain::Resources;
   struct Submission {
-    ImportedTexture* mTexture {};
-    bool mFenceIsNew {};
-    HANDLE mFenceHandle {};
-    uint64_t mFenceValue {};
+    size_t mTextureIndex {};
   };
 
   std::shared_ptr<Resources> mResources;
+  FrameCallback mFrameCallback;
 
-  void Init(Renderer* renderer, const Size& size);
+  void Init(Renderer* renderer);
 
 #ifdef FUI_ENABLE_DIRECT2D
   [[nodiscard]]
-  bool InitD3D11(ID3D11Device3*, Renderer*, const Size&);
-  [[nodiscard]]
-  bool InitD3D11(Renderer*, const Size&);
+  bool InitD3D11(Renderer*);
 #endif
 #ifdef FUI_ENABLE_SKIA
   [[nodiscard]]
-  bool InitD3D12(ID3D12Device*, Renderer*, const Size&);
-  [[nodiscard]]
-  bool InitSkia(Renderer*, const Size&);
+  bool InitSkia(Renderer*);
 #endif
 };
 

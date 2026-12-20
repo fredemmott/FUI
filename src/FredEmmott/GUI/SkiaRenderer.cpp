@@ -32,6 +32,12 @@ namespace {
 struct ImportedSkiaTexture : ImportedTexture {
   ~ImportedSkiaTexture() override = default;
 
+  HANDLE GetSharedHandle() const noexcept override {
+    return mSharedHandle.get();
+  }
+
+  wil::unique_handle mSharedHandle;
+  wil::com_ptr<ID3D12Resource> mNativeTexture;
   sk_sp<SkImage> mSkiaImage;
 };
 
@@ -39,6 +45,9 @@ struct ImportedSkiaFence : ImportedFence {
   ~ImportedSkiaFence() override = default;
 
   void Wait(uint64_t value) override;
+  bool HaveCompleted(uint64_t value) const override {
+    return mSkiaFence.fFence->GetCompletedValue() >= value;
+  }
 
 #ifdef _WIN32
   GrD3DFenceInfo mSkiaFence {};
@@ -50,8 +59,57 @@ void ImportedSkiaFence::Wait(uint64_t value) {
 #error "ImportedSkiaFence::WaitOnCPU is not implemented"
 #endif
   // A null event handle makes this a blocking wait
-  std::ignore = mSkiaFence.fFence->SetEventOnCompletion(value, nullptr);
+  win32_detail::CheckHResult(
+    mSkiaFence.fFence->SetEventOnCompletion(value, nullptr));
 }
+
+struct SkiaTextureFactory final : ImportedTextureFactory {
+  explicit SkiaTextureFactory(ID3D12Device* const device) : mDevice(device) {}
+
+  wil::com_ptr<ID3D12Device> mDevice;
+
+  std::unique_ptr<ImportedTexture> CreateTexture(
+    const BasicSize<uint16_t> size) const override {
+    static constexpr D3D12_CLEAR_VALUE ClearValue {
+      .Format = DXGI_FORMAT_B8G8R8A8_UNORM,
+      .Color = {0, 0, 0, 0},
+    };
+    const D3D12_RESOURCE_DESC desc {
+      .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D,
+      .Width = size.mWidth,
+      .Height = size.mHeight,
+      .DepthOrArraySize = 1,
+      .MipLevels = 1,
+      .Format = DXGI_FORMAT_B8G8R8A8_UNORM,
+      .SampleDesc = {.Count = 1, .Quality = 0},
+      .Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN,
+      .Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET
+        | D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS,
+    };
+    static constexpr D3D12_HEAP_PROPERTIES HeapProperties {
+      .Type = D3D12_HEAP_TYPE_DEFAULT,
+      .CreationNodeMask = 1,
+      .VisibleNodeMask = 1,
+    };
+    wil::com_ptr<ID3D12Resource> texture;
+    win32_detail::CheckHResult(mDevice->CreateCommittedResource(
+      &HeapProperties, D3D12_HEAP_FLAG_SHARED, &desc,
+      D3D12_RESOURCE_STATE_COMMON, &ClearValue, IID_PPV_ARGS(texture.put())));
+    auto ret = std::make_unique<ImportedSkiaTexture>();
+    win32_detail::CheckHResult(mDevice->CreateSharedHandle(
+      texture.get(), nullptr, GENERIC_ALL, nullptr, ret->mSharedHandle.put()));
+    ret->mNativeTexture = std::move(texture);
+    return ret;
+  }
+
+  std::shared_ptr<ImportedFence> ImportFence(
+    const HANDLE handle) const override {
+    auto ret = std::make_shared<ImportedSkiaFence>();
+    win32_detail::CheckHResult(mDevice->OpenSharedHandle(
+      handle, IID_PPV_ARGS(&ret->mSkiaFence.fFence)));
+    return ret;
+  }
+};
 
 SkPaint::Cap GetSkiaStrokeCap(const StrokeCap cap) {
   using enum StrokeCap;
@@ -85,6 +143,10 @@ SkiaRenderer::~SkiaRenderer() {
 #ifdef FUI_DEBUG
   FUI_ALWAYS_ASSERT(mStackDepth == 0);
 #endif
+}
+
+std::shared_ptr<ImportedTextureFactory> SkiaRenderer::GetTextureFactory() const {
+  return std::make_shared<SkiaTextureFactory>(mNativeDevice.mD3DDevice);
 }
 
 void SkiaRenderer::PushLayer(const float alpha) {

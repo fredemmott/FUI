@@ -12,6 +12,14 @@
 namespace FredEmmott::GUI::Immediate::immediate_detail {
 
 struct SwapChainPanelResultMixin {
+  template <class Self>
+  decltype(auto) OnFrame(
+    this Self&& self,
+    Widgets::SwapChainPanel::FrameCallback callback) {
+    widget_from_result<Widgets::SwapChainPanel>(self)->SetFrameCallback(
+      std::move(callback));
+    return std::forward<Self>(self);
+  }
   [[nodiscard]]
   auto GetSwapChain(this auto&& self) {
     return widget_from_result<Widgets::SwapChainPanel>(self)->GetSwapChain();

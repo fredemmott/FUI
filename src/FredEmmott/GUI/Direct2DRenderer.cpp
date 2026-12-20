@@ -35,6 +35,12 @@ constexpr T DegreesToRadians(const T degrees) {
 struct ImportedDirect2DTexture : ImportedTexture {
   ~ImportedDirect2DTexture() override = default;
 
+  HANDLE GetSharedHandle() const noexcept override {
+    return mSharedHandle.get();
+  }
+
+  wil::unique_handle mSharedHandle;
+  wil::com_ptr<ID3D11Texture2D> mNativeTexture;
   wil::com_ptr<ID2D1Bitmap1> mBitmap;
 };
 
@@ -42,6 +48,47 @@ struct ImportedDirect3DFence : ImportedFence {
   ~ImportedDirect3DFence() override = default;
   wil::com_ptr<ID3D11Fence> mFence;
   void Wait(uint64_t value) override;
+  bool HaveCompleted(uint64_t value) const override {
+    return mFence->GetCompletedValue() >= value;
+  }
+};
+
+struct Direct2DTextureFactory final : ImportedTextureFactory {
+  explicit Direct2DTextureFactory(ID3D11Device5* const device)
+    : mDevice(device) {}
+
+  wil::com_ptr<ID3D11Device5> mDevice;
+
+  std::unique_ptr<ImportedTexture> CreateTexture(
+    const BasicSize<uint16_t> size) const override {
+    const D3D11_TEXTURE2D_DESC1 desc {
+      .Width = size.mWidth,
+      .Height = size.mHeight,
+      .MipLevels = 1,
+      .ArraySize = 1,
+      .Format = DXGI_FORMAT_B8G8R8A8_UNORM,
+      .SampleDesc = {1, 0},
+      .BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET,
+      .MiscFlags
+      = D3D11_RESOURCE_MISC_SHARED_NTHANDLE | D3D11_RESOURCE_MISC_SHARED,
+    };
+    wil::com_ptr<ID3D11Texture2D1> texture;
+    CheckHResult(mDevice->CreateTexture2D1(&desc, nullptr, texture.put()));
+    auto ret = std::make_unique<ImportedDirect2DTexture>();
+    CheckHResult(texture.query<IDXGIResource1>()->CreateSharedHandle(
+      nullptr, DXGI_SHARED_RESOURCE_READ | DXGI_SHARED_RESOURCE_WRITE, nullptr,
+      ret->mSharedHandle.put()));
+    ret->mNativeTexture = texture.query<ID3D11Texture2D>();
+    return ret;
+  }
+
+  std::shared_ptr<ImportedFence> ImportFence(
+    HANDLE const handle) const override {
+    auto ret = std::make_shared<ImportedDirect3DFence>();
+    CheckHResult(mDevice->OpenSharedFence(
+      handle, IID_PPV_ARGS(ret->mFence.put())));
+    return ret;
+  }
 };
 
 void ImportedDirect3DFence::Wait(const uint64_t value) {
@@ -62,6 +109,11 @@ Direct2DRenderer::Direct2DRenderer(
 
 Direct2DRenderer::~Direct2DRenderer() {
   FUI_ASSERT(mStateStack.empty());
+}
+
+std::shared_ptr<ImportedTextureFactory>
+Direct2DRenderer::GetTextureFactory() const {
+  return std::make_shared<Direct2DTextureFactory>(mDeviceResources.mD3DDevice);
 }
 
 void Direct2DRenderer::PushLayer(const float alpha) {
@@ -318,6 +370,7 @@ std::unique_ptr<ImportedTexture> Direct2DRenderer::ImportTexture(
   CheckHResult(mDeviceResources.mD2DDeviceContext->CreateBitmapFromDxgiSurface(
     surface.get(), nullptr, bitmap.put()));
   auto ret = std::make_unique<ImportedDirect2DTexture>();
+  ret->mNativeTexture = std::move(texture);
   ret->mBitmap = std::move(bitmap);
   return ret;
 }

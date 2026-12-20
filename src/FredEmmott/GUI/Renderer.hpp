@@ -5,7 +5,9 @@
 #include <FredEmmott/utility/almost_equal.hpp>
 #include <FredEmmott/utility/bitflag_enums.hpp>
 #include <felly/scope_exit.hpp>
+#include <memory>
 
+#include "Size.hpp"
 #include "Brush.hpp"
 #include "Color.hpp"
 #include "CornerRadius.hpp"
@@ -29,6 +31,10 @@ struct ImportedTexture {
 #endif
 
   virtual ~ImportedTexture() = default;
+  [[nodiscard]]
+  virtual HANDLE GetSharedHandle() const noexcept {
+    return nullptr;
+  }
 };
 
 /** A CPU <-> GPU synchronization primitive with increasing values.
@@ -42,6 +48,18 @@ struct ImportedFence {
   virtual ~ImportedFence() = default;
   /// Wait (on CPU) for the fence to reach the specified value
   virtual void Wait(uint64_t value) = 0;
+  /// Check whether the fence reached the specified value without blocking
+  [[nodiscard]]
+  virtual bool HaveCompleted(uint64_t value) const = 0;
+};
+
+struct ImportedTextureFactory {
+  virtual ~ImportedTextureFactory() = default;
+  [[nodiscard]]
+  virtual std::unique_ptr<ImportedTexture> CreateTexture(
+    BasicSize<uint16_t> size) const = 0;
+  [[nodiscard]]
+  virtual std::shared_ptr<ImportedFence> ImportFence(HANDLE) const = 0;
 };
 
 struct GPUCompletionFlag {
@@ -181,6 +199,9 @@ class Renderer {
   virtual std::unique_ptr<ImportedTexture> ImportTexture(
     ImportedTexture::HandleKind,
     HANDLE) const = 0;
+  [[nodiscard]]
+  virtual std::shared_ptr<ImportedTextureFactory> GetTextureFactory()
+    const = 0;
   [[nodiscard]]
   virtual std::unique_ptr<ImportedTexture> ImportSoftwareBitmap(
     const SoftwareBitmap& bitmap) const = 0;

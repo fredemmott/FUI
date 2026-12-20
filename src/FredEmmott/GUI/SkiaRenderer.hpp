@@ -102,6 +102,9 @@ class SkiaRenderer final : public Renderer {
   std::unique_ptr<ImportedTexture> ImportTexture(
     ImportedTexture::HandleKind,
     HANDLE) const override;
+  [[nodiscard]]
+  std::shared_ptr<ImportedTextureFactory> GetTextureFactory()
+    const override;
 
   [[nodiscard]]
   std::unique_ptr<ImportedFence> ImportFence(HANDLE) const override;
