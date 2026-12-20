@@ -119,16 +119,14 @@ class SelectionManager : public Widgets::Context {
     Get(container).BeginContainer(state);
   }
 
-  template <selectable_key U>
-    requires std::same_as<T, selectable_key_storage_t<std::decay_t<U>>>
   [[nodiscard]]
-  static bool BeginItem(const U& key, Widgets::ISelectionItem* item) {
+  static bool BeginItem(const T& key, Widgets::ISelectionItem* item) {
     auto& self = *item->GetSelectionContainer()
                     ->GetWidget()
                     ->GetContext<SelectionManager<T>>();
     const auto widget = item->GetWidget();
     const auto ctx = widget->GetOrCreateContext<ItemContext>();
-    ctx->mKey = selectable_key_traits<std::decay_t<U>>::to_key(key);
+    ctx->mKey = key;
     const auto idx = self.mNextIndex++;
 
     if (idx < self.mAllKeys.size()) {
@@ -150,6 +148,14 @@ class SelectionManager : public Widgets::Context {
     item->Select();
     std::ignore = item->ConsumeWasSelected();
     return std::exchange(ctx->mSelectedThisFrame, false);
+  }
+
+  template <selectable_key U>
+    requires std::same_as<T, selectable_key_storage_t<std::decay_t<U>>>
+    && (!std::same_as<T, std::decay_t<U>>)
+  [[nodiscard]]
+  static bool BeginItem(U&& key, Widgets::ISelectionItem* item) {
+    return BeginItem(selectable_key_traits<std::decay_t<U>>::to_key(key), item);
   }
 
  private:

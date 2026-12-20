@@ -34,23 +34,35 @@ template <class T>
 struct selectable_key_traits {
   static auto to_key(const T&) noexcept = delete;
 };
-template <selectable_key_storage T>
-struct selectable_key_traits<T> {
-  template <class U>
-  static constexpr auto to_key(U&& v) noexcept {
-    return std::forward<U>(v);
-  }
-};
 
 template <class T>
-concept selectable_key = requires(const T& v) {
+concept can_make_selectable_key = requires(const T& v) {
   {
     selectable_key_traits<std::decay_t<T>>::to_key(v)
   } -> selectable_key_storage;
 };
 
+template <class T>
+concept selectable_key
+  = selectable_key_storage<T> || can_make_selectable_key<T>;
+
+namespace immediate_detail {
+template <class T>
+struct selectable_key_storage_helper;
+
+template <selectable_key_storage T>
+  requires(!can_make_selectable_key<T>)
+struct selectable_key_storage_helper<T> {
+  using type = T;
+};
+template <can_make_selectable_key T>
+struct selectable_key_storage_helper<T> {
+  using type
+    = std::decay_t<decltype(selectable_key_traits<std::decay_t<T>>::to_key(
+      std::declval<T>()))>;
+};
 template <selectable_key T>
-using selectable_key_storage_t
-  = std::decay_t<decltype(selectable_key_traits<T>::to_key(std::declval<T>()))>;
+using selectable_key_storage_t = selectable_key_storage_helper<T>::type;
+}// namespace immediate_detail
 
 }// namespace FredEmmott::GUI::Immediate
