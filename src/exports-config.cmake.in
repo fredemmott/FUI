@@ -1,5 +1,6 @@
 include(CMakeFindDependencyMacro)
 
+find_dependency(Boost CONFIG COMPONENTS container)
 find_dependency(yoga CONFIG)
 find_dependency(wil CONFIG)
 
