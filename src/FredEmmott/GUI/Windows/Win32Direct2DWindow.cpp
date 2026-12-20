@@ -81,7 +81,9 @@ class Win32Direct2DWindow::FramePainter final : public BasicFramePainter {
 };
 
 std::shared_ptr<Win32Direct2DWindow::DeviceResources>
-Win32Direct2DWindow::GetSharedResources(IDXGIFactory4* dxgiFactory) {
+Win32Direct2DWindow::GetSharedResources(
+  IDXGIFactory4* dxgiFactory,
+  const LUID preferredAdapter) {
   thread_local std::weak_ptr<DeviceResources> sSharedResources;
   if (const auto ret = sSharedResources.lock()) {
     return ret;
@@ -104,7 +106,25 @@ Win32Direct2DWindow::GetSharedResources(IDXGIFactory4* dxgiFactory) {
   };
 
   wil::com_ptr<IDXGIAdapter> adapter;
-  CheckHResult(dxgiFactory->EnumAdapters(0, adapter.put()));
+  for (UINT i = 0;
+       dxgiFactory->EnumAdapters(i, adapter.put()) != DXGI_ERROR_NOT_FOUND;
+       ++i) {
+    if (std::bit_cast<uint64_t>(preferredAdapter) == 0) {
+      break;
+    }
+    DXGI_ADAPTER_DESC desc {};
+    CheckHResult(adapter->GetDesc(&desc));
+    if (
+      std::bit_cast<uint64_t>(preferredAdapter)
+      == (std::bit_cast<uint64_t>(desc.AdapterLuid))) {
+      break;
+    }
+    adapter.reset();
+  }
+
+  if (!adapter) {
+    return nullptr;
+  }
 
   D3D_FEATURE_LEVEL featureLevel;
   wil::com_ptr<ID3D11Device> device;
@@ -179,7 +199,8 @@ void Win32Direct2DWindow::InitializeGraphicsAPI() {
 }
 
 void Win32Direct2DWindow::InitializeD3D() {
-  mSharedResources = GetSharedResources(this->GetDXGIFactory());
+  mSharedResources = GetSharedResources(
+    this->GetDXGIFactory(), this->GetPreferredAdapterLUID());
   mDeviceResources = *mSharedResources;
   CheckHResult(mDeviceResources.mD3DDevice->CreateFence(
     0, D3D11_FENCE_FLAG_NONE, IID_PPV_ARGS(mFence.put())));

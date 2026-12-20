@@ -54,7 +54,10 @@ class Win32Direct2DWindow final : public Win32Window {
     uint64_t mFenceValue {};
   };
 
-  static std::shared_ptr<DeviceResources> GetSharedResources(IDXGIFactory4*);
+  static std::shared_ptr<DeviceResources> GetSharedResources(
+    IDXGIFactory4*,
+    // may be null
+    LUID preferredAdapter);
   std::shared_ptr<DeviceResources> mSharedResources;
   DeviceResources mDeviceResources {};
 

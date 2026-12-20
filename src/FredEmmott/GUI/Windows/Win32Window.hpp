@@ -43,6 +43,7 @@ struct WindowOptions {
   bool mAllowModernTitleBar = true;
 
   IDXGIFactory* mDXGIFactory {nullptr};
+  LUID mAdapterID {};
 };
 
 class Win32Window;
@@ -187,8 +188,15 @@ class Win32Window : public Window {
     const BasicSize<uint32_t>& inputSize,
     uint32_t inputStride) = 0;
 
+  [[nodiscard]]
   auto GetDXGIFactory() const noexcept {
     return mDXGIFactory.get();
+  }
+
+  /// Will return a null LUID if adapter was auto-selected
+  [[nodiscard]]
+  auto GetPreferredAdapterLUID() const noexcept {
+    return mOptions.mAdapterID;
   }
 
   auto GetSwapChain() const noexcept {

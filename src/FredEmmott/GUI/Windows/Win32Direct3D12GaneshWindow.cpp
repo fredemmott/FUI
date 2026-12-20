@@ -176,11 +176,15 @@ struct Win32Direct3D12GaneshWindow::SharedResources {
   wil::com_ptr<ID3D11Device5> mD3D11Device;
   wil::com_ptr<ID3D11DeviceContext4> mD3D11DeviceContext;
 
-  static std::shared_ptr<SharedResources> Get(IDXGIFactory4* dxgiFactory);
+  static std::shared_ptr<SharedResources> Get(
+    IDXGIFactory4* dxgiFactory,
+    LUID preferredAdapter);
 };
 
 std::shared_ptr<Win32Direct3D12GaneshWindow::SharedResources>
-Win32Direct3D12GaneshWindow::SharedResources::Get(IDXGIFactory4* dxgiFactory) {
+Win32Direct3D12GaneshWindow::SharedResources::Get(
+  IDXGIFactory4* dxgiFactory,
+  const LUID preferredAdapter) {
   thread_local std::weak_ptr<Win32Direct3D12GaneshWindow::SharedResources>
     sShared;
   if (const auto ret = sShared.lock()) {
@@ -198,7 +202,29 @@ Win32Direct3D12GaneshWindow::SharedResources::Get(IDXGIFactory4* dxgiFactory) {
     }
   }
 
-  CheckHResult(dxgiFactory->EnumAdapters1(0, ret->mDXGIAdapter.put()));
+  {
+    wil::com_ptr<IDXGIAdapter1> adapter;
+    for (UINT i = 0;
+         dxgiFactory->EnumAdapters1(i, adapter.put()) != DXGI_ERROR_NOT_FOUND;
+         ++i) {
+      if (std::bit_cast<uint64_t>(preferredAdapter) == 0) {
+        break;
+      }
+      DXGI_ADAPTER_DESC desc {};
+      CheckHResult(adapter->GetDesc(&desc));
+      if (
+        std::bit_cast<uint64_t>(preferredAdapter)
+        == (std::bit_cast<uint64_t>(desc.AdapterLuid))) {
+        break;
+      }
+      adapter.reset();
+    }
+
+    if (!adapter) {
+      return nullptr;
+    }
+    ret->mDXGIAdapter = std::move(adapter);
+  }
 
   D3D_FEATURE_LEVEL featureLevel {D3D_FEATURE_LEVEL_11_0};
   CheckHResult(D3D12CreateDevice(
@@ -258,7 +284,8 @@ void Win32Direct3D12GaneshWindow::InitializeGraphicsAPI() {
 }
 
 void Win32Direct3D12GaneshWindow::InitializeD3D() {
-  mSharedResources = SharedResources::Get(this->GetDXGIFactory());
+  mSharedResources = SharedResources::Get(
+    this->GetDXGIFactory(), this->GetPreferredAdapterLUID());
   mDXGIAdapter = mSharedResources->mDXGIAdapter;
   mD3DDevice = mSharedResources->mD3DDevice;
   mD3DCommandQueue = mSharedResources->mD3DCommandQueue;
