@@ -35,7 +35,6 @@ class SwapChain final {
   struct EndFrameInfo {
     HANDLE mFence {};
     uint64_t mFenceValue {};
-    bool mFenceIsNew {true};
   };
 
   constexpr SwapChain() = default;
