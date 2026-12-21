@@ -78,11 +78,13 @@ class Window {
   void EndFrame();
   [[nodiscard]]
   FrameRateRequirement GetFrameRateRequirement() const;
-  virtual void InterruptWaitFrame() = 0;
+  /** Interrupts WaitFrame() if in progress, otherwise enqueues an additional
+   * frame as soon as the current one is done */
+  virtual void RequestImmediateFrame() = 0;
 
   void RequestStop(int exitCode = EXIT_SUCCESS) {
     mExitCode = exitCode;
-    this->InterruptWaitFrame();
+    this->RequestImmediateFrame();
   }
 
   virtual std::optional<std::string> GetClipboardText() const = 0;
@@ -115,7 +117,7 @@ class Window {
   virtual void InitializeWidgetTree() {}
   /** Wait for any of:
    *
-   * - `InterruptWaitFrame()`
+   * - `RequestImmediateFrame()`
    * - user input
    * - the specified time to arrive
    *

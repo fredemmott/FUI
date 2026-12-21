@@ -93,8 +93,13 @@ void SwapChain::EndFrame(const BeginFrameInfo& begin, const EndFrameInfo& end) {
   FUI_ALWAYS_ASSERT(end.mFence);
   wil::unique_handle handle;
   if (!DuplicateHandle(
-        GetCurrentProcess(), end.mFence, GetCurrentProcess(), handle.put(), 0,
-        FALSE, DUPLICATE_SAME_ACCESS)) {
+        GetCurrentProcess(),
+        end.mFence,
+        GetCurrentProcess(),
+        handle.put(),
+        0,
+        FALSE,
+        DUPLICATE_SAME_ACCESS)) {
     win32_detail::CheckHResult(HRESULT_FROM_WIN32(GetLastError()));
   }
   std::shared_ptr<ImportedTextureFactory> textureFactory;
@@ -123,7 +128,7 @@ void SwapChain::EndFrame(const BeginFrameInfo& begin, const EndFrameInfo& end) {
     slot.mInUse = false;
     if (guarded->mOwnerWindow) {
       guarded->mContent = Widgets::SwapChainPanel::Submission {idx};
-      guarded->mOwnerWindow->InterruptWaitFrame();
+      guarded->mOwnerWindow->RequestImmediateFrame();
     }
   }
   mStrong.reset();

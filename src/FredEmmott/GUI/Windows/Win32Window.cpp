@@ -231,7 +231,11 @@ Win32Window::Win32Window(
       nullptr,
       CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
       TIMER_ALL_ACCESS)),
-    mWaitFrameInterruptEvent(CreateEventW(nullptr, FALSE, FALSE, nullptr)) {
+    mWaitFrameInterruptEvent(CreateEventW(
+      nullptr,
+      /* manual reset = */ FALSE,
+      /* initial state = */ FALSE,
+      nullptr)) {
   if (options.mDXGIFactory) {
     mDXGIFactory = wil::com_query<IDXGIFactory4>(options.mDXGIFactory);
   } else {
@@ -1652,6 +1656,12 @@ void Win32Window::WaitFrameImpl(
   using time_point = std::remove_cvref_t<decltype(until)>;
   using clock = time_point::clock;
 
+  // If `RequestImmediateFrame()` is called while we're rendering a frame,
+  // immediately enqueue another
+  if (WaitForSingleObject(mWaitFrameInterruptEvent.get(), 0) == WAIT_OBJECT_0) {
+    return;
+  }
+
   // callerHandles + interrupt handle + timer handle
   if (callerHandles.size() + 2 > MAXIMUM_WAIT_OBJECTS) {
     throw std::runtime_error(
@@ -1703,7 +1713,6 @@ void Win32Window::WaitFrameImpl(
     QS_ALLINPUT);
 
   CancelWaitableTimer(mFrameIntervalTimer.get());
-  ResetEvent(mWaitFrameInterruptEvent.get());
 }
 
 Win32Window::ScreenMetrics::ScreenMetrics(const DWORD dpi) {
@@ -1867,7 +1876,7 @@ void Win32Window::MutateStyles(
   }
 }
 
-void Win32Window::InterruptWaitFrame() {
+void Win32Window::RequestImmediateFrame() {
   SetEvent(mWaitFrameInterruptEvent.get());
 }
 

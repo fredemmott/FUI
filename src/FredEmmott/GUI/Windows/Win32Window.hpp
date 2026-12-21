@@ -134,7 +134,7 @@ class Win32Window : public Window {
 
   void MutateStyles(void (*)(DWORD* styles, DWORD* extendedStyles));
 
-  void InterruptWaitFrame() override;
+  void RequestImmediateFrame() override;
 
   void SetTitle(std::string_view) override;
   [[nodiscard]] bool SetSubtitle(std::string_view) override;
