@@ -52,7 +52,9 @@ class SwapChain final {
   void EndFrame(const BeginFrameInfo&, const EndFrameInfo&);
 
   bool operator==(const SwapChain& other) const noexcept {
-    return mWeak.lock() == other.mWeak.lock();
+    // TODO (C++26): owner_equal
+    return (!mWeak.owner_before(other.mWeak))
+      && (!other.mWeak.owner_before(mWeak));
   }
 
   /// It may be more efficient to just call `BeginFrame()` and test the result
