@@ -15,7 +15,6 @@ class SwapChainPanel;
 
 class SwapChain final {
  private:
-  static constexpr auto SwapChainLength = 3;
   friend class Widgets::SwapChainPanel;
   struct Resources;
 
@@ -23,6 +22,9 @@ class SwapChain final {
   std::shared_ptr<Resources> mStrong;
 
  public:
+  // Public to allow correctly sizing caches of HANDLE -> API-specific resource
+  static constexpr auto SwapChainLength = 3;
+
   struct BeginFrameInfo {
     uint64_t mSequenceNumber {};
     BasicSize<uint16_t> mTextureSize {};
