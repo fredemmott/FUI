@@ -54,6 +54,11 @@ class SwapChain final {
   bool operator==(const SwapChain& other) const noexcept {
     return mWeak.lock() == other.mWeak.lock();
   }
+
+  /// It may be more efficient to just call `BeginFrame()` and test the result
+  explicit /* TODO (C++26): constexpr */ operator bool() const noexcept {
+    return !mWeak.expired();
+  }
 };
 
 }// namespace FredEmmott::GUI
