@@ -81,7 +81,7 @@ std::optional<SwapChain::BeginFrameInfo> SwapChain::BeginFrame(
   return BeginFrameInfo {
     .mSequenceNumber = frameNumber,
     .mTextureSize = slot.mSize,
-    .mMustFlushCachedHandles = resize,
+    .mIsNewTexture = resize,
     .mTexture = slot.mTexture->GetSharedHandle(),
   };
 }

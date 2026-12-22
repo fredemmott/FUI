@@ -27,7 +27,7 @@ class SwapChain final {
     uint64_t mSequenceNumber {};
     BasicSize<uint16_t> mTextureSize {};
 
-    bool mMustFlushCachedHandles {};
+    bool mIsNewTexture {};
 
     HANDLE mTexture {};
   };
