@@ -248,22 +248,26 @@ class ImmutableStyle final {
   }
 
   [[nodiscard]]
-  std::optional<Style> GetCached(const std::string& key) const {
+  const Style* GetCached(const std::string& key) const {
     if (!mSharedData) {
-      return std::nullopt;
+      return nullptr;
     }
 
     if (mSharedData->mCache.contains(key)) {
-      return mSharedData->mCache.at(key);
+      return &mSharedData->mCache.at(key);
     }
-    return std::nullopt;
+
+    return nullptr;
   }
 
-  void EmplaceCache(std::string_view key, const Style& value) {
+  template <std::convertible_to<Style> T>
+  const Style* EmplaceCache(const std::string_view key, T&& value) {
     if (!mSharedData) {
-      return;
+      return nullptr;
     }
-    mSharedData->mCache.emplace(std::string {key}, value);
+    const auto [it, _]
+      = mSharedData->mCache.emplace(std::string {key}, std::forward<T>(value));
+    return &it->second;
   }
 
  private:

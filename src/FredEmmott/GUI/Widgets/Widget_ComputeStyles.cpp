@@ -125,14 +125,14 @@ void Widget::ComputeStyles(const Style& inherited) {
     if (mImmutableStyle) {
       auto style = GlobalBaselineStyle + mImmutableStyle.Get();
       FlattenStyles(style);
-      flattened = std::move(style);
-      mImmutableStyle.EmplaceCache(mStylesCacheKey, *flattened);
+      flattened
+        = mImmutableStyle.EmplaceCache(mStylesCacheKey, std::move(style));
     } else {
-      flattened = GlobalBaselineStyle;
+      flattened = &GlobalBaselineStyle;
     }
   }
 
-  auto style = flattened.value() + inherited + mMutableStyles;
+  auto style = *flattened + inherited + mMutableStyles;
 
   mDirectStateFlags &= ~StateFlags::Animating;
 
