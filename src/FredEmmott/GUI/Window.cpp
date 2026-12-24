@@ -117,8 +117,9 @@ void Window::EndFrame() {
 
   if (const auto backdrop = styles.WindowBackdrop()) {
     this->SetBackdrop(*backdrop);
-  } else if (const auto background = styles.BackgroundColor();
-             background && background.value().IsAcrylicBrush()) {
+  } else if (
+    const auto background = styles.BackgroundColor();
+    background && background.value().IsAcrylicBrush()) {
     this->SetBackdrop(
       WindowBackdrops::Win32_InAppAcrylic {
         *background.value().GetAcrylicBrush()});
@@ -162,6 +163,21 @@ void Window::Paint() {
       renderer->FillRect(
         StaticTheme::Common::SmokeFillColorDefaultBrush.Resolve(theme),
         this->GetCanvasSize());
+    }
+    // Useful for manually checking that rendering and input are aligned
+    //
+    // Indirectly tests that the client area and other aspects of geometry are
+    // set correctly.
+    //
+    // Test with regular resizing, and maximizing/un-maximizing - this can
+    // change the border calculations
+    static constexpr bool DebugCursorMapping = false;
+    if constexpr (DebugCursorMapping) {
+      POINT cursor {};
+      GetCursorPos(&cursor);
+      const auto canvasCursor = NativePointToCanvasPoint({cursor.x, cursor.y});
+      renderer->FillEllipse(
+        Colors::Red, Rect::FromCenterAndSize(canvasCursor, {5, 5}));
     }
   }
 
