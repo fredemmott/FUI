@@ -203,6 +203,16 @@ inline Style operator+(const Style& lhs, const Style& rhs) noexcept {
   return ret;
 }
 
+inline Style operator+(Style&& lhs, const Style& rhs) noexcept {
+  if (&lhs == &rhs) {
+    Style ret {lhs};
+    ret += rhs;
+    return ret;
+  }
+  lhs += rhs;
+  return std::move(lhs);
+}
+
 class ImmutableStyle final {
  public:
   ImmutableStyle() = default;
