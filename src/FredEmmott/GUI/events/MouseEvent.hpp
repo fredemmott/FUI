@@ -20,10 +20,12 @@ struct MouseEvent final : Event {
     return mWindowPoint.mX >= 0 && mWindowPoint.mY >= 0;
   }
 
+  [[nodiscard]]
   Point GetPosition() const {
     return mWindowPoint + mOffset;
   }
 
+  [[nodiscard]]
   MouseEvent WithOffset(const Point& offset) const {
     MouseEvent ret {*this};
     ret.mOffset += offset;
