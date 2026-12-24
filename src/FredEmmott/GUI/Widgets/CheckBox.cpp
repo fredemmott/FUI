@@ -107,10 +107,10 @@ auto& FosterParentStyles() {
   using namespace StaticTheme::CheckBox;
   static const ImmutableStyle ret {
     Style()
-      .PaddingBottom(CheckBoxPadding.GetBottom() + 6)
+      .AlignItems(Align::Center)
+      .Height(CheckBoxSize)
       .PaddingLeft(CheckBoxPadding.GetLeft())
-      .PaddingRight(CheckBoxPadding.GetRight())
-      .PaddingTop(CheckBoxPadding.GetTop()),
+      .PaddingRight(CheckBoxPadding.GetRight()),
   };
   return ret;
 }
