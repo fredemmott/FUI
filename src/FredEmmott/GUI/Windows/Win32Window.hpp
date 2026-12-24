@@ -289,6 +289,7 @@ class Win32Window : public Window {
     float mDPIScale {};
 
     RECT mWindowRect {};
+    MARGINS mFrameMargins {};
     MARGINS mWindowMargins {};
     NativePoint mClientToScreenOffset {};
     NativePoint mScreenToCanvasOffset {};
@@ -369,6 +370,7 @@ class Win32Window : public Window {
   SIZE GetInitialWindowSize() const;
   void TrackMouseEvent(MouseTrackingArea where);
   void UpdateGeometry(DWORD dpi = 0);
+  [[nodiscard]] static MARGINS GetFrameMargins(HWND, DWORD dpi);
   [[nodiscard]]
   /// Return value indicates if the rect was modified
   bool ApplySizeConstraints(RECT* ncRect) const;

@@ -922,9 +922,16 @@ void Win32Window::UpdateGeometry(const DWORD dpi) {
   mDPIScale = static_cast<float>(mDPI) / USER_DEFAULT_SCREEN_DPI;
   YGConfigSetPointScaleFactor(GetYogaConfig(), mDPIScale);
   mScreenMetrics = {mDPI};
-  Size oldSize {};
+  Size oldCanvasSize {};
+  SIZE oldWindowSize {};
+  bool hadGeometry = false;
   if (mGeometry) {
-    oldSize = mGeometry->mCanvasSize;
+    hadGeometry = true;
+    oldCanvasSize = mGeometry->mCanvasSize;
+    oldWindowSize = {
+      mGeometry->mWindowRect.right - mGeometry->mWindowRect.left,
+      mGeometry->mWindowRect.bottom - mGeometry->mWindowRect.top,
+    };
   }
   using Kind = Geometry::Kind;
   mGeometry.emplace(
@@ -933,7 +940,14 @@ void Win32Window::UpdateGeometry(const DWORD dpi) {
     mDPI,
     mDPIScale,
     mScreenMetrics);
-  if (oldSize != mGeometry->mCanvasSize) {
+  const SIZE newWindowSize {
+    mGeometry->mWindowRect.right - mGeometry->mWindowRect.left,
+    mGeometry->mWindowRect.bottom - mGeometry->mWindowRect.top,
+  };
+  if (
+    !hadGeometry || oldCanvasSize != mGeometry->mCanvasSize
+    || oldWindowSize.cx != newWindowSize.cx
+    || oldWindowSize.cy != newWindowSize.cy) {
     mPendingResize = true;
   }
 
@@ -1203,6 +1217,16 @@ Win32Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
       UpdateGeometry();
 
       return 0;
+    }
+    case WM_WINDOWPOSCHANGED: {
+      const auto result = DefWindowProcW(hwnd, uMsg, wParam, lParam);
+      const auto* const windowPos = reinterpret_cast<const WINDOWPOS*>(lParam);
+      if (
+        mHwnd.get() == hwnd && mGeometry
+        && (windowPos->flags & SWP_FRAMECHANGED)) {
+        this->UpdateGeometry();
+      }
+      return result;
     }
     case WM_PAINT:
       this->Paint();
@@ -1562,6 +1586,7 @@ std::optional<LRESULT> Win32Window::TitleBarWindowProc(
       return 0;
     }
     case WM_NCCALCSIZE: {
+      RECT* clientRect;
       if (wParam) {
         auto params = reinterpret_cast<LPNCCALCSIZE_PARAMS>(lParam);
         //  In:
@@ -1577,16 +1602,18 @@ std::optional<LRESULT> Win32Window::TitleBarWindowProc(
         //  2. CopyFrom
 
         params->rgrc[1] = params->rgrc[0];
-
-        const auto& margins = mGeometry->mWindowMargins;
-        params->rgrc[0].top += margins.cyTopHeight;
-        params->rgrc[0].bottom -= margins.cyBottomHeight;
-        params->rgrc[0].left += margins.cxLeftWidth;
-        params->rgrc[0].right -= margins.cxRightWidth;
-
-        return 0;
+        clientRect = &params->rgrc[0];
+      } else {
+        clientRect = reinterpret_cast<RECT*>(lParam);
       }
-      return DefWindowProcW(hwnd, uMsg, wParam, lParam);
+
+      const auto margins = GetFrameMargins(hwnd, GetDpiForWindow(hwnd));
+      clientRect->top += margins.cyTopHeight;
+      clientRect->bottom -= margins.cyBottomHeight;
+      clientRect->left += margins.cxLeftWidth;
+      clientRect->right -= margins.cxRightWidth;
+
+      return 0;
     }
     default:
       return std::nullopt;
@@ -1723,6 +1750,20 @@ Win32Window::ScreenMetrics::ScreenMetrics(const DWORD dpi) {
   mPaddedBorder = gsm(SM_CXPADDEDBORDER);
 }
 
+MARGINS Win32Window::GetFrameMargins(const HWND hwnd, const DWORD dpi) {
+  const ScreenMetrics metrics {dpi};
+  if (IsZoomed(hwnd)) {
+    const auto pad = metrics.mPaddedBorder;
+    return {
+      metrics.mFrameX + pad,
+      metrics.mFrameX + pad,
+      metrics.mFrameY + pad,
+      metrics.mFrameY + pad,
+    };
+  }
+  return {metrics.mFrameX, metrics.mFrameX, 0, metrics.mFrameY};
+}
+
 Win32Window::Geometry::Geometry(
   const Kind kind,
   HWND const hwnd,
@@ -1768,35 +1809,26 @@ void Win32Window::Geometry::InitializeForClientCanvas(
 
 void Win32Window::Geometry::InitializeForNonClientCanvas(
   HWND const hwnd,
-  const ScreenMetrics& metrics) {
-  const auto windowWidth = mWindowRect.right - mWindowRect.left;
-  const auto windowHeight = mWindowRect.bottom - mWindowRect.top;
-
-  if (IsZoomed(hwnd)) {
-    const auto pad = metrics.mPaddedBorder;
-    mWindowMargins = {
-      metrics.mFrameX + pad,
-      metrics.mFrameX + pad,
-      metrics.mFrameY + pad,
-      metrics.mFrameY + pad,
-    };
-  } else {
-    mWindowMargins = {metrics.mFrameX, metrics.mFrameX, 0, metrics.mFrameY};
-  }
-
-  const auto horizontalMargins
-    = mWindowMargins.cxLeftWidth + mWindowMargins.cxRightWidth;
-  const auto verticalMargins
-    = mWindowMargins.cyTopHeight + mWindowMargins.cyBottomHeight;
-
+  const ScreenMetrics&) {
+  mFrameMargins = GetFrameMargins(hwnd, mDPI);
+  RECT clientRect {};
+  GetClientRect(hwnd, &clientRect);
   mScreenToCanvasOffset = {
-    -(mWindowRect.left + mWindowMargins.cxLeftWidth),
-    -(mWindowRect.top + mWindowMargins.cyTopHeight),
+    -mClientToScreenOffset.mX,
+    -mClientToScreenOffset.mY,
   };
   mCanvasSize = {
-    static_cast<float>(windowWidth - horizontalMargins) / mDPIScale,
-    static_cast<float>(windowHeight - verticalMargins) / mDPIScale,
+    static_cast<float>(clientRect.right - clientRect.left) / mDPIScale,
+    static_cast<float>(clientRect.bottom - clientRect.top) / mDPIScale,
   };
+
+  mWindowMargins.cxLeftWidth = mClientToScreenOffset.mX - mWindowRect.left;
+  mWindowMargins.cyTopHeight = mClientToScreenOffset.mY - mWindowRect.top;
+
+  const auto clientRight = mClientToScreenOffset.mX + clientRect.right;
+  mWindowMargins.cxRightWidth = mWindowRect.right - clientRight;
+  const auto clientBottom = mClientToScreenOffset.mY + clientRect.bottom;
+  mWindowMargins.cyBottomHeight = mWindowRect.bottom - clientBottom;
 }
 
 void Win32Window::SetIsModal(const bool modal) {
