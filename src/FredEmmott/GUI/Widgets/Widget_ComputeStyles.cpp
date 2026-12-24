@@ -123,7 +123,9 @@ void Widget::ComputeStyles(const Style& inherited) {
   auto flattened = mImmutableStyle.GetCached(mStylesCacheKey);
   if (!flattened) {
     if (mImmutableStyle) {
-      flattened = FlattenStyles(GlobalBaselineStyle + mImmutableStyle.Get());
+      auto style = GlobalBaselineStyle + mImmutableStyle.Get();
+      FlattenStyles(style);
+      flattened = std::move(style);
       mImmutableStyle.EmplaceCache(mStylesCacheKey, *flattened);
     } else {
       flattened = GlobalBaselineStyle;
@@ -134,7 +136,7 @@ void Widget::ComputeStyles(const Style& inherited) {
 
   mDirectStateFlags &= ~StateFlags::Animating;
 
-  style = FlattenStyles(style);
+  FlattenStyles(style);
 
   for (auto&& child: mRawStructuralChildren) {
     child->mInheritedStateFlags = {};
@@ -157,9 +159,10 @@ void Widget::ComputeStyles(const Style& inherited) {
     if (IsChecked()) {
       propagateFlags |= StateFlags::Checked;
     }
-    if (const auto flags = this->OnComputedStyleChange(
-          style, mDirectStateFlags | mInheritedStateFlags);
-        flags != Empty) {
+    if (
+      const auto flags = this->OnComputedStyleChange(
+        style, mDirectStateFlags | mInheritedStateFlags);
+      flags != Empty) {
       if ((flags & InheritableActiveState) == InheritableActiveState) {
         if (isActive) {
           propagateFlags |= StateFlags::Active;
@@ -227,10 +230,7 @@ void Widget::ComputeStyles(const Style& inherited) {
   using enum style_detail::StylePropertyKey;
 #define X(PROPERTY, YG_SETTER, ...) \
   setYoga( \
-    default_v<PROPERTY>, \
-    [](auto&& it) -> auto& { return it.PROPERTY(); }, \
-    &YGNodeStyleSet##YG_SETTER, \
-    ##__VA_ARGS__);
+    default_v<PROPERTY>, [](auto&& it) -> auto& { return it.PROPERTY(); }, &YGNodeStyleSet##YG_SETTER, ##__VA_ARGS__);
   X(Position, PositionType)
   X(AlignContent, AlignContent)
   X(AlignItems, AlignItems)
@@ -270,8 +270,7 @@ void Widget::ComputeStyles(const Style& inherited) {
 #undef X
 }
 
-Style Widget::FlattenStyles(const Style& inputStyle) {
-  Style style = inputStyle;
+void Widget::FlattenStyles(Style& style) const {
   while (!style.mAnd.empty()) {
     for (auto&& [selector, rules]: std::exchange(style.mAnd, {})) {
       if (this->MatchesStyleSelector(selector)) {
@@ -279,8 +278,6 @@ Style Widget::FlattenStyles(const Style& inputStyle) {
       }
     }
   }
-
-  return style;
 }
 
 Widget::ComputedStyleFlags Widget::OnComputedStyleChange(

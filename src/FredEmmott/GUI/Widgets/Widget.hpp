@@ -181,7 +181,6 @@ class Widget {
   // A periodic event at an undefined interval; use for animations etc
   virtual void Tick(const std::chrono::steady_clock::time_point& now);
   void ComputeStyles(const Style& inherited);
-  Style FlattenStyles(const Style&);
 
   /// User-provided styles
   void SetMutableStyles(const Style& styles);
@@ -343,6 +342,8 @@ class Widget {
     Widget* mTarget {nullptr};
   };
   struct StyleTransitions;
+
+  void FlattenStyles(Style&) const;
 
   bool mDestructionInProgress {};
 
