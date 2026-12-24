@@ -93,42 +93,52 @@ Style& Style::operator+=(const Style& other) {
 }
 
 template <class T>
+void Style::CopyInheritableValue(
+  auto& dest,
+  const auto key,
+  const auto& untypedValue) {
+  if (!holds_alternative<StyleProperty<T>>(untypedValue)) {
+    return;
+  }
+  const auto& value = get<StyleProperty<T>>(untypedValue);
+
+  if (!value.has_value()) {
+    return;
+  }
+  const auto scope = value.mScope.has_value()
+    ? value.mScope.value()
+    : style_detail::GetDefaultPropertyScope(key);
+  switch (scope) {
+    case StylePropertyScope::Self:
+      break;
+    case StylePropertyScope::SelfAndChildren: {
+      auto dup = value;
+      dup.mScope = StylePropertyScope::Self;
+      if (dup.mPriority != StylePropertyPriority::Important) {
+        dup.mPriority = StylePropertyPriority::Inherited;
+      }
+      dest.insert_or_assign(key, dup);
+      break;
+    }
+    case StylePropertyScope::SelfAndDescendants: {
+      auto dup = value;
+      if (dup.mPriority != StylePropertyPriority::Important) {
+        dup.mPriority = StylePropertyPriority::Inherited;
+      }
+      dest.insert_or_assign(key, dup);
+      break;
+    }
+  }
+}
+
 void Style::CopyInheritableValues(
   decltype(mStorage)& dest,
   const decltype(mStorage)& source) {
   for (auto&& [key, untypedValue]: source) {
-    if (!holds_alternative<StyleProperty<T>>(untypedValue)) {
-      continue;
-    }
-    const auto& value = get<StyleProperty<T>>(untypedValue);
-
-    if (!value.has_value()) {
-      continue;
-    }
-    const auto scope = value.mScope.has_value()
-      ? value.mScope.value()
-      : style_detail::GetDefaultPropertyScope(key);
-    switch (scope) {
-      case StylePropertyScope::Self:
-        break;
-      case StylePropertyScope::SelfAndChildren: {
-        auto dup = value;
-        dup.mScope = StylePropertyScope::Self;
-        if (dup.mPriority != StylePropertyPriority::Important) {
-          dup.mPriority = StylePropertyPriority::Inherited;
-        }
-        dest.insert_or_assign(key, dup);
-        break;
-      }
-      case StylePropertyScope::SelfAndDescendants: {
-        auto dup = value;
-        if (dup.mPriority != StylePropertyPriority::Important) {
-          dup.mPriority = StylePropertyPriority::Inherited;
-        }
-        dest.insert_or_assign(key, dup);
-        break;
-      }
-    }
+#define COPY_STORAGE(TYPE, NAME) \
+  CopyInheritableValue<TYPE>(dest, key, untypedValue);
+    FUI_ENUM_STYLE_PROPERTY_TYPES(COPY_STORAGE)
+#undef COPY_STORAGE
   }
 }
 
@@ -139,10 +149,7 @@ const Style& Style::Empty() {
 
 Style Style::InheritableValues() const noexcept {
   Style ret;
-#define COPY_STORAGE(TYPE, NAME) \
-  CopyInheritableValues<TYPE>(ret.mStorage, mStorage);
-  FUI_ENUM_STYLE_PROPERTY_TYPES(COPY_STORAGE)
-#undef COPY_STORAGE
+  CopyInheritableValues(ret.mStorage, mStorage);
   ret.mDescendants = mDescendants;
   for (auto&& [selector, rhs]: mDescendants) {
     if (holds_alternative<std::monostate>(selector)) {

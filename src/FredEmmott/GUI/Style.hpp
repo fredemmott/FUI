@@ -190,6 +190,8 @@ struct Style final {
 
  private:
   template <class T>
+  static void
+  CopyInheritableValue(auto& dest, const auto key, const auto& untypedValue);
   static void CopyInheritableValues(
     decltype(mStorage)& dest,
     const decltype(mStorage)& source);
