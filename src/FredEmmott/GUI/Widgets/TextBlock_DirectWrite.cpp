@@ -48,7 +48,7 @@ void TextBlock::UpdateDirectWriteTextLayout() {
   CheckHResult(dwrite->CreateTextLayout(
     wideText.data(),
     wideText.size(),
-    mFont.as<DirectWriteFont>().mTextFormat.get(),
+    mFont.as<DirectWriteFont>().GetTextFormat(),
     std::numeric_limits<FLOAT>::infinity(),
     std::numeric_limits<FLOAT>::infinity(),
     mDirectWriteTextLayout.put()));

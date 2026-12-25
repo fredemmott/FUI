@@ -76,7 +76,9 @@ struct Direct2DTextureFactory final : ImportedTextureFactory {
     CheckHResult(mDevice->CreateTexture2D1(&desc, nullptr, texture.put()));
     auto ret = std::make_unique<ImportedDirect2DTexture>();
     CheckHResult(texture.query<IDXGIResource1>()->CreateSharedHandle(
-      nullptr, DXGI_SHARED_RESOURCE_READ | DXGI_SHARED_RESOURCE_WRITE, nullptr,
+      nullptr,
+      DXGI_SHARED_RESOURCE_READ | DXGI_SHARED_RESOURCE_WRITE,
+      nullptr,
       ret->mSharedHandle.put()));
     ret->mNativeTexture = texture.query<ID3D11Texture2D>();
     return ret;
@@ -85,8 +87,8 @@ struct Direct2DTextureFactory final : ImportedTextureFactory {
   std::shared_ptr<ImportedFence> ImportFence(
     HANDLE const handle) const override {
     auto ret = std::make_shared<ImportedDirect3DFence>();
-    CheckHResult(mDevice->OpenSharedFence(
-      handle, IID_PPV_ARGS(ret->mFence.put())));
+    CheckHResult(
+      mDevice->OpenSharedFence(handle, IID_PPV_ARGS(ret->mFence.put())));
     return ret;
   }
 };
@@ -111,8 +113,8 @@ Direct2DRenderer::~Direct2DRenderer() {
   FUI_ASSERT(mStateStack.empty());
 }
 
-std::shared_ptr<ImportedTextureFactory>
-Direct2DRenderer::GetTextureFactory() const {
+std::shared_ptr<ImportedTextureFactory> Direct2DRenderer::GetTextureFactory()
+  const {
   return std::make_shared<Direct2DTextureFactory>(mDeviceResources.mD3DDevice);
 }
 
@@ -335,7 +337,7 @@ void Direct2DRenderer::DrawText(
   }
   const auto wideText = Utf8ToWide(text);
   const auto props = font.as<DirectWriteFont>();
-  const auto tf = props.mTextFormat.get();
+  const auto tf = props.GetTextFormat();
   mDeviceResources.mD2DDeviceContext->DrawText(
     wideText.data(),
     wideText.size(),

@@ -47,15 +47,73 @@ constexpr DWRITE_FONT_WEIGHT DirectWriteFontWeight(const FontWeight v) {
 }
 
 struct DirectWriteFont {
+  DirectWriteFont() = default;
+
+  DirectWriteFont(
+    std::wstring_view name,
+    DWRITE_FONT_WEIGHT weight,
+    float size);
+
+  DirectWriteFont(
+    const std::wstring_view name,
+    const FontWeight weight,
+    const float size)
+    : DirectWriteFont(name, DirectWriteFontWeight(weight), size) {}
+
+  const wchar_t* GetNameCStr() const noexcept {
+    return mName.c_str();
+  }
+
+  float GetSize() const noexcept {
+    return mSize;
+  }
+
+  explicit operator bool() const noexcept {
+    return static_cast<bool>(mTextFormat);
+  }
+
+  constexpr bool operator==(const DirectWriteFont& other) const noexcept {
+    // Cheap checks first
+
+    if (mTextFormat == other.mTextFormat) {
+      return true;
+    }
+
+    if (
+      static_cast<bool>(mTextFormat) != static_cast<bool>(other.mTextFormat)) {
+      return false;
+    }
+
+    return mWeight == other.mWeight && mSize == other.mSize
+      && mName == other.mName;
+  }
+
+  [[nodiscard]]
+  DirectWriteFont WithSize(const float size) const noexcept {
+    return {mName, mWeight, size};
+  }
+
+  [[nodiscard]]
+  DirectWriteFont WithWeight(const DWRITE_FONT_WEIGHT weight) const noexcept {
+    return {mName, weight, mSize};
+  }
+
+  [[nodiscard]]
+  DirectWriteFont WithWeight(const FontWeight weight) const noexcept {
+    return WithWeight(DirectWriteFontWeight(weight));
+  }
+
+  [[nodiscard]]
+  IDWriteTextFormat* GetTextFormat() const {
+    return mTextFormat.get();
+  }
+
+ private:
   std::wstring mName;
   DWRITE_FONT_WEIGHT mWeight {DWRITE_FONT_WEIGHT_NORMAL};
   float mSize {};
-  wil::com_ptr<IDWriteTextFormat> mTextFormat;
 
-  constexpr bool operator==(const DirectWriteFont& other) const noexcept {
-    return mName == other.mName && mWeight == other.mWeight
-      && mSize == other.mSize;
-  }
+  wil::com_ptr<IDWriteTextFormat> mTextFormat;
 };
 #endif
 

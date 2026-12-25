@@ -59,23 +59,7 @@ struct UsageFonts {
   const UsageTypefaces Typefaces = GetUsageTypefaces();
   template <SystemFontSize TSize>
   static DirectWriteFont Load(const Typeface& typeface) {
-    const auto& [weight, name] = typeface;
-    DirectWriteFont ret {
-      .mName = typeface.mName,
-      .mWeight = typeface.mWeight,
-      .mSize = static_cast<float>(TSize),
-    };
-    CheckHResult(
-      DirectWriteFontProvider::Get()->mDWriteFactory->CreateTextFormat(
-        name.c_str(),
-        nullptr,
-        weight,
-        DWRITE_FONT_STYLE_NORMAL,
-        DWRITE_FONT_STRETCH_NORMAL,
-        ret.mSize,
-        L"",
-        ret.mTextFormat.put()));
-    return ret;
+    return {typeface.mName, typeface.mWeight, static_cast<float>(TSize)};
   }
 
  public:

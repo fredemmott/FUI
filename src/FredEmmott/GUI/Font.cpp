@@ -40,10 +40,35 @@ Font::Font(const DirectWriteFont& font) : mFont(font) {
     mFont = std::monostate {};
     return;
   }
-  FUI_ASSERT(font.mSize > std::numeric_limits<float>::epsilon());
 
   mMetrics = renderer_detail::GetFontMetricsProvider()->GetFontMetrics(*this);
 }
+
+DirectWriteFont::DirectWriteFont(
+  const std::wstring_view name,
+  const DWRITE_FONT_WEIGHT weight,
+  const float size)
+  : mName(name),
+    mWeight(weight),
+    mSize(size) {
+  FUI_ASSERT(size > std::numeric_limits<float>::epsilon());
+
+  // DirectWriteTextFormat is essentially COM-Wrapped POD; while we might not
+  // need it, it's cheap, and creating it eagerly increases the chances of
+  // `operator==` taking the pointer-comparison fast path
+  CheckHResult(
+    direct_write_detail::DirectWriteFontProvider::Get()
+      ->mDWriteFactory->CreateTextFormat(
+        mName.c_str(),
+        nullptr,
+        mWeight,
+        DWRITE_FONT_STYLE_NORMAL,
+        DWRITE_FONT_STRETCH_NORMAL,
+        mSize,
+        L"",
+        mTextFormat.put()));
+}
+
 #endif
 
 Font Font::WithSize(const float pixels) const noexcept {
@@ -59,21 +84,7 @@ Font Font::WithSize(const float pixels) const noexcept {
 #endif
 #ifdef FUI_ENABLE_DIRECT2D
   if (const auto it = std::get_if<DirectWriteFont>(&mFont)) {
-    auto dup = *it;
-    dup.mSize = pixels;
-    dup.mTextFormat.reset();
-    CheckHResult(
-      direct_write_detail::DirectWriteFontProvider::Get()
-        ->mDWriteFactory->CreateTextFormat(
-          dup.mName.c_str(),
-          nullptr,
-          dup.mWeight,
-          DWRITE_FONT_STYLE_NORMAL,
-          DWRITE_FONT_STRETCH_NORMAL,
-          dup.mSize,
-          L"",
-          dup.mTextFormat.put()));
-    return {dup};
+    return it->WithSize(pixels);
   }
 #endif
   if (holds_alternative<std::monostate>(mFont)) {
@@ -104,21 +115,7 @@ Font Font::WithWeight(const FontWeight weight) const noexcept {
 #endif
 #ifdef FUI_ENABLE_DIRECT2D
   if (const auto it = std::get_if<DirectWriteFont>(&mFont)) {
-    auto dup = *it;
-    dup.mWeight = DirectWriteFontWeight(weight);
-    dup.mTextFormat.reset();
-    CheckHResult(
-      direct_write_detail::DirectWriteFontProvider::Get()
-        ->mDWriteFactory->CreateTextFormat(
-          dup.mName.c_str(),
-          nullptr,
-          dup.mWeight,
-          DWRITE_FONT_STYLE_NORMAL,
-          DWRITE_FONT_STRETCH_NORMAL,
-          dup.mSize,
-          L"",
-          dup.mTextFormat.put()));
-    return {dup};
+    return it->WithWeight(weight);
   }
 #endif
   if (holds_alternative<std::monostate>(mFont)) {

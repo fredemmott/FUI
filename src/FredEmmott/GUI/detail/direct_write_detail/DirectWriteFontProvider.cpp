@@ -25,7 +25,7 @@ float DirectWriteFontProvider::MeasureTextWidth(
   const HRESULT hr = mDWriteFactory->CreateTextLayout(
     wideText.c_str(),
     static_cast<UINT32>(wideText.length()),
-    props.mTextFormat.get(),
+    props.GetTextFormat(),
     // Use a large width to ensure text is not wrapped
     FLT_MAX,
     // Height doesn't matter for width measurement
@@ -50,13 +50,14 @@ Font::Metrics DirectWriteFontProvider::GetFontMetrics(const Font& font) const {
 
   // Get the font collection from the text format
   wil::com_ptr<IDWriteFontCollection> fontCollection;
-  CheckHResult(props.mTextFormat->GetFontCollection(fontCollection.put()));
+  const auto textFormat = props.GetTextFormat();
+  CheckHResult(textFormat->GetFontCollection(fontCollection.put()));
 
   // Find the font family
   UINT32 familyIndex;
   BOOL exists;
   win32_detail::CheckHResult(
-    fontCollection->FindFamilyName(props.mName.c_str(), &familyIndex, &exists));
+    fontCollection->FindFamilyName(props.GetNameCStr(), &familyIndex, &exists));
   if (!exists) {
     return {};
   }
@@ -67,9 +68,9 @@ Font::Metrics DirectWriteFontProvider::GetFontMetrics(const Font& font) const {
 
   // Get a font from the family that matches weight, style, etc.
   wil::com_ptr<IDWriteFont> dwriteFont;
-  DWRITE_FONT_WEIGHT weight = props.mTextFormat->GetFontWeight();
-  DWRITE_FONT_STYLE style = props.mTextFormat->GetFontStyle();
-  DWRITE_FONT_STRETCH stretch = props.mTextFormat->GetFontStretch();
+  const DWRITE_FONT_WEIGHT weight = textFormat->GetFontWeight();
+  const DWRITE_FONT_STYLE style = textFormat->GetFontStyle();
+  const DWRITE_FONT_STRETCH stretch = textFormat->GetFontStretch();
 
   CheckHResult(
     fontFamily->GetFirstMatchingFont(weight, stretch, style, dwriteFont.put()));
@@ -78,7 +79,7 @@ Font::Metrics DirectWriteFontProvider::GetFontMetrics(const Font& font) const {
   DWRITE_FONT_METRICS fontMetrics {};
   dwriteFont->GetMetrics(&fontMetrics);
 
-  const float fontSize = props.mTextFormat->GetFontSize();
+  const float fontSize = textFormat->GetFontSize();
   const float designUnitsToPixels = (fontSize / fontMetrics.designUnitsPerEm);
 
   const float ascent = fontMetrics.ascent * designUnitsToPixels;
@@ -86,7 +87,7 @@ Font::Metrics DirectWriteFontProvider::GetFontMetrics(const Font& font) const {
   const float lineGap = fontMetrics.lineGap * designUnitsToPixels;
 
   return Font::Metrics {
-    .mSize = props.mSize,
+    .mSize = props.GetSize(),
     .mLineSpacing = ascent + descent + lineGap,
     .mAscent = -ascent,
     .mDescent = descent,
