@@ -394,6 +394,13 @@ static void AppTick(fui::Window&) {
   const auto nav
     = fuii::BeginNavigationView(&sCurrentPage).IntegrateWithTitleBar().Scoped();
 
+  {
+    const auto header = fuii::BeginNavigationViewHeaderItems().Scoped();
+    std::ignore
+      = fuii::Button("Header Item")
+          .Styled(fui::Style().Margin(8).AlignSelf(fui::Align::Stretch));
+  }
+
   if (
     const auto page
     = fuii::BeginNavigationViewItem(Page::Display, "\ue7f4", "Display")

@@ -27,6 +27,11 @@ class NavigationView final : public Widget, public ISelectionContainer {
   }
 
   [[nodiscard]]
+  Widget* GetHeaderItemsRoot() const noexcept {
+    return mHeaderItemsRoot;
+  }
+
+  [[nodiscard]]
   Widget* GetContentRoot() const noexcept {
     return mContentInner;
   }
@@ -49,6 +54,7 @@ class NavigationView final : public Widget, public ISelectionContainer {
   // Contains menu/NavigationViewItems
   Widget* mPane {};
   Widget* mPaneHeader {};
+  Widget* mHeaderItemsRoot {};
   Widget* mItemsRoot {};
   Widget* mFooterItemsRoot {};
 

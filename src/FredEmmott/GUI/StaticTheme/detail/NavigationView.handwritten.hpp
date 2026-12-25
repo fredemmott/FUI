@@ -29,6 +29,7 @@ const ImmutableStyle& NavigationViewStyle();
 
 const ImmutableStyle& NavigationViewPaneStyle();
 const ImmutableStyle& NavigationViewPaneHeaderStyle();
+const ImmutableStyle& NavigationViewHeaderItemsRootStyle();
 const ImmutableStyle& NavigationViewItemsRootStyle();
 const ImmutableStyle& NavigationViewFooterItemsRootStyle();
 

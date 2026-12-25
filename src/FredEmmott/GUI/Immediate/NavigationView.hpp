@@ -194,6 +194,10 @@ inline void EndNavigationViewFooterItems() {
   immediate_detail::PopParentOverride();
 }
 
+inline void EndNavigationViewHeaderItems() {
+  immediate_detail::PopParentOverride();
+}
+
 inline Result<
   &EndNavigationViewFooterItems,
   void,
@@ -204,6 +208,19 @@ BeginNavigationViewFooterItems() {
                      ->GetStructuralParent()// pane
                      ->GetStructuralParent<Widgets::NavigationView>();
   PushParentOverride(nav->GetFooterItemsRoot());
+  return {};
+}
+
+inline Result<
+  &EndNavigationViewHeaderItems,
+  void,
+  immediate_detail::WidgetlessResultMixin>
+BeginNavigationViewHeaderItems() {
+  using namespace immediate_detail;
+  const auto nav = GetCurrentParentNode()// non-footer items
+                     ->GetStructuralParent()// pane
+                     ->GetStructuralParent<Widgets::NavigationView>();
+  PushParentOverride(nav->GetHeaderItemsRoot());
   return {};
 }
 

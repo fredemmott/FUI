@@ -17,6 +17,8 @@ constexpr LiteralStyleClass NavigationViewPaneStyleClass {
   "NavigationView/Pane"};
 constexpr LiteralStyleClass NavigationViewPaneHeaderStyleClass {
   "NavigationView/Pane/Header"};
+constexpr LiteralStyleClass NavigationViewHeaderItemsRootStyleClass {
+  "NavigationView/Pane/HeaderItems"};
 constexpr LiteralStyleClass NavigationViewItemsRootStyleClass {
   "NavigationView/Pane/Items"};
 constexpr LiteralStyleClass NavigationViewFooterItemsRootStyleClass {
@@ -40,6 +42,10 @@ NavigationView::NavigationView(Window* const window)
       window,
       NavigationViewPaneHeaderStyleClass,
       NavigationViewPaneHeaderStyle())),
+    mHeaderItemsRoot(new Widget(
+      window,
+      NavigationViewHeaderItemsRootStyleClass,
+      NavigationViewHeaderItemsRootStyle())),
     mItemsRoot(new Widget(
       window,
       NavigationViewItemsRootStyleClass,
@@ -65,7 +71,7 @@ NavigationView::NavigationView(Window* const window)
   mPaneHeader->SetStructuralChildren({mTogglePaneButton});
 
   mPane->SetStructuralChildren(
-    {mBackButton, mPaneHeader, mItemsRoot, mFooterItemsRoot});
+    {mBackButton, mPaneHeader, mHeaderItemsRoot, mItemsRoot, mFooterItemsRoot});
   mContentOuter->SetStructuralChildren({mContentHeader, mContentInner});
   this->SetStructuralChildren({mPane, mContentOuter});
   mPane->AddStyleClass(NavigationViewPaneExpandedStyleClass);

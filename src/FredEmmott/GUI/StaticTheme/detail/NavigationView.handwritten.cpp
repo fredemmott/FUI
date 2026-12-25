@@ -74,6 +74,13 @@ const ImmutableStyle& NavigationViewItemsRootStyle() {
   };
   return ret;
 }
+
+const ImmutableStyle& NavigationViewHeaderItemsRootStyle() {
+  static const ImmutableStyle ret {
+    NavigationViewItemsRootStyle() + Style().FlexGrow(0)};
+  return ret;
+}
+
 const ImmutableStyle& NavigationViewFooterItemsRootStyle() {
   static const ImmutableStyle ret {
     NavigationViewItemsRootStyle() + Style().FlexGrow(0).MarginBottom(2)};
