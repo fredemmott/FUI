@@ -3,19 +3,42 @@
 #pragma once
 
 #include <FredEmmott/GUI/Immediate/Result.hpp>
+#include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
+#include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
+#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
 
-#include "FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp"
 #include "ID.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
-using AppBarButtonResult
-  = Result<nullptr, bool, immediate_detail::ToolTipResultMixin>;
+namespace immediate_detail {
+
+struct AppBarButtonResultMixin {
+  template <class Self>
+  decltype(auto) Compact(this Self&& self, const bool compact = true) {
+    const auto w = immediate_detail::GetCurrentNode<Widgets::AppBarButton>();
+    w->SetIsCompact(compact);
+    return std::forward<Self>(self);
+  }
+};
+
+}// namespace immediate_detail
+
+using AppBarButtonResult = Result<
+  nullptr,
+  bool,
+  immediate_detail::ToolTipResultMixin,
+  immediate_detail::AppBarButtonResultMixin>;
 
 [[nodiscard]]
-AppBarButtonResult AppBarButton(
+inline AppBarButtonResult AppBarButton(
   std::string_view glyph,
   std::string_view label,
-  ID id = ID {std::source_location::current()});
+  ID id = ID {std::source_location::current()}) {
+  const auto w = immediate_detail::ChildlessWidget<Widgets::AppBarButton>(id);
+  w->SetGlyph(glyph);
+  w->SetLabel(label);
+  return {w, w->ConsumeWasActivated()};
+}
 
 }// namespace FredEmmott::GUI::Immediate

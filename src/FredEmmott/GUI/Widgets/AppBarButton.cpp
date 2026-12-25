@@ -26,7 +26,12 @@ constexpr LiteralStyleClass AppBarButtonContentContainerStyleClass {
 constexpr LiteralStyleClass AppBarButtonGlyphStyleClass {"AppBarButton/Glyph"};
 constexpr LiteralStyleClass AppBarButtonLabelStyleClass {"AppBarButton/Label"};
 
+constexpr float AppBarButtonContentMinHeight {56};
+constexpr float AppBarButtonCompactContentMinHeight {40};
+constexpr float AppBarButtonCompactWidth {40};
+
 const auto& AppBarButtonStyle() {
+  using namespace StaticTheme::AppBarButton;
   static const ImmutableStyle ret {
     Style()
       .AlignItems(Align::Stretch)
@@ -38,9 +43,17 @@ const auto& AppBarButtonStyle() {
       .And(
         AppBarButtonCompactStyleClass,
         Style()
+          .Width(AppBarButtonCompactWidth)
+          .Descendants(
+            AppBarButtonGlyphStyleClass,
+            Style().Margin(
+              StaticTheme::Generic::AppBarButtonContentViewboxCompactMargin))
           .Descendants(
             AppBarButtonBorderContainerStyleClass,
-            Style().MarginBottom(16))
+            Style().Margin(AppBarButtonInnerBorderCompactMargin))
+          .Descendants(
+            AppBarButtonContentContainerStyleClass,
+            Style().Margin(-AppBarButtonInnerBorderCompactMargin))
           .Descendants(
             AppBarButtonLabelStyleClass,
             Style().Display(Display::None))),
@@ -105,6 +118,7 @@ const auto& AppBarButtonContentContainerStyle() {
       .AlignItems(Align::Center)
       .FlexDirection(FlexDirection::Column)
       .FlexGrow(0)
+      .MinHeight(AppBarButtonContentMinHeight)
       // In the XAML, the content is not a child of the border - it's a z-order
       // overlap. We don't currently support that, so we have to use a child,
       // and undo the spacing.
@@ -122,12 +136,16 @@ const auto& AppBarButtonContentContainerStyle() {
       .And(
         AppBarButtonLabelRightStyleClass,
         Style()
+          .MinHeight(AppBarButtonCompactContentMinHeight)
           .FlexDirection(FlexDirection::Row)
           .Descendants(
             AppBarButtonLabelStyleClass,
             Style().Margin(AppBarButtonTextLabelOnRightMargin)))
       .And(
-        AppBarButtonLabelCollapsedStyleClass, Style().Display(Display::None))};
+        AppBarButtonLabelCollapsedStyleClass,
+        Style()
+          .MinHeight(AppBarButtonCompactContentMinHeight)
+          .Display(Display::None))};
   return ret;
 }
 

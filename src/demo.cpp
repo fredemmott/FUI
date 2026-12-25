@@ -7,8 +7,6 @@
 #include <map>
 #include <print>
 
-#include "FredEmmott/GUI/Widgets/AppBarButton.hpp"
-
 constexpr auto LoremIpsum
   = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod "
     "tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim "
@@ -114,8 +112,12 @@ void demo_buttons() {
   fuii::TextBlock("AppBarButton")
     .Caption()
     .Styled(fui::Style().MarginBottom(-4));
-  if (fuii::AppBarButton("\ue701", "Label")) {
-    std::println(stderr, "AppBarButton clicked");
+  {
+    static bool isCompact = false;
+    fuii::ToggleSwitch(&isCompact).Caption("Compact");
+    if (fuii::AppBarButton("\ue701", "Label").Compact(isCompact)) {
+      std::println(stderr, "AppBarButton clicked");
+    }
   }
 }
 

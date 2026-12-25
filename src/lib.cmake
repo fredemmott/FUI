@@ -19,7 +19,6 @@ add_library(
   FredEmmott/GUI/FrameRateRequirement.hpp
   FredEmmott/GUI/IconProvider.cpp
   FredEmmott/GUI/IconProvider.hpp
-  FredEmmott/GUI/Immediate/AppBarButton.cpp
   FredEmmott/GUI/Immediate/AppBarButton.hpp
   FredEmmott/GUI/Immediate/Button.cpp
   FredEmmott/GUI/Immediate/Button.hpp
