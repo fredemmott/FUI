@@ -34,7 +34,16 @@ const auto& AppBarButtonStyle() {
       .FlexDirection(FlexDirection::Column)
       .FlexGrow(0)
       // Hardcoded in the XAML source
-      .Width(68),
+      .Width(68)
+      .And(
+        AppBarButtonCompactStyleClass,
+        Style()
+          .Descendants(
+            AppBarButtonBorderContainerStyleClass,
+            Style().MarginBottom(16))
+          .Descendants(
+            AppBarButtonLabelStyleClass,
+            Style().Display(Display::None))),
   };
   return ret;
 }
@@ -65,7 +74,7 @@ const auto& AppBarButtonBorderStyle() {
       .Color(AppBarButtonForeground)
       .BorderRadius(ControlCornerRadius)
       .FlexDirection(FlexDirection::Column)
-      // TODO: compact margin, overflow margin
+      // TODO: overflow margin
       .Margin(AppBarButtonInnerBorderMargin)
       .And(
         Hover,
