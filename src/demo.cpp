@@ -118,6 +118,20 @@ void demo_buttons() {
     if (fuii::AppBarButton("\ue701", "Label").Compact(isCompact)) {
       std::println(stderr, "AppBarButton clicked");
     }
+
+    static bool isFlyoutOpen = false;
+    if (
+      fuii::AppBarButton("\ue712", "More")
+        .Flyout(&isFlyoutOpen)
+        .Compact(isCompact)) {
+      std::println(stderr, "AppBarButton flyout opened");
+    }
+    if (const auto flyout = fuii::BeginMenuFlyout(&isFlyoutOpen).Scoped()) {
+      std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
+      std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
+      fuii::MenuFlyoutSeparator();
+      std::ignore = fuii::MenuFlyoutItem("\ue705", "VPN");
+    }
   }
 }
 

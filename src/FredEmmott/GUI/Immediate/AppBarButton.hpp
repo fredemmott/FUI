@@ -20,6 +20,17 @@ struct AppBarButtonResultMixin {
     w->SetIsCompact(compact);
     return std::forward<Self>(self);
   }
+
+  template <class Self>
+  decltype(auto) Flyout(this Self&& self, bool* open) {
+    const auto w = immediate_detail::GetCurrentNode<Widgets::AppBarButton>();
+    if (open && self.GetValue()) {
+      *open = true;
+    }
+    w->SetHasFlyout(open != nullptr);
+    w->SetIsFlyoutOpen(open && *open);
+    return std::forward<Self>(self);
+  }
 };
 
 }// namespace immediate_detail

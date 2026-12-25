@@ -23,6 +23,8 @@ class AppBarButton final : public Button {
   void SetIsCompact(bool);
   void SetLabelPosition(LabelPosition);
   void SetIsOutline(bool);
+  void SetHasFlyout(bool);
+  void SetIsFlyoutOpen(bool);
 
   [[nodiscard]]
   const Widget* GetFocusDelegate() const noexcept override {
@@ -47,8 +49,7 @@ class AppBarButton final : public Button {
   Widget* mContentContainer {};
   Label* mGlyph {};
   Label* mLabel {};
-  // Not yet supported
-  // Label* mChevron {};
+  Label* mChevron {};
 };
 
 }// namespace FredEmmott::GUI::Widgets

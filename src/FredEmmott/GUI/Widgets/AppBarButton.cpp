@@ -18,6 +18,10 @@ constexpr LiteralStyleClass AppBarButtonLabelRightStyleClass {
   "AppBarButton/LabelRight"};
 constexpr LiteralStyleClass AppBarButtonLabelCollapsedStyleClass {
   "AppBarButton/LabelCollapsed"};
+constexpr LiteralStyleClass AppBarButtonHasFlyoutStyleClass {
+  "AppBarButton/HasFlyout"};
+constexpr LiteralStyleClass AppBarButtonFlyoutOpenStyleClass {
+  "AppBarButton/FlyoutOpen"};
 
 constexpr LiteralStyleClass AppBarButtonBorderContainerStyleClass {
   "AppBarButton/Border"};
@@ -25,6 +29,8 @@ constexpr LiteralStyleClass AppBarButtonContentContainerStyleClass {
   "AppBarButton/Content"};
 constexpr LiteralStyleClass AppBarButtonGlyphStyleClass {"AppBarButton/Glyph"};
 constexpr LiteralStyleClass AppBarButtonLabelStyleClass {"AppBarButton/Label"};
+constexpr LiteralStyleClass AppBarButtonChevronStyleClass {
+  "AppBarButton/Chevron"};
 
 constexpr float AppBarButtonContentMinHeight {56};
 constexpr float AppBarButtonCompactContentMinHeight {40};
@@ -55,8 +61,28 @@ const auto& AppBarButtonStyle() {
             AppBarButtonContentContainerStyleClass,
             Style().Margin(-AppBarButtonInnerBorderCompactMargin))
           .Descendants(
+            AppBarButtonChevronStyleClass,
+            Style().Right(
+              AppBarButtonInnerBorderCompactMargin.GetRight() * 2))
+          .Descendants(
             AppBarButtonLabelStyleClass,
-            Style().Display(Display::None))),
+            Style().Display(Display::None)))
+      .And(
+        AppBarButtonHasFlyoutStyleClass,
+        Style().Descendants(
+          AppBarButtonChevronStyleClass, Style().Display(Display::Flex)))
+      .And(
+        AppBarButtonFlyoutOpenStyleClass,
+        Style()
+          .Descendants(
+            AppBarButtonBorderContainerStyleClass,
+            Style()
+              .BackgroundColor(AppBarButtonBackgroundSubMenuOpened)
+              .BorderColor(AppBarButtonBorderBrushSubMenuOpened)
+              .Color(AppBarButtonForegroundSubMenuOpened))
+          .Descendants(
+            AppBarButtonChevronStyleClass,
+            Style().Color(AppBarButtonSubItemChevronForegroundSubMenuOpened))),
   };
   return ret;
 }
@@ -72,6 +98,28 @@ const auto& AppBarButtonLabelStyle() {
   using namespace StaticTheme::AppBarButton;
   static const ImmutableStyle ret {
     Style().Font(SystemFont::Resolve(12)).Margin(AppBarButtonTextLabelMargin)};
+  return ret;
+}
+
+const auto& AppBarButtonChevronStyle() {
+  using namespace PseudoClasses;
+  using namespace StaticTheme::AppBarButton;
+  static const ImmutableStyle ret {
+    Style()
+      .Display(Display::None)
+      .Position(PositionType::Absolute)
+      .Top(AppBarButtonSubItemChevronMargin.GetTop())
+      .Right(AppBarButtonSubItemChevronMargin.GetRight())
+      .Font(SystemFont::ResolveGlyphFont(AppBarButtonSubItemChevronFontSize))
+      .Color(AppBarButtonSubItemChevronForeground)
+      .And(
+        Hover,
+        Style().Color(AppBarButtonSubItemChevronForegroundPointerOver))
+      .And(Active, Style().Color(AppBarButtonSubItemChevronForegroundPressed))
+      .And(
+        Disabled,
+        Style().Color(AppBarButtonSubItemChevronForegroundDisabled)),
+  };
   return ret;
 }
 
@@ -168,9 +216,10 @@ AppBarButton::AppBarButton(Window* const window)
     = new Label(window, AppBarButtonGlyphStyleClass, AppBarButtonGlyphStyle()),
     mLabel
     = new Label(window, AppBarButtonLabelStyleClass, AppBarButtonLabelStyle()),
-    // Not yet supported
-    // mChevron = new Label(window, ...),
+    mChevron = new Label(
+      window, AppBarButtonChevronStyleClass, AppBarButtonChevronStyle()),
   });
+  mChevron->SetText(StaticTheme::AppBarButton::AppBarButtonFlyoutGlyph);
 }
 
 AppBarButton::~AppBarButton() = default;
@@ -209,6 +258,14 @@ void AppBarButton::SetIsOutline(const bool value) {
   }
   mIsOutline = value;
   this->ToggleStyleClass(AppBarButtonOutlineStyleClass, mIsOutline);
+}
+
+void AppBarButton::SetHasFlyout(const bool value) {
+  this->ToggleStyleClass(AppBarButtonHasFlyoutStyleClass, value);
+}
+
+void AppBarButton::SetIsFlyoutOpen(const bool value) {
+  this->ToggleStyleClass(AppBarButtonFlyoutOpenStyleClass, value);
 }
 
 }// namespace FredEmmott::GUI::Widgets
