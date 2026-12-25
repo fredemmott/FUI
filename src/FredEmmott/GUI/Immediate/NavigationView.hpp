@@ -24,6 +24,15 @@ struct NavigationViewResultMixin {
     widget_from_result<Widgets::NavigationView>(self)->IntegrateWithTitleBar();
     return std::forward<Self>(self);
   }
+
+  [[nodiscard]] bool IsExpanded(this const auto& self) {
+    return widget_from_result<const Widgets::NavigationView>(self)
+      ->IsPaneExpanded();
+  }
+
+  [[nodiscard]] bool IsCollapsed(this const auto& self) {
+    return !self.IsExpanded();
+  }
 };
 
 template <selectable_key TKey>

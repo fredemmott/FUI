@@ -42,6 +42,10 @@ class NavigationView final : public Widget, public ISelectionContainer {
     const noexcept override;
 
   void TogglePaneIsExpanded();
+  [[nodiscard]]
+  bool IsPaneExpanded() const noexcept {
+    return mPaneIsExpanded;
+  }
 
   [[nodiscard]]
   NavigationViewBackButton* GetBackButton() const noexcept {

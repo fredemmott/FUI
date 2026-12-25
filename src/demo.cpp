@@ -134,11 +134,11 @@ static void demo_booleans() {
       ".Caption(...) instead");
 
     static bool toggledWithCustomText {false};
-    if (fuii::ToggleSwitch(&toggledWithCustomText)
-          .OffText("Disabled")
-          .OnText("Enabled")
-          .Caption(
-            "ToggleSwitch().OffText(\"Disabled\").OnText(\"Enabled\")")) {
+    if (
+      fuii::ToggleSwitch(&toggledWithCustomText)
+        .OffText("Disabled")
+        .OnText("Enabled")
+        .Caption("ToggleSwitch().OffText(\"Disabled\").OnText(\"Enabled\")")) {
       std::println(stderr, "Toggled to {}", toggledWithCustomText);
     }
   }
@@ -173,8 +173,9 @@ static void demo_selection() {
         "bar",
         "baz",
       };
-      if (fuii::ComboBox(&selectedIndex, comboItems)
-            .Caption("Array of strings")) {
+      if (
+        fuii::ComboBox(&selectedIndex, comboItems)
+          .Caption("Array of strings")) {
         std::println(stderr, "Combo changed to {}", comboItems[selectedIndex]);
       }
     }
@@ -189,8 +190,9 @@ static void demo_selection() {
         Item {"b"},
         Item {"c"},
       };
-      if (fuii::ComboBox(&selectedIndex, comboItems, &Item::mLabel)
-            .Caption("Array of structs")) {
+      if (
+        fuii::ComboBox(&selectedIndex, comboItems, &Item::mLabel)
+          .Caption("Array of structs")) {
         std::println(
           stderr, "Combo changed to {}", comboItems[selectedIndex].mLabel);
       }
@@ -206,8 +208,9 @@ static void demo_selection() {
         Item {456, "b"},
         Item {789, "c"},
       };
-      if (fuii::ComboBox(&selectedIndex, comboItems, &Item::mLabel, &Item::mKey)
-            .Caption("Key-value structs")) {
+      if (
+        fuii::ComboBox(&selectedIndex, comboItems, &Item::mLabel, &Item::mKey)
+          .Caption("Key-value structs")) {
         std::println(stderr, "value is {}", selectedIndex);
       }
     }
@@ -258,17 +261,19 @@ static void demo_input() {
     const auto card = BeginDemoCard().Scoped();
 
     static float hslider {};
-    if (fuii::HSlider(&hslider).TickFrequency(25).Caption(
-          "HSlider().TickFrequency(25)")) {
+    if (
+      fuii::HSlider(&hslider).TickFrequency(25).Caption(
+        "HSlider().TickFrequency(25)")) {
       std::println(stderr, "Slider value is {}", hslider);
     }
 
     static float vslider {};
-    if (fuii::VSlider(&vslider)
-          .TickFrequency(25)
-          .SnapToTicks()
-          .Styled(fui::Style().Height(120))
-          .Caption("VSlider().TickFrequency(25).SnapToTicks()")) {
+    if (
+      fuii::VSlider(&vslider)
+        .TickFrequency(25)
+        .SnapToTicks()
+        .Styled(fui::Style().Height(120))
+        .Caption("VSlider().TickFrequency(25).SnapToTicks()")) {
       std::println(stderr, "Slider value is {}", vslider);
     }
   }
@@ -397,7 +402,7 @@ static void AppTick(fui::Window&) {
   {
     const auto header = fuii::BeginNavigationViewHeaderItems().Scoped();
     std::ignore
-      = fuii::Button("Header Item")
+      = fuii::Button(nav.IsExpanded() ? "Header Item" : "?")
           .Styled(fui::Style().Margin(8).AlignSelf(fui::Align::Stretch));
   }
 
