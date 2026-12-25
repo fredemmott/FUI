@@ -274,6 +274,7 @@ void Widget::AddStyleClass(const StyleClass klass) {
     return;
   }
   mStylesCacheKey.clear();
+  mStylesDirty = true;
   mClassList.emplace(klass);
 }
 
@@ -291,6 +292,7 @@ void Widget::ToggleStyleClass(const StyleClass klass, const bool value) {
   }
   mClassList.erase(klass);
   mStylesCacheKey.clear();
+  mStylesDirty = true;
 }
 
 bool Widget::IsDisabled() const {
@@ -355,10 +357,12 @@ void Widget::SetMutableStyles(const Style& styles) {
     return;
   }
   mMutableStyles = styles;
+  mStylesDirty = true;
 }
 
 void Widget::AddMutableStyles(const Style& styles) {
   mMutableStyles += styles;
+  mStylesDirty = true;
 }
 
 void Widget::SetStructuralChildren(

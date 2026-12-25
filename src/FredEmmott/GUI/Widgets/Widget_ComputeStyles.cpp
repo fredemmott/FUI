@@ -120,36 +120,30 @@ void Widget::ComputeStyles(const Style& inherited) {
   reinterpret_cast<uintptr_t*>(mStylesCacheKey.data())[0]
     = static_cast<uintptr_t>(mDirectStateFlags | mInheritedStateFlags);
 
-  auto flattened = mImmutableStyle.GetCached(mStylesCacheKey);
-  if (!flattened) {
-    if (mImmutableStyle) {
-      auto style = GlobalBaselineStyle + mImmutableStyle.Get();
-      FlattenStyles(style);
-      flattened
-        = mImmutableStyle.EmplaceCache(mStylesCacheKey, std::move(style));
-    } else {
-      flattened = &GlobalBaselineStyle;
-    }
+  const auto stateFlags = mDirectStateFlags | mInheritedStateFlags;
+  const bool wasAnimating
+    = (mDirectStateFlags & StateFlags::Animating) != StateFlags::Default;
+  const bool stylesDirty = std::exchange(mStylesDirty, false)
+    || stateFlags != mLastStyleStateFlags || inherited != mInheritedStyles;
+  mLastStyleStateFlags = stateFlags;
+  if (inherited != mInheritedStyles) {
+    mInheritedStyles = inherited;
   }
-
-  auto style = *flattened + inherited + mMutableStyles;
-
-  mDirectStateFlags &= ~StateFlags::Animating;
-
-  FlattenStyles(style);
 
   for (auto&& child: mRawStructuralChildren) {
     child->mInheritedStateFlags = {};
   }
 
-  {
-    const auto stateFlags = mDirectStateFlags | mInheritedStateFlags;
+  const auto computeStyleState = [&](const Style& style) {
+    mDirectStateFlags &= ~StateFlags::Animating;
+
+    const auto currentStateFlags = mDirectStateFlags | mInheritedStateFlags;
     const bool isHovered
-      = (stateFlags & StateFlags::Hovered) != StateFlags::Default;
+      = (currentStateFlags & StateFlags::Hovered) != StateFlags::Default;
     const bool isActive
-      = (stateFlags & StateFlags::Active) != StateFlags::Default;
+      = (currentStateFlags & StateFlags::Active) != StateFlags::Default;
     const bool isDisabled
-      = (stateFlags & StateFlags::Disabled) != StateFlags::Default;
+      = (currentStateFlags & StateFlags::Disabled) != StateFlags::Default;
 
     using enum ComputedStyleFlags;
     auto propagateFlags = StateFlags::Default;
@@ -160,8 +154,7 @@ void Widget::ComputeStyles(const Style& inherited) {
       propagateFlags |= StateFlags::Checked;
     }
     if (
-      const auto flags = this->OnComputedStyleChange(
-        style, mDirectStateFlags | mInheritedStateFlags);
+      const auto flags = this->OnComputedStyleChange(style, currentStateFlags);
       flags != Empty) {
       if ((flags & InheritableActiveState) == InheritableActiveState) {
         if (isActive) {
@@ -183,7 +176,34 @@ void Widget::ComputeStyles(const Style& inherited) {
         child->mInheritedStateFlags = propagateFlags;
       }
     }
+  };
+
+  if (!stylesDirty && !wasAnimating) {
+    computeStyleState(mComputedStyle);
+    for (auto&& child: mRawStructuralChildren) {
+      child->ComputeStyles(mChildInheritedStyles);
+    }
+    return;
   }
+
+  const felly::scope_fail dirtyGuard {[this] { mStylesDirty = true; }};
+
+  auto flattened = mImmutableStyle.GetCached(mStylesCacheKey);
+  if (!flattened) {
+    if (mImmutableStyle) {
+      auto style = GlobalBaselineStyle + mImmutableStyle.Get();
+      FlattenStyles(style);
+      flattened
+        = mImmutableStyle.EmplaceCache(mStylesCacheKey, std::move(style));
+    } else {
+      flattened = &GlobalBaselineStyle;
+    }
+  }
+
+  auto style = *flattened + inherited + mMutableStyles;
+
+  FlattenStyles(style);
+  computeStyleState(style);
 
   if (mComputedStyle != Style {}) {
     if (
@@ -193,12 +213,10 @@ void Widget::ComputeStyles(const Style& inherited) {
     }
   }
 
-  mInheritedStyles = inherited;
-  mComputedStyle = style;
-
-  const auto childStyles = style.InheritableValues();
+  mChildInheritedStyles = style.InheritableValues();
+  mComputedStyle = std::move(style);
   for (auto&& child: mRawStructuralChildren) {
-    child->ComputeStyles(childStyles);
+    child->ComputeStyles(mChildInheritedStyles);
   }
 
   const auto yoga = this->GetLayoutNode();

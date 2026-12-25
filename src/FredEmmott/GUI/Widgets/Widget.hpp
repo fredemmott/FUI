@@ -363,11 +363,14 @@ class Widget {
 
   StateFlags mDirectStateFlags {};
   StateFlags mInheritedStateFlags {};
+  StateFlags mLastStyleStateFlags {};
+  bool mStylesDirty {true};
   Style mMutableStyles {};
 
   std::string mStylesCacheKey;
   Style mInheritedStyles;
   Style mComputedStyle;
+  Style mChildInheritedStyles;
 
   std::vector<std::unique_ptr<Widget>> mStructuralChildren;
   std::vector<Widget*> mRawStructuralChildren;
