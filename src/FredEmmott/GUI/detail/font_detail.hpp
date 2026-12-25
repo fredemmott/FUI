@@ -72,7 +72,7 @@ struct DirectWriteFont {
     return static_cast<bool>(mTextFormat);
   }
 
-  constexpr bool operator==(const DirectWriteFont& other) const noexcept {
+  bool operator==(const DirectWriteFont& other) const noexcept {
     // Cheap checks first
 
     if (mTextFormat == other.mTextFormat) {
