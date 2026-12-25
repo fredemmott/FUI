@@ -90,7 +90,7 @@ struct unordered_map {
     if (empty() != other.empty()) {
       return false;
     }
-    if (empty()) {
+    if (empty() && other.empty()) {
       return true;
     }
     return (*mData == *other.mData);
