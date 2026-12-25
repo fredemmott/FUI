@@ -380,7 +380,7 @@ static void demo_about() {
 
 static void AppTick(fui::Window&) {
   fuii::WindowTitle("FUI Demo");
-  std::ignore = fuii::WindowSubtitle("I like turtles");
+  std::ignore = fuii::WindowSubtitle("I like {}", "turtles");
 
   enum class Page {
     Display,
