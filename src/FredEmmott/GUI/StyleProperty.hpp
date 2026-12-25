@@ -137,7 +137,7 @@ class StyleProperty {
     return value() == other;
   }
 
-  constexpr operator bool() const noexcept {
+  explicit constexpr operator bool() const noexcept {
     return this->has_value();
   }
 
