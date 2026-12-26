@@ -7,6 +7,7 @@
 #include <FredEmmott/GUI/detail/immediate/EnableDisableResultMixin.hpp>
 #include <FredEmmott/GUI/detail/immediate/ScopeableResultMixin.hpp>
 #include <FredEmmott/GUI/detail/immediate/StyledResultMixin.hpp>
+#include <FredEmmott/GUI/detail/immediate/InternalWidgetResultMixin.hpp>
 #include <FredEmmott/GUI/detail/immediate/ValueResultMixin.hpp>
 #include <FredEmmott/GUI/detail/immediate/widget_from_result.hpp>
 
@@ -25,15 +26,22 @@ class Result final
   using extended_type = Result<TEndWidget, TValue, TMixins..., TExtraMixins...>;
   using type = extended_type<>;
 
-  static constexpr bool HasWidget
+  static constexpr bool ExposesWidget
     = !(std::same_as<immediate_detail::WidgetlessResultMixin, TMixins> || ...);
   static constexpr bool HasValue = !std::is_void_v<TValue>;
+  static constexpr bool HasWidget
+    = ExposesWidget
+   || (std::derived_from<
+         TMixins,
+         immediate_detail::InternalWidgetResultMixin>
+       || ...);
 
   template <void (*)(), class, class...>
   friend class Result;
+  friend struct immediate_detail::EnableDisableResultMixin;
   friend struct immediate_detail::ValueResultMixin<TValue>;
-  friend std::
-    conditional_t<HasWidget, immediate_detail::widget_from_result_t, void>;
+  friend std::conditional_t<
+    ExposesWidget, immediate_detail::widget_from_result_t, void>;
 
   Result() = delete;
 
@@ -48,16 +56,32 @@ class Result final
   }
 
   constexpr Result(Widgets::Widget* widget)
-    requires(HasWidget && !HasValue)
+    requires(ExposesWidget && !HasValue)
     : mWidget(widget) {};
 
+  constexpr Result(Widgets::Widget* enableDisableTarget)
+    requires(HasWidget && !ExposesWidget && !HasValue)
+    : mWidget(enableDisableTarget) {};
+
   template <std::convertible_to<TValue> T>
-    requires(HasWidget && HasValue)
+    requires(ExposesWidget && HasValue)
   constexpr Result(Widgets::Widget* widget, T&& result) : mWidget(widget) {
     this->mValue = std::forward<T>(result);
   }
 
+  template <std::convertible_to<TValue> T>
+  constexpr Result(Widgets::Widget* enableDisableTarget, T&& result)
+    requires(HasWidget && !ExposesWidget && HasValue)
+    : mWidget(enableDisableTarget) {
+    this->mValue = std::forward<T>(result);
+  }
+
   template <void (*TOtherEndWidget)(), class... TOtherMixins>
+    requires(
+      HasWidget == Result<TOtherEndWidget, TValue, TOtherMixins...>::HasWidget
+      && ExposesWidget
+        == Result<TOtherEndWidget, TValue, TOtherMixins...>::
+          ExposesWidget)
   constexpr Result(
     const Result<TOtherEndWidget, TValue, TOtherMixins...>& other)
     : mWidget(other.mWidget) {
@@ -72,7 +96,9 @@ class Result final
     class... TOtherMixins>
     requires(
       HasWidget && HasValue
-      && Result<TOtherEndWidget, void, TOtherMixins...>::HasWidget)
+      && Result<TOtherEndWidget, void, TOtherMixins...>::HasWidget
+      && ExposesWidget
+        == Result<TOtherEndWidget, void, TOtherMixins...>::ExposesWidget)
   constexpr Result(
     const Result<TOtherEndWidget, void, TOtherMixins...>& other,
     T&& result)
@@ -81,13 +107,13 @@ class Result final
   }
 
   [[nodiscard]] bool WasActivated() noexcept
-    requires HasWidget
+    requires ExposesWidget
   {
     return widget_from_result(this)->WasActivated();
   }
 
   [[nodiscard]] bool WasContextActivated() noexcept
-    requires HasWidget
+    requires ExposesWidget
   {
     return widget_from_result(this)->WasContextActivated();
   }

@@ -96,7 +96,7 @@ MenuFlyoutResult BeginMenuFlyout(bool* const open, const ID id) {
   return *open;
 }
 
-MenuFlyoutResult BeginMenuFlyoutSubItem(
+MenuFlyoutSubItemResult BeginMenuFlyoutSubItem(
   const std::string_view glyph,
   const std::string_view label,
   const ID id) {
@@ -112,16 +112,16 @@ MenuFlyoutResult BeginMenuFlyoutSubItem(
     state->SetActiveSubmenu(item->GetID());
   }
   if (!state->IsActiveSubmenu(item->GetID())) {
-    return false;
+    return {item, false};
   }
 
   const auto popupID = ID {"MenuFlyoutSubItemPopup"}.Mixin(id);
   if (!BeginMenuFlyoutImpl(popupID, Point {item->GetSize().mWidth, 0})) {
     state->CloseSubmenu(item->GetID());
-    return false;
+    return {item, false};
   }
 
-  return true;
+  return {item, true};
 }
 
 MenuFlyoutItemResult MenuFlyoutItem(

@@ -445,6 +445,14 @@ static void demo_popups() {
         std::ignore = fuii::MenuFlyoutItem("This tab");
         std::ignore = fuii::MenuFlyoutItem("All tabs");
       }
+      if (
+        const auto submenu
+        = fuii::BeginMenuFlyoutSubItem({}, "Disabled submenu")
+            .Disabled()
+            .Scoped()) {
+        std::println(stderr, "Somehow triggered a disabled submenu");
+        __debugbreak();
+      }
       fuii::MenuFlyoutSeparator();
       std::ignore = fuii::MenuFlyoutItem("\ue705", "VPN");
     }

@@ -17,6 +17,12 @@ using MenuFlyoutResult = Result<
   bool,
   immediate_detail::WidgetlessResultMixin,
   immediate_detail::ConditionallyScopeableResultMixin>;
+using MenuFlyoutSubItemResult = Result<
+  &EndMenuFlyout,
+  bool,
+  immediate_detail::WidgetlessResultMixin,
+  immediate_detail::ConditionallyScopeableResultMixin,
+  immediate_detail::InternalWidgetResultMixin>;
 
 [[nodiscard]]
 MenuFlyoutResult BeginMenuFlyout(ID = ID {std::source_location::current()});
@@ -26,13 +32,13 @@ MenuFlyoutResult BeginMenuFlyout(
   ID = ID {std::source_location::current()});
 
 [[nodiscard]]
-MenuFlyoutResult BeginMenuFlyoutSubItem(
+MenuFlyoutSubItemResult BeginMenuFlyoutSubItem(
   std::string_view glyph,
   std::string_view label,
   ID = ID {std::source_location::current()});
 
 [[nodiscard]]
-inline MenuFlyoutResult BeginMenuFlyoutSubItem(
+inline MenuFlyoutSubItemResult BeginMenuFlyoutSubItem(
   const std::string_view label,
   const ID id = ID {std::source_location::current()}) {
   return BeginMenuFlyoutSubItem({}, label, id);
@@ -41,7 +47,7 @@ inline MenuFlyoutResult BeginMenuFlyoutSubItem(
 template <class... Args>
   requires(sizeof...(Args) > 0)
 [[nodiscard]]
-MenuFlyoutResult BeginMenuFlyoutSubItem(
+MenuFlyoutSubItemResult BeginMenuFlyoutSubItem(
   const std::string_view glyph,
   std::format_string<std::string_view> format,
   Args&&... args) {
