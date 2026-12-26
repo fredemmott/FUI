@@ -54,7 +54,7 @@ void immediate_detail::MarkCurrentPopupWindowAsMenuFlyout() {
 }
 
 BasicPopupWindowResult BeginBasicPopupWindow(const ID id) {
-  return BeginBasicPopupWindow({}, id);
+  return BeginBasicPopupWindow(Point{}, id);
 }
 
 BasicPopupWindowResult BeginBasicPopupWindow(
