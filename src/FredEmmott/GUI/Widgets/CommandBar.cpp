@@ -12,6 +12,7 @@ namespace FredEmmott::GUI::Widgets {
 
 namespace {
 constexpr LiteralStyleClass CommandBarStyleClass {"CommandBar"};
+constexpr LiteralStyleClass CommandBarCompactStyleClass {"CommandBar/Compact"};
 constexpr LiteralStyleClass CommandBarOverflowOpenStyleClass {
   "CommandBar/OverflowOpen"};
 
@@ -28,6 +29,9 @@ const ImmutableStyle& DefaultCommandBarStyle() {
       .MinHeight(AppBarThemeCompactHeight)
       .PaddingLeft(4)
       .And(
+        CommandBarCompactStyleClass,
+        Style().Height(AppBarThemeCompactHeight))
+      .And(
         CommandBarOverflowOpenStyleClass,
         Style().BackgroundColor(CommandBarBackgroundOpen)),
   };
@@ -39,6 +43,14 @@ CommandBar::CommandBar(Window* const window)
   : Widget(window, CommandBarStyleClass, DefaultCommandBarStyle()) {}
 
 CommandBar::~CommandBar() = default;
+
+void CommandBar::SetIsCompact(const bool value) {
+  if (mIsCompact == value) {
+    return;
+  }
+  mIsCompact = value;
+  this->ToggleStyleClass(CommandBarCompactStyleClass, value);
+}
 
 std::optional<float> CommandBar::GetMaxWidthOverride() const {
   const auto maxWidth = GetMutableStyles().MaxWidth();

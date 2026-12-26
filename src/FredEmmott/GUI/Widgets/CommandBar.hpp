@@ -17,9 +17,7 @@ class CommandBar final : public Widget {
   ~CommandBar() override;
 
   std::optional<float> GetMaxWidthOverride() const;
-  void SetIsCompact(bool value) noexcept {
-    mIsCompact = value;
-  }
+  void SetIsCompact(bool value);
   [[nodiscard]]
   bool IsCompact() const noexcept {
     return mIsCompact;
