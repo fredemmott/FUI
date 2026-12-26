@@ -69,7 +69,8 @@ class ID final {
   }
 
   [[nodiscard]]
-  constexpr ID Mixin(const ID other) const {
+  constexpr ID Mixin(
+    const ID other = ID {std::source_location::current()}) const {
     return ID {HashMixin(mID, other.mID)};
   }
 
