@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: MIT
 #include "MenuFlyout.hpp"
 
+#include <algorithm>
+#include <vector>
+
 #include "FredEmmott/GUI/StaticTheme/MenuFlyout.hpp"
 #include "FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp"
 #include "FredEmmott/GUI/Widgets/MenuFlyoutSubItem.hpp"
 #include "FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
 #include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI/detail/widget_detail.hpp"
 #include "PopupWindow.hpp"
 
 namespace FredEmmott::GUI::Immediate {
@@ -30,6 +34,21 @@ bool BeginMenuFlyoutImpl(const ID id, const Point initialPositionOffset) {
   return true;
 }
 
+void AppendMenuFlyoutItems(
+  std::vector<Widgets::MenuFlyoutItem*>& out,
+  Widgets::Widget* widget) {
+  if (const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(widget)) {
+    out.push_back(item);
+    return;
+  }
+  if (!dynamic_cast<Widgets::widget_detail::IMetaContainer*>(widget)) {
+    return;
+  }
+  for (const auto child: widget->GetLogicalChildren()) {
+    AppendMenuFlyoutItems(out, child);
+  }
+}
+
 bool ConsumeAndCloseMenuFlyoutItem(Widgets::Widget* const item) {
   const auto activated = item->ConsumeWasActivated();
   if (activated) {
@@ -49,19 +68,14 @@ void EndMenuFlyout() {
   immediate_detail::EndWidget();
 
   const auto children = menu->GetLogicalChildren();
-  bool hasGlyphColumn = false;
+  std::vector<Widgets::MenuFlyoutItem*> menuItems;
   for (const auto child: children) {
-    if (
-      const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(child);
-      item && item->HasGlyph()) {
-      hasGlyphColumn = true;
-      break;
-    }
+    AppendMenuFlyoutItems(menuItems, child);
   }
-  for (const auto child: children) {
-    if (const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(child)) {
-      item->SetGlyphColumnVisible(hasGlyphColumn);
-    }
+  const bool hasGlyphColumn = std::ranges::any_of(
+    menuItems, [](const auto item) { return item->HasGlyph(); });
+  for (const auto item: menuItems) {
+    item->SetGlyphColumnVisible(hasGlyphColumn);
   }
 
   const auto win32 = static_cast<Win32Window*>(immediate_detail::tWindow);

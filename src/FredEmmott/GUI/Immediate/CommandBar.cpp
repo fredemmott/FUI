@@ -270,15 +270,16 @@ bool HasOpenCommandBar() {
 
 Widgets::Widget* AddOverflowCommand(
   const CommandEntry& entry,
-  Widgets::detail::CommandBarContext& context) {
+  Widgets::detail::CommandBarContext& context,
+  const ID overflowID) {
   const auto button = dynamic_cast<Widgets::AppBarButton*>(entry.mWidget);
   if (entry.mKind == CommandKind::Button) {
     auto* const item = button->HasFlyout()
       ? static_cast<Widgets::MenuFlyoutItem*>(
           immediate_detail::ChildlessWidget<Widgets::MenuFlyoutSubItem>(
-            ID {entry.mWidget->GetID()}))
+            overflowID))
       : immediate_detail::ChildlessWidget<Widgets::MenuFlyoutItem>(
-          ID {entry.mWidget->GetID()});
+          overflowID);
     item->SetGlyph(button->GetGlyph());
     item->SetLabel(button->GetLabel());
     item->SetIsDirectlyDisabled(IsDirectlyOrAncestorDisabled(entry.mWidget));
@@ -294,12 +295,13 @@ Widgets::Widget* AddOverflowCommand(
   const auto toggle = dynamic_cast<Widgets::AppBarToggleButton*>(entry.mWidget);
   auto isOn = toggle->IsOn();
   const auto item = ToggleMenuFlyoutItem(
-    &isOn, button->GetLabel(), ID {entry.mWidget->GetID()});
+    &isOn, button->GetLabel(), overflowID);
   immediate_detail::widget_from_result<Widgets::ToggleMenuFlyoutItem>(item)
     ->SetIsDirectlyDisabled(IsDirectlyOrAncestorDisabled(entry.mWidget));
   if (item.GetValue()) {
     context.mOverflowToggleStates.insert_or_assign(
-      entry.mWidget->GetID(), isOn);
+      Widgets::detail::GetCommandBarCommandID(entry.mWidget, context.mWidget),
+      isOn);
   }
   return nullptr;
 }
@@ -316,11 +318,14 @@ CommandBarResult BeginCommandBar(const ID id) {
   context->mSecondaryItemsRoot = nullptr;
   context->mPopupCloseRequests->mCloseAttachedPopupRequested = false;
   context->mOverflowActivations.clear();
-  for (const auto& [widgetID, overflowWidget]: context->mOverflowWidgets) {
+  for (const auto& entry: context->mOverflowWidgets) {
+    const auto& overflowWidget = entry.second;
     if (
-      const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(overflowWidget);
+      const auto item
+      = dynamic_cast<Widgets::MenuFlyoutItem*>(overflowWidget.mWidget);
       item && item->ConsumeWasActivated()) {
-      auto& activation = context->mOverflowActivations[widgetID];
+      auto& activation
+        = context->mOverflowActivations[overflowWidget.mCommandID];
       if (dynamic_cast<Widgets::MenuFlyoutSubItem*>(item)) {
         const auto topRight
           = item->GetTopLeftCanvasPoint() + Point {item->GetSize().mWidth, 0};
@@ -442,38 +447,50 @@ void EndCommandBar() {
           .Padding(
             StaticTheme::CommandBar::CommandBarOverflowPresenterBorderPadding));
 
+      std::size_t overflowEntryIndex {};
+      const auto makeOverflowEntryID = [&] {
+        return MakeInternalID(
+          context->mID,
+          std::format("overflow-entry/{}", overflowEntryIndex++));
+      };
+      const auto addOverflowSeparator = [&] {
+        MenuFlyoutSeparator(makeOverflowEntryID());
+      };
+      const auto addOverflowCommand = [&](const CommandEntry& command) {
+        const auto overflowID = makeOverflowEntryID();
+        if (
+          auto* const overflowWidget
+          = AddOverflowCommand(command, *context, overflowID)) {
+          context->mOverflowWidgets.emplace(
+            overflowWidget->GetID(),
+            Widgets::detail::CommandBarContext::OverflowWidget {
+              .mWidget = overflowWidget,
+              .mCommandID = Widgets::detail::GetCommandBarCommandID(
+                command.mWidget, context->mWidget),
+            });
+        }
+      };
+
       for (std::size_t i = primaryGroupCount; i < groups.size(); ++i) {
         if (overflowHasCommands && groups[i].mSeparatorBefore) {
-          MenuFlyoutSeparator(ID {groups[i].mSeparatorBefore->GetID()});
+          addOverflowSeparator();
         }
         for (const auto& command: groups[i].mCommands) {
-          if (
-            auto* const overflowWidget
-            = AddOverflowCommand(command, *context)) {
-            context->mOverflowWidgets.emplace(
-              overflowWidget->GetID(), overflowWidget);
-          }
+          addOverflowCommand(command);
           overflowHasCommands = true;
         }
       }
 
       if (!secondaryGroups.empty()) {
         if (overflowHasCommands) {
-          MenuFlyoutSeparator(
-            MakeInternalID(context->mID, "secondary-separator"));
+          addOverflowSeparator();
         }
         for (std::size_t i = 0; i < secondaryGroups.size(); ++i) {
           if (i > 0 && secondaryGroups[i].mSeparatorBefore) {
-            MenuFlyoutSeparator(
-              ID {secondaryGroups[i].mSeparatorBefore->GetID()});
+            addOverflowSeparator();
           }
           for (const auto& command: secondaryGroups[i].mCommands) {
-            if (
-              auto* const overflowWidget
-              = AddOverflowCommand(command, *context)) {
-              context->mOverflowWidgets.emplace(
-                overflowWidget->GetID(), overflowWidget);
-            }
+            addOverflowCommand(command);
             overflowHasCommands = true;
           }
         }

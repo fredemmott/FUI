@@ -59,7 +59,8 @@ void CommandBar::InvokeAppBarButtonIfOverflowActivated(
     return;
   }
 
-  const auto it = context->mOverflowActivations.find(widget->GetID());
+  const auto it = context->mOverflowActivations.find(
+    detail::GetCommandBarCommandID(widget, this));
   if (it == context->mOverflowActivations.end()) {
     return;
   }
@@ -87,7 +88,8 @@ std::optional<bool> CommandBar::ConsumeAppBarToggleButtonOverflowState(
     return std::nullopt;
   }
 
-  const auto it = context->mOverflowToggleStates.find(widget->GetID());
+  const auto it = context->mOverflowToggleStates.find(
+    detail::GetCommandBarCommandID(widget, this));
   if (it == context->mOverflowToggleStates.end()) {
     return std::nullopt;
   }
