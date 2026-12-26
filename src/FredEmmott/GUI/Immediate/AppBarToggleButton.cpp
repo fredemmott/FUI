@@ -22,10 +22,15 @@ AppBarToggleButtonResult AppBarToggleButton(
   } else if (isOn) {
     widget->SetIsOn(*isOn);
   }
-  if (auto* const parent
-      = immediate_detail::GetCurrentParentNode<Widgets::CommandBar>()) {
+  auto* const parentNode = immediate_detail::GetCurrentParentNode();
+  auto* commandBar = dynamic_cast<Widgets::CommandBar*>(parentNode);
+  if (!commandBar && parentNode) {
+    commandBar = dynamic_cast<Widgets::CommandBar*>(
+      parentNode->GetStructuralParentOrNull());
+  }
+  if (commandBar) {
     if (const auto overflowState
-        = parent->ConsumeAppBarToggleButtonOverflowState(widget)) {
+        = commandBar->ConsumeAppBarToggleButtonOverflowState(widget)) {
       changed = true;
       if (isOn) {
         *isOn = *overflowState;

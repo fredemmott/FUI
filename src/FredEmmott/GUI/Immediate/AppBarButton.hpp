@@ -50,10 +50,14 @@ inline AppBarButtonResult AppBarButton(
   const auto w = immediate_detail::ChildlessWidget<Widgets::AppBarButton>(id);
   w->SetGlyph(glyph);
   w->SetLabel(label);
-  if (
-    auto* const parent = dynamic_cast<Widgets::CommandBar*>(
-      immediate_detail::GetCurrentParentNode())) {
-    parent->InvokeAppBarButtonIfOverflowActivated(w);
+  auto* const parentNode = immediate_detail::GetCurrentParentNode();
+  auto* commandBar = dynamic_cast<Widgets::CommandBar*>(parentNode);
+  if (!commandBar && parentNode) {
+    commandBar = dynamic_cast<Widgets::CommandBar*>(
+      parentNode->GetStructuralParentOrNull());
+  }
+  if (commandBar) {
+    commandBar->InvokeAppBarButtonIfOverflowActivated(w);
   }
   return {w, w->ConsumeWasActivated()};
 }

@@ -139,6 +139,7 @@ void demo_buttons() {
     static bool forceOverflow {false};
     static bool isCompact {false};
     static bool isPinned {false};
+    static bool isSyncEnabled {false};
     fuii::ToggleSwitch(&forceOverflow).Caption("Force overflow");
     fuii::ToggleSwitch(&isCompact).Caption("Compact");
     auto style = fui::Style().AlignSelf(fui::Align::Stretch);
@@ -164,6 +165,16 @@ void demo_buttons() {
     }
     if (fuii::AppBarButton("\ue72c", "Share")) {
       std::println(stderr, "CommandBar Share clicked");
+    }
+    {
+      const auto secondaryItems
+        = fuii::BeginCommandBarSecondaryItems().Scoped();
+      if (fuii::AppBarButton("\ue713", "Settings")) {
+        std::println(stderr, "CommandBar Settings clicked");
+      }
+      if (fuii::AppBarToggleButton(&isSyncEnabled, "\ue895", "Sync")) {
+        std::println(stderr, "CommandBar Sync toggled to {}", isSyncEnabled);
+      }
     }
   }
 }

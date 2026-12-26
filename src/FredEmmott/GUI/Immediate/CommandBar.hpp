@@ -28,7 +28,16 @@ void EndCommandBar();
 using CommandBarResult
   = Result<&EndCommandBar, void, immediate_detail::CommandBarResultMixin>;
 
+void EndCommandBarSecondaryItems();
+using CommandBarSecondaryItemsResult = Result<
+  &EndCommandBarSecondaryItems,
+  void,
+  immediate_detail::WidgetlessResultMixin>;
+
 [[nodiscard]]
 CommandBarResult BeginCommandBar(ID = ID {std::source_location::current()});
+
+[[nodiscard]]
+CommandBarSecondaryItemsResult BeginCommandBarSecondaryItems();
 
 }// namespace FredEmmott::GUI::Immediate

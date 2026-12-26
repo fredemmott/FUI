@@ -17,6 +17,7 @@ namespace detail {
 struct CommandBarContext : Context {
   CommandBar* mWidget {nullptr};
   Immediate::ID mID {0};
+  Widget* mSecondaryItemsRoot {nullptr};
   std::unordered_map<Immediate::ID::value_type, Widget*> mOverflowWidgets;
   std::unordered_set<Immediate::ID::value_type> mOverflowActivations;
   std::unordered_map<Immediate::ID::value_type, bool> mOverflowToggleStates;
