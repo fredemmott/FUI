@@ -8,6 +8,7 @@
 #include "FredEmmott/GUI/StaticTheme/MenuFlyout.hpp"
 #include "FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp"
 #include "FredEmmott/GUI/Widgets/MenuFlyoutSubItem.hpp"
+#include "FredEmmott/GUI/Widgets/PopupWindow.hpp"
 #include "FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
 #include "FredEmmott/GUI/detail/immediate/Widget.hpp"
@@ -22,8 +23,26 @@ constexpr LiteralStyleClass MenuFlyoutStyleClass {"MenuFlyout"};
 constexpr LiteralStyleClass MenuFlyoutSeparatorStyleClass {
   "MenuFlyout/Separator"};
 
+void CloseMenuFlyoutSubmenus(Widgets::Widget* const anchor, const ID popupID) {
+  const auto parent = anchor ? anchor->GetStructuralParentOrNull() : nullptr;
+  if (!parent) {
+    return;
+  }
+  for (const auto child: parent->GetStructuralChildren()) {
+    const auto popup = dynamic_cast<Widgets::PopupWindow*>(child);
+    if (!popup || popup->GetID() != popupID.GetValue()) {
+      continue;
+    }
+    immediate_detail::CloseMenuFlyoutSubmenus(
+      popup->GetWindow()->GetRootWidget());
+    return;
+  }
+}
+
 bool BeginMenuFlyoutImpl(const ID id, const Point initialPositionOffset) {
+  auto* const anchor = immediate_detail::GetCurrentNode();
   if (!BeginBasicPopupWindow(initialPositionOffset, id)) {
+    CloseMenuFlyoutSubmenus(anchor, id);
     return false;
   }
 
@@ -58,6 +77,26 @@ bool ConsumeAndCloseMenuFlyoutItem(Widgets::Widget* const item) {
 }
 
 }// namespace
+
+void immediate_detail::CloseMenuFlyoutSubmenus(
+  Widgets::Widget* const widget) {
+  if (!widget) {
+    return;
+  }
+  if (
+    const auto state
+    = widget->GetContext<Widgets::menu_flyout_detail::State>()) {
+    state->CloseAllSubmenus();
+  }
+  for (const auto child: widget->GetStructuralChildren()) {
+    immediate_detail::CloseMenuFlyoutSubmenus(child);
+    if (const auto popup = dynamic_cast<Widgets::PopupWindow*>(child)) {
+      popup->GetWindow()->RequestStop();
+      immediate_detail::CloseMenuFlyoutSubmenus(
+        popup->GetWindow()->GetRootWidget());
+    }
+  }
+}
 
 MenuFlyoutResult BeginMenuFlyout(const ID id) {
   return BeginMenuFlyoutImpl(id, {});

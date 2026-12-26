@@ -7,10 +7,15 @@
 #include "ID.hpp"
 #include "Result.hpp"
 
+namespace FredEmmott::GUI::Widgets {
+class Widget;
+}
+
 namespace FredEmmott::GUI::Immediate {
 
 namespace immediate_detail {
 void MarkCurrentPopupWindowAsMenuFlyout();
+void CloseMenuFlyoutSubmenus(Widgets::Widget*);
 void CloseMenuFlyoutHierarchy();
 
 struct BasicPopupWindowResultMixin {

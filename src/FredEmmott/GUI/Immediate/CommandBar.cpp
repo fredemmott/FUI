@@ -301,6 +301,7 @@ Widgets::Widget* AddOverflowCommand(
     context.mOverflowToggleStates.insert_or_assign(
       Widgets::detail::GetCommandBarCommandID(entry.mWidget, context.mWidget),
       isOn);
+    context.mOverflowOpen = false;
   }
   return nullptr;
 }
@@ -427,6 +428,9 @@ void EndCommandBar() {
   bool popupWasBuilt {false};
   if (hasOverflow && context->mOverflowOpen) {
     const auto popupId = MakeInternalID(context->mID, "overflow-popup");
+    overflowButton
+      ->GetOrCreateContext<Widgets::widget_detail::PopupAnchorContext>(nullptr)
+      ->mCloseRequests = context->mPopupCloseRequests;
     if (
       const auto popup
       = BeginMenuFlyout(&context->mOverflowOpen, popupId).Scoped()) {
@@ -497,9 +501,10 @@ void EndCommandBar() {
       }
 
       if (context->mPopupCloseRequests->mCloseParentPopupRequested) {
-        ClosePopupWindow();
+        immediate_detail::CloseMenuFlyoutSubmenus(context->mWidget);
         context->mOverflowOpen = false;
       }
+      overflowButton->SetIsFlyoutOpen(context->mOverflowOpen);
     }
   }
   context->mPopupCloseRequests->mCloseParentPopupRequested = false;

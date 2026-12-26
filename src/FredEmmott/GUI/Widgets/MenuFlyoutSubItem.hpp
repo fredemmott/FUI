@@ -24,6 +24,9 @@ class State final : public Context {
       mActiveSubmenu.reset();
     }
   }
+  void CloseAllSubmenus() noexcept {
+    mActiveSubmenu.reset();
+  }
 
  private:
   std::optional<Widget::id_type> mActiveSubmenu;

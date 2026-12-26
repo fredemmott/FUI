@@ -120,6 +120,7 @@ BasicPopupWindowResult BeginBasicPopupWindow(bool* open, ID id) {
 }
 
 void ClosePopupWindow() {
+  immediate_detail::CloseMenuFlyoutSubmenus(tWindow->GetRootWidget());
   tWindow->RequestStop(EXIT_SUCCESS);
 }
 
@@ -133,6 +134,8 @@ void immediate_detail::CloseMenuFlyoutHierarchy() {
     if (popup->mCloseRequests) {
       popup->mCloseRequests->mCloseParentPopupRequested = true;
     }
+    immediate_detail::CloseMenuFlyoutSubmenus(
+      popup->mWindow->GetRootWidget());
     popup->mWindow->RequestStop(EXIT_SUCCESS);
   }
 }

@@ -8,6 +8,7 @@
 #include <FredEmmott/GUI/Widgets/CommandBar.hpp>
 #include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
 #include <FredEmmott/GUI/detail/immediate/Widget.hpp>
+#include <FredEmmott/GUI/detail/widget_detail.hpp>
 
 #include "ID.hpp"
 
@@ -43,7 +44,15 @@ struct AppBarButtonResultMixin {
     const auto w = immediate_detail::GetCurrentNode<Widgets::AppBarButton>();
     const auto context
       = w->GetOrCreateContext<immediate_detail::AppBarButtonFlyoutContext>();
-    if (self.GetValue()) {
+    const auto anchorContext
+      = w->GetContext<Widgets::widget_detail::PopupAnchorContext>();
+    const bool closeRequested
+      = anchorContext && anchorContext->mCloseRequests
+      && (anchorContext->mCloseRequests->mCloseParentPopupRequested
+          || anchorContext->mCloseRequests->mCloseAttachedPopupRequested);
+    if (closeRequested) {
+      context->mIsOpen = false;
+    } else if (self.GetValue()) {
       context->mIsOpen = true;
     }
     w->SetHasFlyout(true);
@@ -72,6 +81,17 @@ MenuFlyoutResult BeginAppBarFlyoutButtonWithOpenFlag(
   const auto widget = GetCurrentNode<Widgets::AppBarButton>();
   button.Flyout(open);
   if (!open) {
+    return false;
+  }
+
+  const auto anchorContext
+    = widget->GetContext<Widgets::widget_detail::PopupAnchorContext>();
+  if (
+    anchorContext && anchorContext->mCloseRequests
+    && (anchorContext->mCloseRequests->mCloseParentPopupRequested
+        || anchorContext->mCloseRequests->mCloseAttachedPopupRequested)) {
+    *open = false;
+    widget->SetIsFlyoutOpen(false);
     return false;
   }
 
