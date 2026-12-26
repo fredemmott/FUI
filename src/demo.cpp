@@ -160,10 +160,11 @@ void demo_buttons() {
       std::println(stderr, "AppBarButton clicked");
     }
 
-    if (const auto flyout = fuii::AppBarButton("\ue712", "More")
-                              .Compact(isCompact)
-                              .Flyout()
-                              .Scoped()) {
+    if (
+      const auto flyout
+      = fuii::BeginAppBarFlyoutButton(
+          fuii::AppBarButton("\ue712", "More").Compact(isCompact))
+          .Scoped()) {
       std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
       std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
       fuii::MenuFlyoutSeparator();
@@ -177,6 +178,7 @@ void demo_buttons() {
     static bool isCompact {false};
     static bool isPinned {false};
     static bool isSyncEnabled {false};
+    static bool isSecondaryFlyoutOpen {false};
     fuii::ToggleSwitch(&forceOverflow).Caption("Force overflow");
     fuii::ToggleSwitch(&isCompact).Caption("Compact");
     auto style = fui::Style().AlignSelf(fui::Align::Stretch);
@@ -210,9 +212,10 @@ void demo_buttons() {
       if (fuii::AppBarButton("\ue713", "Settings")) {
         std::println(stderr, "CommandBar Settings clicked");
       }
-      if (const auto flyout = fuii::AppBarButton("\ue712", "More")
-                                .Flyout()
-                                .Scoped()) {
+      if (
+        const auto flyout = fuii::BeginAppBarFlyoutButton(
+                              &isSecondaryFlyoutOpen, "\ue712", "More")
+                              .Scoped()) {
         std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi").Disabled();
         std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
       }

@@ -50,8 +50,7 @@ struct AppBarButtonResultMixin {
     w->SetHasFlyout(true);
     w->SetIsFlyoutOpen(context->mIsOpen);
     auto flyout = BeginMenuFlyout(
-      &context->mIsOpen,
-      ID {"AppBarButtonFlyout"}.Mixin(ID {w->GetID()}));
+      &context->mIsOpen, ID {"AppBarButtonFlyout"}.Mixin(ID {w->GetID()}));
     w->SetIsFlyoutOpen(context->mIsOpen);
     return flyout;
   }
@@ -65,6 +64,26 @@ using AppBarButtonResult = Result<
   immediate_detail::ToolTipResultMixin,
   immediate_detail::AppBarButtonResultMixin>;
 
+namespace immediate_detail {
+
+template <class TButtonResult>
+MenuFlyoutResult BeginAppBarFlyoutButtonWithOpenFlag(
+  TButtonResult&& button,
+  bool* const open) {
+  const auto widget = GetCurrentNode<Widgets::AppBarButton>();
+  button.Flyout(open);
+  if (!open) {
+    return false;
+  }
+
+  const auto flyout = BeginMenuFlyout(
+    open, ID {"AppBarButtonFlyout"}.Mixin(ID {widget->GetID()}));
+  widget->SetIsFlyoutOpen(*open);
+  return flyout;
+}
+
+}// namespace immediate_detail
+
 [[nodiscard]]
 inline AppBarButtonResult AppBarButton(
   const std::string_view glyph,
@@ -74,14 +93,43 @@ inline AppBarButtonResult AppBarButton(
   w->SetGlyph(glyph);
   w->SetLabel(label);
 
-  if (const auto context
-      = w->GetContext<Widgets::detail::CommandBarContext>()) {
+  if (
+    const auto context = w->GetContext<Widgets::detail::CommandBarContext>()) {
     if (context->mWidget) {
       context->mWidget->InvokeAppBarButtonIfOverflowActivated(w);
     }
   }
 
   return {w, w->ConsumeWasActivated()};
+}
+
+[[nodiscard]]
+inline MenuFlyoutResult BeginAppBarFlyoutButton(AppBarButtonResult button) {
+  return button.Flyout();
+}
+
+[[nodiscard]]
+inline MenuFlyoutResult BeginAppBarFlyoutButton(
+  AppBarButtonResult button,
+  bool* open) {
+  return immediate_detail::BeginAppBarFlyoutButtonWithOpenFlag(button, open);
+}
+
+[[nodiscard]]
+inline MenuFlyoutResult BeginAppBarFlyoutButton(
+  const std::string_view glyph,
+  const std::string_view label,
+  const ID id = ID {std::source_location::current()}) {
+  return BeginAppBarFlyoutButton(AppBarButton(glyph, label, id));
+}
+
+[[nodiscard]]
+inline MenuFlyoutResult BeginAppBarFlyoutButton(
+  bool* open,
+  const std::string_view glyph,
+  const std::string_view label,
+  const ID id = ID {std::source_location::current()}) {
+  return BeginAppBarFlyoutButton(AppBarButton(glyph, label, id), open);
 }
 
 }// namespace FredEmmott::GUI::Immediate

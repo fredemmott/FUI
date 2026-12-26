@@ -21,4 +21,24 @@ AppBarToggleButtonResult AppBarToggleButton(
   std::string_view label,
   ID = ID {std::source_location::current()});
 
+[[nodiscard]]
+inline MenuFlyoutResult BeginAppBarFlyoutButtonToggleButton(
+  bool* isOn,
+  const std::string_view glyph,
+  const std::string_view label,
+  const ID id = ID {std::source_location::current()}) {
+  return BeginAppBarFlyoutButton(AppBarToggleButton(isOn, glyph, label, id));
+}
+
+[[nodiscard]]
+inline MenuFlyoutResult BeginAppBarFlyoutButtonToggleButton(
+  bool* isOn,
+  bool* open,
+  const std::string_view glyph,
+  const std::string_view label,
+  const ID id = ID {std::source_location::current()}) {
+  return BeginAppBarFlyoutButton(
+    AppBarToggleButton(isOn, glyph, label, id), open);
+}
+
 }// namespace FredEmmott::GUI::Immediate
