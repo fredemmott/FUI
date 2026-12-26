@@ -16,6 +16,7 @@ class MenuFlyoutItem : public Button {
   void SetLabel(std::string_view);
 
  protected:
+  MenuFlyoutItem(Window*, const ImmutableStyle&, const StyleClasses& = {});
   void PaintOwnContent(Renderer*, const Rect&, const Style&) const override;
 
  private:

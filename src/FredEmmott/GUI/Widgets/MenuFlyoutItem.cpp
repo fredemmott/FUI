@@ -4,7 +4,6 @@
 #include "MenuFlyoutItem.hpp"
 
 #include "FredEmmott/GUI/StaticTheme/MenuFlyout.hpp"
-#include "FredEmmott/GUI/StaticTheme/detail/NavigationView.handwritten.hpp"
 #include "Label.hpp"
 
 namespace FredEmmott::GUI::Widgets {
@@ -26,11 +25,15 @@ const ImmutableStyle& MenuFlyoutItemLabelStyle() {
 
 }// namespace
 
-MenuFlyoutItem::MenuFlyoutItem(Window* window)
-  : Button(
-      window,
-      MenuFlyoutItemStyleClass,
-      StaticTheme::MenuFlyout::MenuFlyoutItemStyle()),
+MenuFlyoutItem::MenuFlyoutItem(Window* const window)
+  : MenuFlyoutItem(
+      window, StaticTheme::MenuFlyout::MenuFlyoutItemStyle()) {}
+
+MenuFlyoutItem::MenuFlyoutItem(
+  Window* const window,
+  const ImmutableStyle& style,
+  const StyleClasses& classes)
+  : Button(window, MenuFlyoutItemStyleClass, style, classes),
     mGlyphFont(SystemFont::ResolveGlyphFont(GlyphSize)),
     mLabel(new Label(
       window,

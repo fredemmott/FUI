@@ -349,11 +349,12 @@ static void demo_popups() {
     const auto card = BeginDemoCard().Scoped();
 
     static bool visible = false;
+    static bool wifiEnabled = true;
     if (fuii::Button("Click Me!").Caption("Button().MenuFlyout()")) {
       visible = true;
     }
     if (const auto menu = fuii::BeginMenuFlyout(&visible).Scoped()) {
-      std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
+      std::ignore = fuii::ToggleMenuFlyoutItem(&wifiEnabled, "Wifi");
       std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
       fuii::MenuFlyoutSeparator();
       std::ignore = fuii::MenuFlyoutItem("\ue705", "VPN");

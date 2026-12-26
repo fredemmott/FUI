@@ -4,6 +4,7 @@
 
 #include "FredEmmott/GUI/StaticTheme/MenuFlyout.hpp"
 #include "FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp"
+#include "FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
 #include "FredEmmott/GUI/detail/immediate/Widget.hpp"
 #include "PopupWindow.hpp"
@@ -60,6 +61,27 @@ MenuFlyoutItemResult MenuFlyoutItem(
   if (activated) {
     ClosePopupWindow();
   }
+  return {w, activated};
+}
+
+ToggleMenuFlyoutItemResult ToggleMenuFlyoutItem(
+  bool* const isChecked,
+  const std::string_view label,
+  const ID id) {
+  const auto w
+    = immediate_detail::ChildlessWidget<Widgets::ToggleMenuFlyoutItem>(id);
+  auto checked = isChecked && *isChecked;
+  const auto activated = w->ConsumeWasActivated();
+  if (activated) {
+    checked = !checked;
+    if (isChecked) {
+      *isChecked = checked;
+    }
+    ClosePopupWindow();
+  }
+  w->SetIsChecked(checked);
+  w->SetGlyph(checked ? "\ue73e" : "");
+  w->SetLabel(label);
   return {w, activated};
 }
 

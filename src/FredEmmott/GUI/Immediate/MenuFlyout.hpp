@@ -4,6 +4,7 @@
 
 #include <FredEmmott/GUI/detail/immediate_detail.hpp>
 #include <format>
+#include <string_view>
 
 #include "ID.hpp"
 #include "Result.hpp"
@@ -25,6 +26,13 @@ MenuFlyoutResult BeginMenuFlyout(
   ID = ID {std::source_location::current()});
 
 using MenuFlyoutItemResult = Result<nullptr, bool>;
+using ToggleMenuFlyoutItemResult = Result<nullptr, bool>;
+
+[[nodiscard]]
+ToggleMenuFlyoutItemResult ToggleMenuFlyoutItem(
+  bool* isChecked,
+  std::string_view label,
+  ID = ID {std::source_location::current()});
 
 [[nodiscard]]
 MenuFlyoutItemResult MenuFlyoutItem(
