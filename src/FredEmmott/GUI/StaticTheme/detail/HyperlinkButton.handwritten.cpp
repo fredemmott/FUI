@@ -22,7 +22,9 @@ const ImmutableStyle& DefaultHyperlinkButtonStyle() {
       .Color(HyperlinkButtonForeground)
       .BorderColor(HyperlinkButtonBorderBrush)
       .BorderWidth(HyperlinkButtonBorderThemeThickness)
-      .Padding(HyperlinkButtonPadding)
+      // HyperlinkButtonPadding is used by WinUI2, but WinUI3 just uses
+      // ButtonPadding
+      .Padding(/* Hyperlink*/ ButtonPadding)
       .BorderRadius(ControlCornerRadius)
       .Cursor(Cursor::Pointer)// hand
       .And(
