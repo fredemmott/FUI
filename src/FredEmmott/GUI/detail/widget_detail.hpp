@@ -2,16 +2,21 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <FredEmmott/GUI/Point.hpp>
 #include <memory>
 #include <optional>
-
-#include <FredEmmott/GUI/Point.hpp>
 
 namespace FredEmmott::GUI::Widgets {
 class Widget;
 }
 
 namespace FredEmmott::GUI::Widgets::widget_detail {
+
+/** Marker for a widget that only exists to help the immediate API
+ *
+ * e.g. `PushID()` or `BeginDisabled()` widgets
+ */
+struct IMetaContainer {};
 
 /** Cast a widget to a *known* subtype.
  *

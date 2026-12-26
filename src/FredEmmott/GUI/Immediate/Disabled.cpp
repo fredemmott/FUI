@@ -7,15 +7,22 @@
 
 namespace FredEmmott::GUI::Immediate {
 
+namespace {
+constexpr LiteralStyleClass MyStyleClass {"disabled-enabled-scope"};
+const ImmutableStyle MyStyle {Style().Display(Display::Contents)};
+
+struct DisabledScopeWidget : Widgets::Widget,
+                             Widgets::widget_detail::IMetaContainer {
+  explicit DisabledScopeWidget(Window* w)
+    : Widgets::Widget(w, MyStyleClass, MyStyle) {}
+};
+
+}// namespace
+
 Result<&EndDisabled, void, immediate_detail::WidgetlessResultMixin>
 BeginDisabled(const bool isDisabled, const ID id) {
-  static constexpr LiteralStyleClass PrimaryClass {"ConditionallyDisabled"};
-  static const ImmutableStyle Styles {
-    Style().Display(Display::Contents),
-  };
-
   using namespace immediate_detail;
-  const auto widget = BeginWidget<Widgets::Widget>(id, PrimaryClass, Styles);
+  const auto widget = BeginWidget<DisabledScopeWidget>(id);
   widget->SetIsDirectlyDisabled(isDisabled);
   return {};
 }

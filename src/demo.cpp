@@ -156,8 +156,9 @@ void demo_buttons() {
       std::println(stderr, "CommandBar Open clicked");
     }
     fuii::AppBarSeparator();
-    if (fuii::AppBarButton("\ue74e", "Save")) {
-      std::println(stderr, "CommandBar Save clicked");
+    {
+      const auto disabled = fuii::BeginDisabled().Scoped();
+      std::ignore = fuii::AppBarButton("\ue74e", "Save");
     }
     fuii::AppBarSeparator();
     if (fuii::AppBarToggleButton(&isPinned, "\ue718", "Pin")) {
@@ -173,15 +174,16 @@ void demo_buttons() {
         std::println(stderr, "CommandBar Settings clicked");
       }
       static bool isSecondaryFlyoutOpen {false};
-      if (
-        fuii::AppBarButton("\ue712", "More")
-          .Flyout(&isSecondaryFlyoutOpen)) {
+      if (fuii::AppBarButton("\ue712", "More").Flyout(&isSecondaryFlyoutOpen)) {
         std::println(stderr, "CommandBar secondary flyout opened");
       }
       if (
         const auto flyout
         = fuii::BeginMenuFlyout(&isSecondaryFlyoutOpen).Scoped()) {
-        std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
+        {
+          const auto disabled = fuii::BeginDisabled().Scoped();
+          std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
+        }
         std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
       }
       if (fuii::AppBarToggleButton(&isSyncEnabled, "\ue895", "Sync")) {
@@ -440,8 +442,9 @@ static void demo_popups() {
     if (const auto menu = fuii::BeginMenuFlyout(&visible).Scoped()) {
       std::ignore = fuii::ToggleMenuFlyoutItem(&wifiEnabled, "Wifi");
       std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
-      if (const auto submenu
-          = fuii::BeginMenuFlyoutSubItem("\ue72c", "Reload").Scoped()) {
+      if (
+        const auto submenu
+        = fuii::BeginMenuFlyoutSubItem("\ue72c", "Reload").Scoped()) {
         std::ignore = fuii::MenuFlyoutItem("This tab");
         std::ignore = fuii::MenuFlyoutItem("All tabs");
       }

@@ -7,6 +7,17 @@
 #include "FredEmmott/GUI/detail/immediate/Widget.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace {
+
+constexpr LiteralStyleClass MyStyleClass {"id-scope"};
+const ImmutableStyle MyStyle {Style().Display(Display::Contents)};
+
+struct PushIDWidget : public Widgets::Widget,
+                      Widgets::widget_detail::IMetaContainer {
+  explicit PushIDWidget(Window* w)
+    : Widgets::Widget(w, MyStyleClass, MyStyle) {}
+};
+}// namespace
 
 void PopID() {
   immediate_detail::EndWidget<Widgets::Widget>();
@@ -14,9 +25,7 @@ void PopID() {
 
 Result<&PopID, void, immediate_detail::WidgetlessResultMixin> PushID(
   const ID id) {
-  static const ImmutableStyle MyStyle {Style().Display(Display::Contents)};
-  immediate_detail::BeginWidget<Widgets::Widget>(
-    id, LiteralStyleClass {"id-scope"}, MyStyle);
+  immediate_detail::BeginWidget<PushIDWidget>(id);
   return {};
 }
 

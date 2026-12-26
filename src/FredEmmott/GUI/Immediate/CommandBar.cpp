@@ -55,6 +55,53 @@ struct CommandGroup {
   Widgets::Widget* mSeparatorBefore {nullptr};
 };
 
+void AppendFlattenedChildren(
+  std::vector<Widgets::Widget*>& out,
+  const std::vector<Widgets::Widget*>& in) {
+  for (auto&& it: in) {
+    if (!dynamic_cast<Widgets::widget_detail::IMetaContainer*>(it)) {
+      out.push_back(it);
+      continue;
+    }
+    AppendFlattenedChildren(out, it->GetLogicalChildren());
+  }
+}
+
+void AppendSelectedChildren(
+  std::vector<Widgets::Widget*>& out,
+  Widgets::Widget* const widget,
+  std::unordered_set<Widgets::Widget*>& retained,
+  Widgets::Widget* const secondaryItemsRoot) {
+  if (widget == secondaryItemsRoot || retained.contains(widget)) {
+    out.push_back(widget);
+    return;
+  }
+  if (dynamic_cast<Widgets::PopupWindow*>(widget)) {
+    retained.insert(widget);
+    out.push_back(widget);
+    return;
+  }
+  if (!dynamic_cast<Widgets::widget_detail::IMetaContainer*>(widget)) {
+    return;
+  }
+
+  const auto children = widget->GetLogicalChildren();
+  std::vector<Widgets::Widget*> selectedChildren;
+  selectedChildren.reserve(children.size());
+  for (auto* const child: children) {
+    AppendSelectedChildren(
+      selectedChildren, child, retained, secondaryItemsRoot);
+  }
+  if (selectedChildren.empty()) {
+    return;
+  }
+  if (selectedChildren != children) {
+    widget->SetLogicalChildren(selectedChildren);
+  }
+  retained.insert(widget);
+  out.push_back(widget);
+}
+
 ID MakeInternalID(const ID scope, const std::string_view name) {
   return ID {std::format("CommandBar/{}/{}", scope.GetValue(), name)};
 }
@@ -65,7 +112,11 @@ std::vector<CommandGroup> MakeGroups(
   CommandGroup current;
   Widgets::Widget* pendingSeparator {nullptr};
 
-  for (auto* const widget: children) {
+  std::vector<Widgets::Widget*> flattened;
+  flattened.reserve(children.size());
+  AppendFlattenedChildren(flattened, children);
+
+  for (auto* const widget: flattened) {
     if (dynamic_cast<Widgets::PopupWindow*>(widget)) {
       continue;
     }
@@ -121,6 +172,16 @@ float MeasurePrimaryWidget(const Widgets::Widget* widget) {
   }
 
   return dynamic_cast<const Widgets::AppBarSeparator*>(widget) ? 1 : 68;
+}
+
+bool IsDirectlyOrAncestorDisabled(const Widgets::Widget* widget) {
+  while (widget) {
+    if (widget->IsDirectlyDisabled()) {
+      return true;
+    }
+    widget = widget->GetLogicalParentOrNull();
+  }
+  return false;
 }
 
 bool IsOverflowButtonCompact(const std::vector<CommandGroup>& groups) {
@@ -220,7 +281,7 @@ Widgets::Widget* AddOverflowCommand(
           ID {entry.mWidget->GetID()});
     item->SetGlyph(button->GetGlyph());
     item->SetLabel(button->GetLabel());
-    item->SetIsDirectlyDisabled(entry.mWidget->IsDisabled());
+    item->SetIsDirectlyDisabled(IsDirectlyOrAncestorDisabled(entry.mWidget));
     if (button->HasFlyout()) {
       button
         ->GetOrCreateContext<Widgets::widget_detail::PopupAnchorContext>(
@@ -235,7 +296,7 @@ Widgets::Widget* AddOverflowCommand(
   const auto item = ToggleMenuFlyoutItem(
     &isOn, button->GetLabel(), ID {entry.mWidget->GetID()});
   immediate_detail::widget_from_result<Widgets::ToggleMenuFlyoutItem>(item)
-    ->SetIsDirectlyDisabled(entry.mWidget->IsDisabled());
+    ->SetIsDirectlyDisabled(IsDirectlyOrAncestorDisabled(entry.mWidget));
   if (item.GetValue()) {
     context.mOverflowToggleStates.insert_or_assign(
       entry.mWidget->GetID(), isOn);
@@ -263,8 +324,7 @@ CommandBarResult BeginCommandBar(const ID id) {
       if (dynamic_cast<Widgets::MenuFlyoutSubItem*>(item)) {
         const auto topRight
           = item->GetTopLeftCanvasPoint() + Point {item->GetSize().mWidth, 0};
-        activation
-          = item->GetOwnerWindow()->CanvasPointToNativePoint(topRight);
+        activation = item->GetOwnerWindow()->CanvasPointToNativePoint(topRight);
       }
     }
   }
@@ -303,8 +363,12 @@ void EndCommandBar() {
   const auto declaredChildren = frame.mNewSiblings;
   context->mOverflowToggleStates.clear();
   Widgets::Widget* secondaryItemsRoot {nullptr};
+  std::vector<Widgets::Widget*> flattenedDeclaredChildren;
+  flattenedDeclaredChildren.reserve(declaredChildren.size());
+  AppendFlattenedChildren(flattenedDeclaredChildren, declaredChildren);
   std::vector<Widgets::Widget*> primaryDeclaredChildren;
-  for (auto* const child: declaredChildren) {
+  primaryDeclaredChildren.reserve(flattenedDeclaredChildren.size());
+  for (auto* const child: flattenedDeclaredChildren) {
     if (child == context->mSecondaryItemsRoot) {
       secondaryItemsRoot = child;
     } else {
@@ -424,35 +488,51 @@ void EndCommandBar() {
   context->mPopupCloseRequests->mCloseParentPopupRequested = false;
   context->mWidget->SetIsOverflowOpen(context->mOverflowOpen);
 
-  std::vector<Widgets::Widget*> primaryChildren;
+  std::unordered_set<Widgets::Widget*> retainedChildren;
   for (std::size_t i = 0; i < primaryGroupCount; ++i) {
     if (i > 0 && groups[i].mSeparatorBefore) {
-      primaryChildren.push_back(groups[i].mSeparatorBefore);
+      retainedChildren.insert(groups[i].mSeparatorBefore);
     }
     for (const auto& command: groups[i].mCommands) {
-      primaryChildren.push_back(command.mWidget);
+      retainedChildren.insert(command.mWidget);
+    }
+  }
+  if (secondaryItemsRoot) {
+    retainedChildren.insert(secondaryItemsRoot);
+  }
+
+  Widgets::Widget* popupWidget {nullptr};
+  if (popupWasBuilt) {
+    const auto popupId = MakeInternalID(context->mID, "overflow-popup");
+    const auto popup = std::ranges::find(
+      frame.mNewSiblings, popupId.GetValue(), &Widgets::Widget::GetID);
+    if (popup != frame.mNewSiblings.end()) {
+      popupWidget = *popup;
+    }
+  }
+
+  std::vector<Widgets::Widget*> primaryChildren;
+  for (auto* const child: declaredChildren) {
+    if (child != secondaryItemsRoot) {
+      AppendSelectedChildren(
+        primaryChildren, child, retainedChildren, secondaryItemsRoot);
     }
   }
   if (overflowButton) {
     primaryChildren.push_back(overflowButton);
   }
-
-  if (popupWasBuilt) {
-    const auto popupId = MakeInternalID(context->mID, "overflow-popup");
-    const auto popupWidget = std::ranges::find(
-      frame.mNewSiblings, popupId.GetValue(), &Widgets::Widget::GetID);
-    if (popupWidget != frame.mNewSiblings.end()) {
-      primaryChildren.push_back(*popupWidget);
-    }
+  if (popupWidget) {
+    primaryChildren.push_back(popupWidget);
   }
-  if (secondaryItemsRoot) {
+  if (
+    secondaryItemsRoot
+    && std::ranges::find(declaredChildren, secondaryItemsRoot)
+      != declaredChildren.end()) {
     primaryChildren.push_back(secondaryItemsRoot);
   }
 
-  const std::unordered_set<Widgets::Widget*> selectedChildren {
-    primaryChildren.begin(), primaryChildren.end()};
   for (auto* const child: declaredChildren) {
-    if (!selectedChildren.contains(child)) {
+    if (!retainedChildren.contains(child)) {
       if (!child->GetStructuralParentOrNull()) {
         delete child;
       }
