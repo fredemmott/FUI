@@ -94,13 +94,17 @@ std::vector<CommandGroup> MakeGroups(
 }
 
 float MeasurePrimaryWidget(const Widgets::Widget* widget) {
+  const auto button = dynamic_cast<const Widgets::AppBarButton*>(widget);
+  if (button && button->IsCompact()) {
+    return AppBarButtonCompactWidth;
+  }
   if (
     const auto width = widget->GetSize().mWidth;
     std::isfinite(width) && width > 1) {
     return width;
   }
-  if (const auto button = dynamic_cast<const Widgets::AppBarButton*>(widget)) {
-    return button->IsCompact() ? AppBarButtonCompactWidth : AppBarButtonWidth;
+  if (button) {
+    return AppBarButtonWidth;
   }
 
   return dynamic_cast<const Widgets::AppBarSeparator*>(widget) ? 1 : 68;
@@ -249,6 +253,15 @@ void EndCommandBar() {
   const auto declaredChildren = frame.mNewSiblings;
   context->mOverflowToggleStates.clear();
   auto groups = MakeGroups(declaredChildren);
+  for (const auto& group: groups) {
+    for (const auto& command: group.mCommands) {
+      if (
+        const auto button
+        = dynamic_cast<Widgets::AppBarButton*>(command.mWidget)) {
+        button->SetIsCompact(widget->IsCompact());
+      }
+    }
+  }
   const auto overflowButtonCompact = IsOverflowButtonCompact(groups);
   auto primaryGroupCount = SelectPrimaryGroupCount(
     groups,

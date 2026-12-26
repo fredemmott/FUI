@@ -17,10 +17,20 @@ class CommandBar final : public Widget {
   ~CommandBar() override;
 
   std::optional<float> GetMaxWidthOverride() const;
+  void SetIsCompact(bool value) noexcept {
+    mIsCompact = value;
+  }
+  [[nodiscard]]
+  bool IsCompact() const noexcept {
+    return mIsCompact;
+  }
   void SetIsOverflowOpen(bool);
   void InvokeAppBarButtonIfOverflowActivated(AppBarButton*);
   std::optional<bool> ConsumeAppBarToggleButtonOverflowState(
     AppBarToggleButton*);
+
+ private:
+  bool mIsCompact {false};
 };
 
 }// namespace FredEmmott::GUI::Widgets

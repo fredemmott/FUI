@@ -137,13 +137,16 @@ void demo_buttons() {
   fuii::TextBlock("CommandBar").Caption().Styled(fui::Style().MarginBottom(-4));
   {
     static bool forceOverflow {false};
+    static bool isCompact {false};
     static bool isPinned {false};
     fuii::ToggleSwitch(&forceOverflow).Caption("Force overflow");
+    fuii::ToggleSwitch(&isCompact).Caption("Compact");
     auto style = fui::Style().AlignSelf(fui::Align::Stretch);
     if (forceOverflow) {
       style = std::move(style).MaxWidth(300);
     }
-    const auto commandBar = fuii::BeginCommandBar().Styled(style).Scoped();
+    const auto commandBar
+      = fuii::BeginCommandBar().Compact(isCompact).Styled(style).Scoped();
 
     if (fuii::AppBarButton("\ue8a7", "New")) {
       std::println(stderr, "CommandBar New clicked");
