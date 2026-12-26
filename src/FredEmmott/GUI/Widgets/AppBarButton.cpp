@@ -37,6 +37,7 @@ constexpr float AppBarButtonCompactContentMinHeight {40};
 constexpr float AppBarButtonCompactWidth {40};
 
 const auto& AppBarButtonStyle() {
+  using namespace PseudoClasses;
   using namespace StaticTheme::AppBarButton;
   static const ImmutableStyle ret {
     Style()
@@ -135,6 +136,12 @@ const auto& AppBarButtonBorderStyle() {
       .Color(AppBarButtonForeground)
       .BorderRadius(ControlCornerRadius)
       .FlexDirection(FlexDirection::Column)
+      .And(
+        Checked,
+        Style()
+          .BackgroundColor(AppBarButtonBackgroundSubMenuOpened)
+          .BorderColor(AppBarButtonBorderBrushSubMenuOpened)
+          .Color(AppBarButtonForegroundSubMenuOpened))
       // TODO: overflow margin
       .Margin(AppBarButtonInnerBorderMargin)
       .And(
@@ -230,6 +237,14 @@ void AppBarButton::SetLabel(const std::string_view label) {
 
 void AppBarButton::SetGlyph(const std::string_view glyph) {
   mGlyph->SetText(glyph);
+}
+
+std::string_view AppBarButton::GetLabel() const noexcept {
+  return mLabel->GetText();
+}
+
+std::string_view AppBarButton::GetGlyph() const noexcept {
+  return mGlyph->GetText();
 }
 
 void AppBarButton::SetIsCompact(const bool value) {

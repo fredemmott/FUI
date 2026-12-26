@@ -20,6 +20,8 @@ add_library(
   FredEmmott/GUI/IconProvider.cpp
   FredEmmott/GUI/IconProvider.hpp
   FredEmmott/GUI/Immediate/AppBarButton.hpp
+  FredEmmott/GUI/Immediate/AppBarSeparator.cpp FredEmmott/GUI/Immediate/AppBarSeparator.hpp
+  FredEmmott/GUI/Immediate/AppBarToggleButton.cpp FredEmmott/GUI/Immediate/AppBarToggleButton.hpp
   FredEmmott/GUI/Immediate/Button.cpp
   FredEmmott/GUI/Immediate/Button.hpp
   FredEmmott/GUI/Immediate/Card.hpp
@@ -28,6 +30,7 @@ add_library(
   FredEmmott/GUI/Immediate/ComboBoxButton.cpp FredEmmott/GUI/Immediate/ComboBoxButton.hpp
   FredEmmott/GUI/Immediate/ComboBoxItem.cpp FredEmmott/GUI/Immediate/ComboBoxItem.hpp
   FredEmmott/GUI/Immediate/ComboBoxPopup.cpp FredEmmott/GUI/Immediate/ComboBoxPopup.hpp
+  FredEmmott/GUI/Immediate/CommandBar.cpp FredEmmott/GUI/Immediate/CommandBar.hpp
   FredEmmott/GUI/Immediate/ContentDialog.cpp FredEmmott/GUI/Immediate/ContentDialog.hpp
   FredEmmott/GUI/Immediate/Disabled.cpp FredEmmott/GUI/Immediate/Disabled.hpp
   FredEmmott/GUI/Immediate/FontIcon.cpp FredEmmott/GUI/Immediate/FontIcon.hpp
@@ -116,11 +119,14 @@ add_library(
   FredEmmott/GUI/WidgetFont.cpp FredEmmott/GUI/WidgetFont.hpp
   FredEmmott/GUI/Widgets/AppBarButton.cpp
   FredEmmott/GUI/Widgets/AppBarButton.hpp
+  FredEmmott/GUI/Widgets/AppBarSeparator.cpp FredEmmott/GUI/Widgets/AppBarSeparator.hpp
+  FredEmmott/GUI/Widgets/AppBarToggleButton.cpp FredEmmott/GUI/Widgets/AppBarToggleButton.hpp
   FredEmmott/GUI/Widgets/Button.cpp FredEmmott/GUI/Widgets/Button.hpp
   FredEmmott/GUI/Widgets/Card.cpp FredEmmott/GUI/Widgets/Card.hpp
   FredEmmott/GUI/Widgets/CheckBox.cpp FredEmmott/GUI/Widgets/CheckBox.hpp
   FredEmmott/GUI/Widgets/ComboBoxItem.cpp
   FredEmmott/GUI/Widgets/ComboBoxItem.hpp
+  FredEmmott/GUI/Widgets/CommandBar.cpp FredEmmott/GUI/Widgets/CommandBar.hpp
   FredEmmott/GUI/Widgets/Focusable.hpp
   FredEmmott/GUI/Widgets/GPUTexture.cpp
   FredEmmott/GUI/Widgets/GPUTexture.hpp
@@ -208,6 +214,7 @@ add_library(
   FredEmmott/GUI/detail/win32_detail/TSFTextStore.cpp FredEmmott/GUI/detail/win32_detail/TSFTextStore.hpp
   FredEmmott/GUI/detail/win32_detail/UIANode.cpp FredEmmott/GUI/detail/win32_detail/UIANode.hpp
   FredEmmott/GUI/detail/win32_detail/UIARoot.cpp FredEmmott/GUI/detail/win32_detail/UIARoot.hpp
+  FredEmmott/GUI/detail/Widget/CommandBarContext.hpp
   FredEmmott/GUI/detail/Widget/ScrollBar.hpp
   FredEmmott/GUI/detail/Widget/transitions.hpp
   FredEmmott/GUI/events/Event.hpp

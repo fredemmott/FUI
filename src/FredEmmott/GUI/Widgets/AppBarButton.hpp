@@ -7,7 +7,7 @@
 namespace FredEmmott::GUI::Widgets {
 class Label;
 
-class AppBarButton final : public Button {
+class AppBarButton : public Button {
  public:
   enum class LabelPosition {
     Bottom,
@@ -20,7 +20,15 @@ class AppBarButton final : public Button {
 
   void SetLabel(std::string_view);
   void SetGlyph(std::string_view);
+  [[nodiscard]]
+  std::string_view GetLabel() const noexcept;
+  [[nodiscard]]
+  std::string_view GetGlyph() const noexcept;
   void SetIsCompact(bool);
+  [[nodiscard]]
+  bool IsCompact() const noexcept {
+    return mIsCompact;
+  }
   void SetLabelPosition(LabelPosition);
   void SetIsOutline(bool);
   void SetHasFlyout(bool);

@@ -184,6 +184,7 @@ set(
   DERIVED_FROM_COMMON
   AppBarButton
   CheckBox
+  CommandBar
   ContentDialog
   HyperlinkButton
   MenuFlyout

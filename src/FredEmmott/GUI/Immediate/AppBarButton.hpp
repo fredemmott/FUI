@@ -4,6 +4,7 @@
 
 #include <FredEmmott/GUI/Immediate/Result.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
+#include <FredEmmott/GUI/Widgets/CommandBar.hpp>
 #include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
 #include <FredEmmott/GUI/detail/immediate/Widget.hpp>
 
@@ -43,12 +44,17 @@ using AppBarButtonResult = Result<
 
 [[nodiscard]]
 inline AppBarButtonResult AppBarButton(
-  std::string_view glyph,
-  std::string_view label,
-  ID id = ID {std::source_location::current()}) {
+  const std::string_view glyph,
+  const std::string_view label,
+  const ID id = ID {std::source_location::current()}) {
   const auto w = immediate_detail::ChildlessWidget<Widgets::AppBarButton>(id);
   w->SetGlyph(glyph);
   w->SetLabel(label);
+  if (
+    auto* const parent = dynamic_cast<Widgets::CommandBar*>(
+      immediate_detail::GetCurrentParentNode())) {
+    parent->InvokeAppBarButtonIfOverflowActivated(w);
+  }
   return {w, w->ConsumeWasActivated()};
 }
 

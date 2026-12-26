@@ -1,0 +1,363 @@
+// Copyright 2026 Fred Emmott <fred@fredemmott.com>
+// SPDX-License-Identifier: MIT
+#include "CommandBar.hpp"
+
+#include <FredEmmott/GUI/Immediate/AppBarButton.hpp>
+#include <FredEmmott/GUI/Immediate/AppBarSeparator.hpp>
+#include <FredEmmott/GUI/Immediate/AppBarToggleButton.hpp>
+#include <FredEmmott/GUI/Immediate/MenuFlyout.hpp>
+#include <FredEmmott/GUI/Immediate/PopupWindow.hpp>
+#include <FredEmmott/GUI/StaticTheme/CommandBar.hpp>
+#include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
+#include <FredEmmott/GUI/Widgets/AppBarSeparator.hpp>
+#include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
+#include <FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp>
+#include <FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp>
+#include <FredEmmott/GUI/assert.hpp>
+#include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
+#include <algorithm>
+#include <cmath>
+#include <format>
+#include <limits>
+#include <optional>
+#include <unordered_set>
+#include <vector>
+
+namespace FredEmmott::GUI::Immediate {
+
+namespace {
+
+enum class CommandKind : uint8_t {
+  Button,
+  ToggleButton,
+};
+
+constexpr float AppBarButtonWidth {68};
+constexpr float AppBarButtonCompactWidth {40};
+
+struct CommandEntry {
+  CommandKind mKind {CommandKind::Button};
+  Widgets::Widget* mWidget {nullptr};
+};
+
+struct CommandGroup {
+  std::vector<CommandEntry> mCommands;
+  Widgets::Widget* mSeparatorBefore {nullptr};
+};
+
+ID MakeInternalID(const ID scope, const std::string_view name) {
+  return ID {std::format("CommandBar/{}/{}", scope.GetValue(), name)};
+}
+
+std::vector<CommandGroup> MakeGroups(
+  const std::vector<Widgets::Widget*>& children) {
+  std::vector<CommandGroup> groups;
+  CommandGroup current;
+  Widgets::Widget* pendingSeparator {nullptr};
+
+  for (auto* const widget: children) {
+    if (dynamic_cast<Widgets::AppBarSeparator*>(widget)) {
+      if (!current.mCommands.empty()) {
+        groups.emplace_back(std::move(current));
+        current = {};
+        pendingSeparator = widget;
+      } else if (!groups.empty() && !pendingSeparator) {
+        pendingSeparator = widget;
+      }
+      continue;
+    }
+
+    CommandKind kind;
+    if (dynamic_cast<Widgets::AppBarToggleButton*>(widget)) {
+      kind = CommandKind::ToggleButton;
+    } else if (dynamic_cast<Widgets::AppBarButton*>(widget)) {
+      kind = CommandKind::Button;
+    } else {
+      FUI_ASSERT(
+        false,
+        "CommandBar children must be AppBarButtons, AppBarToggleButtons, or "
+        "AppBarSeparators");
+      continue;
+    }
+
+    if (current.mCommands.empty() && !groups.empty()) {
+      current.mSeparatorBefore = pendingSeparator;
+      pendingSeparator = nullptr;
+    }
+    current.mCommands.push_back({kind, widget});
+  }
+
+  if (!current.mCommands.empty()) {
+    groups.emplace_back(std::move(current));
+  }
+  return groups;
+}
+
+float MeasurePrimaryWidget(const Widgets::Widget* widget) {
+  if (
+    const auto width = widget->GetSize().mWidth;
+    std::isfinite(width) && width > 1) {
+    return width;
+  }
+  if (const auto button = dynamic_cast<const Widgets::AppBarButton*>(widget)) {
+    return button->IsCompact() ? AppBarButtonCompactWidth : AppBarButtonWidth;
+  }
+
+  return dynamic_cast<const Widgets::AppBarSeparator*>(widget) ? 1 : 68;
+}
+
+bool IsOverflowButtonCompact(const std::vector<CommandGroup>& groups) {
+  for (const auto& group: groups) {
+    for (const auto& command: group.mCommands) {
+      const auto button
+        = dynamic_cast<const Widgets::AppBarButton*>(command.mWidget);
+      if (button && !button->IsCompact()) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+float MeasureGroup(const CommandGroup& group, const bool includeSeparator) {
+  auto width = 0.0f;
+  if (includeSeparator && group.mSeparatorBefore) {
+    width += MeasurePrimaryWidget(group.mSeparatorBefore) + 16;
+  }
+  for (const auto command: group.mCommands) {
+    width += MeasurePrimaryWidget(command.mWidget);
+  }
+  return width;
+}
+
+float GetAvailableWidth(const Widgets::CommandBar* widget) {
+  auto width = widget->GetSize().mWidth;
+  if ((!std::isfinite(width) || width <= 0)) {
+    if (const auto parent = widget->GetStructuralParentOrNull()) {
+      width = parent->GetSize().mWidth;
+    }
+  }
+  if (!std::isfinite(width) || width <= 0) {
+    width = std::numeric_limits<float>::infinity();
+  }
+
+  const auto maxWidth = widget->GetMaxWidthOverride();
+  if (maxWidth.has_value()) {
+    width = std::min(width, maxWidth.value());
+  }
+
+  return width;
+}
+
+std::size_t SelectPrimaryGroupCount(
+  const std::vector<CommandGroup>& groups,
+  const float availableWidth,
+  const float overflowButtonWidth) {
+  auto totalWidth = 0.0f;
+  for (std::size_t i = 0; i < groups.size(); ++i) {
+    totalWidth += MeasureGroup(groups[i], i > 0);
+  }
+  if (totalWidth <= availableWidth) {
+    return groups.size();
+  }
+
+  const auto primaryWidth
+    = std::max(0.0f, availableWidth - overflowButtonWidth);
+  auto usedWidth = 0.0f;
+  std::size_t count {0};
+  for (std::size_t i = 0; i < groups.size(); ++i) {
+    const auto groupWidth = MeasureGroup(groups[i], i > 0);
+    if (usedWidth + groupWidth > primaryWidth) {
+      break;
+    }
+    usedWidth += groupWidth;
+    ++count;
+  }
+  return count;
+}
+
+bool HasOpenCommandBar() {
+  const auto& stack = immediate_detail::tStack;
+  for (std::size_t i = 0; i + 1 < stack.size(); ++i) {
+    const auto& siblings = stack[i].mNewSiblings;
+    if (
+      !siblings.empty()
+      && dynamic_cast<Widgets::CommandBar*>(siblings.back())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+Widgets::Widget* AddOverflowCommand(
+  const CommandEntry& entry,
+  Widgets::detail::CommandBarContext& context) {
+  const auto button = dynamic_cast<Widgets::AppBarButton*>(entry.mWidget);
+  if (entry.mKind == CommandKind::Button) {
+    auto* const item
+      = immediate_detail::ChildlessWidget<Widgets::MenuFlyoutItem>(
+        ID {entry.mWidget->GetID()});
+    item->SetGlyph(button->GetGlyph());
+    item->SetLabel(button->GetLabel());
+    item->SetIsDirectlyDisabled(entry.mWidget->IsDisabled());
+    return item;
+  }
+
+  const auto toggle = dynamic_cast<Widgets::AppBarToggleButton*>(entry.mWidget);
+  auto isOn = toggle->IsOn();
+  const auto item = ToggleMenuFlyoutItem(
+    &isOn, button->GetLabel(), ID {entry.mWidget->GetID()});
+  immediate_detail::widget_from_result<Widgets::ToggleMenuFlyoutItem>(item)
+    ->SetIsDirectlyDisabled(entry.mWidget->IsDisabled());
+  if (item.GetValue()) {
+    context.mOverflowToggleStates.insert_or_assign(
+      entry.mWidget->GetID(), isOn);
+  }
+  return nullptr;
+}
+
+}// namespace
+
+CommandBarResult BeginCommandBar(const ID id) {
+  FUI_ASSERT(!HasOpenCommandBar(), "CommandBars can not be nested");
+  auto* const widget = immediate_detail::BeginWidget<Widgets::CommandBar>(id);
+  auto* const context
+    = widget->GetOrCreateContext<Widgets::detail::CommandBarContext>();
+  context->mWidget = widget;
+  context->mID = id;
+  context->mClosePopupRequested = false;
+  context->mOverflowActivations.clear();
+  for (const auto& [widgetID, overflowWidget]: context->mOverflowWidgets) {
+    if (
+      const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(overflowWidget);
+      item && item->ConsumeWasActivated()) {
+      context->mOverflowActivations.insert(widgetID);
+    }
+  }
+  context->mOverflowWidgets.clear();
+  return {widget};
+}
+
+void EndCommandBar() {
+  auto* const widget
+    = immediate_detail::GetCurrentParentNode<Widgets::CommandBar>();
+  FUI_ASSERT(widget, "EndCommandBar without BeginCommandBar");
+  auto* const context
+    = widget->GetContext<Widgets::detail::CommandBarContext>();
+  FUI_ASSERT(context, "CommandBar context is missing");
+  auto& frame = immediate_detail::tStack.back();
+  const auto declaredChildren = frame.mNewSiblings;
+  context->mOverflowToggleStates.clear();
+  auto groups = MakeGroups(declaredChildren);
+  const auto overflowButtonCompact = IsOverflowButtonCompact(groups);
+  auto primaryGroupCount = SelectPrimaryGroupCount(
+    groups,
+    GetAvailableWidth(context->mWidget),
+    overflowButtonCompact ? AppBarButtonCompactWidth : AppBarButtonWidth);
+  const bool hasOverflow = primaryGroupCount < groups.size();
+  if (hasOverflow) {
+    groups[primaryGroupCount].mSeparatorBefore = nullptr;
+  }
+
+  context->mOverflowOpen &= hasOverflow;
+  Widgets::AppBarButton* overflowButton {nullptr};
+  if (hasOverflow) {
+    overflowButton = immediate_detail::ChildlessWidget<Widgets::AppBarButton>(
+      MakeInternalID(context->mID, "overflow-button"));
+    overflowButton->SetGlyph("\ue712");
+    overflowButton->SetLabel({});
+    overflowButton->SetIsCompact(overflowButtonCompact);
+    overflowButton->SetHasFlyout(true);
+    if (overflowButton->ConsumeWasActivated()) {
+      context->mOverflowOpen = !context->mOverflowOpen;
+    }
+    overflowButton->SetIsFlyoutOpen(context->mOverflowOpen);
+  }
+  context->mWidget->SetIsOverflowOpen(context->mOverflowOpen);
+
+  bool popupWasBuilt {false};
+  if (hasOverflow && context->mOverflowOpen) {
+    const auto popupId = MakeInternalID(context->mID, "overflow-popup");
+    if (
+      const auto popup
+      = BeginMenuFlyout(&context->mOverflowOpen, popupId).Scoped()) {
+      popupWasBuilt = true;
+      bool overflowHasCommands {false};
+      auto* const popupRoot
+        = immediate_detail::GetCurrentParentNode<Widgets::Widget>();
+      popupRoot->SetMutableStyles(
+        Style()
+          .BackgroundColor(
+            StaticTheme::CommandBar::CommandBarOverflowPresenterBackground)
+          .BorderColor(
+            StaticTheme::CommandBar::CommandBarOverflowPresenterBorderBrush)
+          .BorderWidth(
+            StaticTheme::CommandBar::CommandBarOverflowPresenterBorderThickness)
+          .MaxWidth(StaticTheme::CommandBar::CommandBarOverflowMaxWidth)
+          .Padding(
+            StaticTheme::CommandBar::CommandBarOverflowPresenterBorderPadding));
+
+      for (std::size_t i = primaryGroupCount; i < groups.size(); ++i) {
+        if (overflowHasCommands && groups[i].mSeparatorBefore) {
+          MenuFlyoutSeparator(ID {groups[i].mSeparatorBefore->GetID()});
+        }
+        for (const auto& command: groups[i].mCommands) {
+          if (
+            auto* const overflowWidget
+            = AddOverflowCommand(command, *context)) {
+            context->mOverflowWidgets.emplace(
+              overflowWidget->GetID(), overflowWidget);
+          }
+          overflowHasCommands = true;
+        }
+      }
+
+      if (context->mClosePopupRequested) {
+        ClosePopupWindow();
+        context->mOverflowOpen = false;
+      }
+    }
+  }
+  context->mWidget->SetIsOverflowOpen(context->mOverflowOpen);
+
+  std::vector<Widgets::Widget*> primaryChildren;
+  for (std::size_t i = 0; i < primaryGroupCount; ++i) {
+    if (i > 0 && groups[i].mSeparatorBefore) {
+      primaryChildren.push_back(groups[i].mSeparatorBefore);
+    }
+    for (const auto& command: groups[i].mCommands) {
+      primaryChildren.push_back(command.mWidget);
+    }
+  }
+  if (overflowButton) {
+    primaryChildren.push_back(overflowButton);
+  }
+
+  if (popupWasBuilt) {
+    const auto popupId = MakeInternalID(context->mID, "overflow-popup");
+    const auto popupWidget = std::ranges::find(
+      frame.mNewSiblings, popupId.GetValue(), &Widgets::Widget::GetID);
+    if (popupWidget != frame.mNewSiblings.end()) {
+      primaryChildren.push_back(*popupWidget);
+    }
+  }
+
+  const std::unordered_set<Widgets::Widget*> selectedChildren {
+    primaryChildren.begin(), primaryChildren.end()};
+  for (auto* const child: declaredChildren) {
+    if (!selectedChildren.contains(child)) {
+      if (!child->GetStructuralParentOrNull()) {
+        delete child;
+      }
+    }
+  }
+
+  context->mOverflowActivations.clear();
+  if (!context->mOverflowOpen) {
+    context->mOverflowWidgets.clear();
+  }
+  frame.mNewSiblings = std::move(primaryChildren);
+  immediate_detail::EndWidget<Widgets::CommandBar>();
+}
+
+}// namespace FredEmmott::GUI::Immediate

@@ -133,6 +133,36 @@ void demo_buttons() {
       std::ignore = fuii::MenuFlyoutItem("\ue705", "VPN");
     }
   }
+
+  fuii::TextBlock("CommandBar").Caption().Styled(fui::Style().MarginBottom(-4));
+  {
+    static bool forceOverflow {false};
+    static bool isPinned {false};
+    fuii::ToggleSwitch(&forceOverflow).Caption("Force overflow");
+    auto style = fui::Style().AlignSelf(fui::Align::Stretch);
+    if (forceOverflow) {
+      style = std::move(style).MaxWidth(300);
+    }
+    const auto commandBar = fuii::BeginCommandBar().Styled(style).Scoped();
+
+    if (fuii::AppBarButton("\ue8a7", "New")) {
+      std::println(stderr, "CommandBar New clicked");
+    }
+    if (fuii::AppBarButton("\ue8e5", "Open")) {
+      std::println(stderr, "CommandBar Open clicked");
+    }
+    fuii::AppBarSeparator();
+    if (fuii::AppBarButton("\ue74e", "Save")) {
+      std::println(stderr, "CommandBar Save clicked");
+    }
+    fuii::AppBarSeparator();
+    if (fuii::AppBarToggleButton(&isPinned, "\ue718", "Pin")) {
+      std::println(stderr, "CommandBar Pin toggled to {}", isPinned);
+    }
+    if (fuii::AppBarButton("\ue72c", "Share")) {
+      std::println(stderr, "CommandBar Share clicked");
+    }
+  }
 }
 
 static void demo_booleans() {
