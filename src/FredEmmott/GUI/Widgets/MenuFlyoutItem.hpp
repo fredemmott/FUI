@@ -14,10 +14,17 @@ class MenuFlyoutItem : public Button {
 
   void SetGlyph(std::string_view);
   void SetLabel(std::string_view);
+  [[nodiscard]]
+  bool HasGlyph() const noexcept;
+  void SetGlyphColumnVisible(bool);
 
  protected:
   MenuFlyoutItem(Window*, const ImmutableStyle&, const StyleClasses& = {});
   void PaintOwnContent(Renderer*, const Rect&, const Style&) const override;
+
+  [[nodiscard]] virtual bool IsGlyphVisible() const noexcept {
+    return !mGlyph.empty();
+  }
 
  private:
   Font mGlyphFont;

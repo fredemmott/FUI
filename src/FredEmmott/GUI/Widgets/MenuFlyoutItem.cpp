@@ -26,8 +26,7 @@ const ImmutableStyle& MenuFlyoutItemLabelStyle() {
 }// namespace
 
 MenuFlyoutItem::MenuFlyoutItem(Window* const window)
-  : MenuFlyoutItem(
-      window, StaticTheme::MenuFlyout::MenuFlyoutItemStyle()) {}
+  : MenuFlyoutItem(window, StaticTheme::MenuFlyout::MenuFlyoutItemStyle()) {}
 
 MenuFlyoutItem::MenuFlyoutItem(
   Window* const window,
@@ -62,13 +61,24 @@ void MenuFlyoutItem::SetLabel(const std::string_view label) {
   mLabel->SetText(label);
 }
 
+bool MenuFlyoutItem::HasGlyph() const noexcept {
+  return !mGlyph.empty();
+}
+
+void MenuFlyoutItem::SetGlyphColumnVisible(const bool visible) {
+  mLabel->SetMutableStyles(
+    Style().Margin(
+      visible ? StaticTheme::MenuFlyout::MenuFlyoutItemPlaceholderThemeThickness
+              : 0.f));
+}
+
 void MenuFlyoutItem::PaintOwnContent(
   Renderer* renderer,
   const Rect& rect,
   const Style& style) const {
   Button::PaintOwnContent(renderer, rect, style);
 
-  if (mGlyph.empty()) {
+  if (!IsGlyphVisible()) {
     return;
   }
 

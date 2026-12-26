@@ -75,6 +75,8 @@ ToggleMenuFlyoutItem::ToggleMenuFlyoutItem(Window* const window)
   : MenuFlyoutItem(
       window,
       ToggleMenuFlyoutItemWidgetStyle(),
-      StyleClasses {ToggleMenuFlyoutItemStyleClass}) {}
+      StyleClasses {ToggleMenuFlyoutItemStyleClass}) {
+  this->SetGlyph("\ue73e");
+}
 
 }// namespace FredEmmott::GUI::Widgets

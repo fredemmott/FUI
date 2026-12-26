@@ -45,7 +45,25 @@ MenuFlyoutResult BeginMenuFlyout(const ID id) {
 }
 
 void EndMenuFlyout() {
+  auto* const menu = immediate_detail::GetCurrentParentNode();
   immediate_detail::EndWidget();
+
+  const auto children = menu->GetLogicalChildren();
+  bool hasGlyphColumn = false;
+  for (const auto child: children) {
+    if (
+      const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(child);
+      item && item->HasGlyph()) {
+      hasGlyphColumn = true;
+      break;
+    }
+  }
+  for (const auto child: children) {
+    if (const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(child)) {
+      item->SetGlyphColumnVisible(hasGlyphColumn);
+    }
+  }
+
   const auto win32 = static_cast<Win32Window*>(immediate_detail::tWindow);
 
   EndBasicPopupWindow();
@@ -119,7 +137,6 @@ ToggleMenuFlyoutItemResult ToggleMenuFlyoutItem(
     }
   }
   w->SetIsChecked(checked);
-  w->SetGlyph(checked ? "\ue73e" : "");
   w->SetLabel(label);
   return {w, activated};
 }
