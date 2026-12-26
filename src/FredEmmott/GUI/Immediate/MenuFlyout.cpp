@@ -115,8 +115,7 @@ MenuFlyoutResult BeginMenuFlyoutSubItem(
     return false;
   }
 
-  const auto popupID
-    = ID {std::format("MenuFlyoutSubItemPopup/{:016x}", id.GetValue())};
+  const auto popupID = ID {"MenuFlyoutSubItemPopup"}.Mixin(id);
   if (!BeginMenuFlyoutImpl(popupID, Point {item->GetSize().mWidth, 0})) {
     state->CloseSubmenu(item->GetID());
     return false;

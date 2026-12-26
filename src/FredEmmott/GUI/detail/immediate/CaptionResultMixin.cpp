@@ -11,7 +11,9 @@ void CaptionResultMixin::AttachCaption(
   Widget* const target,
   const std::string_view label) {
   AttachCaption(
-    target, label, ID {std::format("{}__GeneratedCaptionID", target->GetID())});
+    target,
+    label,
+    ID {target->GetID()}.Mixin(ID {"__GeneratedCaptionID"}));
 }
 
 void CaptionResultMixin::AttachCaption(

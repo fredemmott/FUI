@@ -68,6 +68,11 @@ class ID final {
     return mID;
   }
 
+  [[nodiscard]]
+  constexpr ID Mixin(const ID other) const {
+    return ID {HashMixin(mID, other.mID)};
+  }
+
  private:
   value_type mID {};
   static_assert(sizeof(value_type) == 8);

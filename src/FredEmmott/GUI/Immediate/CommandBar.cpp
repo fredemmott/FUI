@@ -20,7 +20,6 @@
 #include <FredEmmott/GUI/detail/widget_detail.hpp>
 #include <algorithm>
 #include <cmath>
-#include <format>
 #include <limits>
 #include <optional>
 #include <unordered_set>
@@ -103,7 +102,7 @@ void AppendSelectedChildren(
 }
 
 ID MakeInternalID(const ID scope, const std::string_view name) {
-  return ID {std::format("CommandBar/{}/{}", scope.GetValue(), name)};
+  return ID {"CommandBar"}.Mixin(scope).Mixin(ID {name});
 }
 
 std::vector<CommandGroup> MakeGroups(
@@ -451,7 +450,8 @@ void EndCommandBar() {
       const auto makeOverflowEntryID = [&] {
         return MakeInternalID(
           context->mID,
-          std::format("overflow-entry/{}", overflowEntryIndex++));
+          "overflow-entry")
+          .Mixin(ID {overflowEntryIndex++});
       };
       const auto addOverflowSeparator = [&] {
         MenuFlyoutSeparator(makeOverflowEntryID());
