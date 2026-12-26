@@ -356,6 +356,11 @@ static void demo_popups() {
     if (const auto menu = fuii::BeginMenuFlyout(&visible).Scoped()) {
       std::ignore = fuii::ToggleMenuFlyoutItem(&wifiEnabled, "Wifi");
       std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
+      if (const auto submenu
+          = fuii::BeginMenuFlyoutSubItem("\ue72c", "Reload").Scoped()) {
+        std::ignore = fuii::MenuFlyoutItem("This tab");
+        std::ignore = fuii::MenuFlyoutItem("All tabs");
+      }
       fuii::MenuFlyoutSeparator();
       std::ignore = fuii::MenuFlyoutItem("\ue705", "VPN");
     }

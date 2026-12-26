@@ -25,6 +25,35 @@ MenuFlyoutResult BeginMenuFlyout(
   bool* open,
   ID = ID {std::source_location::current()});
 
+[[nodiscard]]
+MenuFlyoutResult BeginMenuFlyoutSubItem(
+  std::string_view glyph,
+  std::string_view label,
+  ID = ID {std::source_location::current()});
+
+[[nodiscard]]
+inline MenuFlyoutResult BeginMenuFlyoutSubItem(
+  const std::string_view label,
+  const ID id = ID {std::source_location::current()}) {
+  return BeginMenuFlyoutSubItem({}, label, id);
+}
+
+template <class... Args>
+  requires(sizeof...(Args) > 0)
+[[nodiscard]]
+MenuFlyoutResult BeginMenuFlyoutSubItem(
+  const std::string_view glyph,
+  std::format_string<std::string_view> format,
+  Args&&... args) {
+  const auto [id, label]
+    = immediate_detail::ParsedID(format, std::forward<Args>(args)...);
+  return BeginMenuFlyoutSubItem(glyph, label, id);
+}
+
+inline void EndMenuFlyoutSubItem() {
+  EndMenuFlyout();
+}
+
 using MenuFlyoutItemResult = Result<nullptr, bool>;
 using ToggleMenuFlyoutItemResult = Result<nullptr, bool>;
 
@@ -48,6 +77,7 @@ inline MenuFlyoutItemResult MenuFlyoutItem(
 }
 
 template <class... Args>
+  requires(sizeof...(Args) > 0)
 [[nodiscard]]
 MenuFlyoutItemResult MenuFlyoutItem(
   const std::string_view glyph,

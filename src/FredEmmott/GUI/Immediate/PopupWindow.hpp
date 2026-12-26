@@ -2,12 +2,17 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <FredEmmott/GUI/Point.hpp>
+
 #include "ID.hpp"
 #include "Result.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
 namespace immediate_detail {
+void MarkCurrentPopupWindowAsMenuFlyout();
+void CloseMenuFlyoutHierarchy();
+
 struct BasicPopupWindowResultMixin {
   template <class Self>
   decltype(auto) Modal(this Self&& self, bool modal = true) {
@@ -51,6 +56,10 @@ using BasicPopupWindowResult = Result<
  */
 [[nodiscard]]
 BasicPopupWindowResult BeginBasicPopupWindow(
+  ID id = ID {std::source_location::current()});
+[[nodiscard]]
+BasicPopupWindowResult BeginBasicPopupWindow(
+  Point initialPositionOffset,
   ID id = ID {std::source_location::current()});
 /** Start a popup window; optionally, show it.
  *

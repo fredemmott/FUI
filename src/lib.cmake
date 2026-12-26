@@ -125,6 +125,7 @@ add_library(
   FredEmmott/GUI/Widgets/Label.hpp
   FredEmmott/GUI/Widgets/MenuFlyoutItem.cpp
   FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp
+  FredEmmott/GUI/Widgets/MenuFlyoutSubItem.hpp
   FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.cpp
   FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp
   FredEmmott/GUI/Widgets/NavigationView.cpp

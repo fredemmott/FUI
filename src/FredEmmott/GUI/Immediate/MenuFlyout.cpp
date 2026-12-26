@@ -4,6 +4,7 @@
 
 #include "FredEmmott/GUI/StaticTheme/MenuFlyout.hpp"
 #include "FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp"
+#include "FredEmmott/GUI/Widgets/MenuFlyoutSubItem.hpp"
 #include "FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
 #include "FredEmmott/GUI/detail/immediate/Widget.hpp"
@@ -17,17 +18,30 @@ constexpr LiteralStyleClass MenuFlyoutStyleClass {"MenuFlyout"};
 constexpr LiteralStyleClass MenuFlyoutSeparatorStyleClass {
   "MenuFlyout/Separator"};
 
-}// namespace
-
-MenuFlyoutResult BeginMenuFlyout(const ID id) {
-  if (!BeginBasicPopupWindow(id)) {
+bool BeginMenuFlyoutImpl(const ID id, const Point initialPositionOffset) {
+  if (!BeginBasicPopupWindow(initialPositionOffset, id)) {
     return false;
   }
 
+  immediate_detail::MarkCurrentPopupWindowAsMenuFlyout();
   immediate_detail::BeginWidget<Widgets::Widget>(
     ID {0}, MenuFlyoutStyleClass, StaticTheme::MenuFlyout::MenuFlyoutStyle());
 
   return true;
+}
+
+bool ConsumeAndCloseMenuFlyoutItem(Widgets::Widget* const item) {
+  const auto activated = item->ConsumeWasActivated();
+  if (activated) {
+    immediate_detail::CloseMenuFlyoutHierarchy();
+  }
+  return activated;
+}
+
+}// namespace
+
+MenuFlyoutResult BeginMenuFlyout(const ID id) {
+  return BeginMenuFlyoutImpl(id, {});
 }
 
 void EndMenuFlyout() {
@@ -50,6 +64,35 @@ MenuFlyoutResult BeginMenuFlyout(bool* const open, const ID id) {
   return *open;
 }
 
+MenuFlyoutResult BeginMenuFlyoutSubItem(
+  const std::string_view glyph,
+  const std::string_view label,
+  const ID id) {
+  const auto item
+    = immediate_detail::ChildlessWidget<Widgets::MenuFlyoutSubItem>(id);
+  item->SetGlyph(glyph);
+  item->SetLabel(label);
+
+  auto* const menu = immediate_detail::GetCurrentParentNode();
+  const auto state
+    = menu->GetOrCreateContext<Widgets::menu_flyout_detail::State>();
+  if (item->ConsumeWasActivated()) {
+    state->SetActiveSubmenu(item->GetID());
+  }
+  if (!state->IsActiveSubmenu(item->GetID())) {
+    return false;
+  }
+
+  const auto popupID
+    = ID {std::format("MenuFlyoutSubItemPopup/{:016x}", id.GetValue())};
+  if (!BeginMenuFlyoutImpl(popupID, Point {item->GetSize().mWidth, 0})) {
+    state->CloseSubmenu(item->GetID());
+    return false;
+  }
+
+  return true;
+}
+
 MenuFlyoutItemResult MenuFlyoutItem(
   const std::string_view glyph,
   const std::string_view label,
@@ -57,10 +100,7 @@ MenuFlyoutItemResult MenuFlyoutItem(
   const auto w = immediate_detail::ChildlessWidget<Widgets::MenuFlyoutItem>(id);
   w->SetGlyph(glyph);
   w->SetLabel(label);
-  const auto activated = w->ConsumeWasActivated();
-  if (activated) {
-    ClosePopupWindow();
-  }
+  const auto activated = ConsumeAndCloseMenuFlyoutItem(w);
   return {w, activated};
 }
 
@@ -71,13 +111,12 @@ ToggleMenuFlyoutItemResult ToggleMenuFlyoutItem(
   const auto w
     = immediate_detail::ChildlessWidget<Widgets::ToggleMenuFlyoutItem>(id);
   auto checked = isChecked && *isChecked;
-  const auto activated = w->ConsumeWasActivated();
+  const auto activated = ConsumeAndCloseMenuFlyoutItem(w);
   if (activated) {
     checked = !checked;
     if (isChecked) {
       *isChecked = checked;
     }
-    ClosePopupWindow();
   }
   w->SetIsChecked(checked);
   w->SetGlyph(checked ? "\ue73e" : "");

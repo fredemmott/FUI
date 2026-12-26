@@ -7,6 +7,7 @@
 #include <FredEmmott/GUI/Widgets/PopupWindow.hpp>
 #include <FredEmmott/GUI/detail/immediate_detail.hpp>
 
+#include "Button.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
 #include "FredEmmott/GUI/detail/immediate/Widget.hpp"
 
@@ -21,6 +22,7 @@ struct ParentContext {
   Window* mWindow {nullptr};
   decltype(tStack) mWindowStack;
   bool mNeedAdditionalFrame {false};
+  bool mIsMenuFlyout {false};
 };
 thread_local std::vector<ParentContext> tPopupStack;
 
@@ -42,7 +44,18 @@ void BasicPopupWindowResultMixin::MakeModal(const bool modal) {
   static_cast<Win32Window*>(tWindow)->SetIsModal(modal);
 }
 
+void immediate_detail::MarkCurrentPopupWindowAsMenuFlyout() {
+  FUI_ASSERT(!tPopupStack.empty());
+  tPopupStack.back().mIsMenuFlyout = true;
+}
+
 BasicPopupWindowResult BeginBasicPopupWindow(const ID id) {
+  return BeginBasicPopupWindow({}, id);
+}
+
+BasicPopupWindowResult BeginBasicPopupWindow(
+  const Point initialPositionOffset,
+  const ID id) {
   auto anchor = GetCurrentNode();
 
   BeginWidget<PopupWindow>(id);
@@ -52,8 +65,8 @@ BasicPopupWindowResult BeginBasicPopupWindow(const ID id) {
     if (const auto ctx = anchor->GetContext<PopupAnchorContext>()) {
       anchor = ctx->mAnchor;
     }
-    window->SetInitialPositionInNativeCoords(
-      tWindow->CanvasPointToNativePoint(anchor->GetTopLeftCanvasPoint()));
+    window->SetInitialPositionInNativeCoords(tWindow->CanvasPointToNativePoint(
+      anchor->GetTopLeftCanvasPoint() + initialPositionOffset));
   }
 
   tPopupStack.emplace_back(
@@ -84,6 +97,17 @@ BasicPopupWindowResult BeginBasicPopupWindow(bool* open, ID id) {
 
 void ClosePopupWindow() {
   tWindow->RequestStop(EXIT_SUCCESS);
+}
+
+void immediate_detail::CloseMenuFlyoutHierarchy() {
+  ClosePopupWindow();
+  for (auto popup = tPopupStack.rbegin(); popup != tPopupStack.rend();
+       ++popup) {
+    if (!popup->mIsMenuFlyout) {
+      break;
+    }
+    popup->mWindow->RequestStop(EXIT_SUCCESS);
+  }
 }
 
 void EndBasicPopupWindow() {
