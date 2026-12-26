@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <FredEmmott/GUI/Immediate/MenuFlyout.hpp>
 #include <FredEmmott/GUI/Immediate/Result.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/CommandBar.hpp>
@@ -14,6 +15,10 @@
 namespace FredEmmott::GUI::Immediate {
 
 namespace immediate_detail {
+
+struct AppBarButtonFlyoutContext : Widgets::Context {
+  bool mIsOpen {false};
+};
 
 struct AppBarButtonResultMixin {
   template <class Self>
@@ -32,6 +37,23 @@ struct AppBarButtonResultMixin {
     w->SetHasFlyout(open != nullptr);
     w->SetIsFlyoutOpen(open && *open);
     return std::forward<Self>(self);
+  }
+
+  template <class Self>
+  auto Flyout(this Self&& self) {
+    const auto w = immediate_detail::GetCurrentNode<Widgets::AppBarButton>();
+    const auto context
+      = w->GetOrCreateContext<immediate_detail::AppBarButtonFlyoutContext>();
+    if (self.GetValue()) {
+      context->mIsOpen = true;
+    }
+    w->SetHasFlyout(true);
+    w->SetIsFlyoutOpen(context->mIsOpen);
+    auto flyout = BeginMenuFlyout(
+      &context->mIsOpen,
+      ID {"AppBarButtonFlyout"}.Mixin(ID {w->GetID()}));
+    w->SetIsFlyoutOpen(context->mIsOpen);
+    return flyout;
   }
 };
 
