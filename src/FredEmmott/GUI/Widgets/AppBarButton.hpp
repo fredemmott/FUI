@@ -56,13 +56,11 @@ class AppBarButton : public Button {
    *     - content container
    *       - glyph
    *       - label
-   *       - chevron
    */
   Widget* mBorderContainer {};
   Widget* mContentContainer {};
   Label* mGlyph {};
   Label* mLabel {};
-  Label* mChevron {};
 };
 
 }// namespace FredEmmott::GUI::Widgets
