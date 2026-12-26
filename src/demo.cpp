@@ -180,10 +180,7 @@ void demo_buttons() {
       if (
         const auto flyout
         = fuii::BeginMenuFlyout(&isSecondaryFlyoutOpen).Scoped()) {
-        {
-          const auto disabled = fuii::BeginDisabled().Scoped();
-          std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
-        }
+        std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi").Disabled();
         std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
       }
       if (fuii::AppBarToggleButton(&isSyncEnabled, "\ue895", "Sync")) {

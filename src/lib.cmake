@@ -192,6 +192,7 @@ add_library(
   FredEmmott/GUI/detail/icu.hpp
   FredEmmott/GUI/detail/immediate/CaptionResultMixin.cpp
   FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp
+  FredEmmott/GUI/detail/immediate/EnableDisableResultMixin.hpp
   FredEmmott/GUI/detail/immediate/ScopeableResultMixin.hpp
   FredEmmott/GUI/detail/immediate/SelectionManager.hpp
   FredEmmott/GUI/detail/immediate/StyledResultMixin.hpp
