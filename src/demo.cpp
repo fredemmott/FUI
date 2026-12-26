@@ -4,8 +4,10 @@
 #include "demo.hpp"
 
 #include <FredEmmott/GUI.hpp>
+#include <array>
 #include <map>
 #include <print>
+#include <vector>
 
 constexpr auto LoremIpsum
   = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod "
@@ -46,6 +48,45 @@ static void demo_display() {
     fuii::Label("Label().Title()").Title();
     fuii::Label("Label().TitleLarge()").TitleLarge();
     fuii::Label("Label().Display()").Display();
+  }
+
+  {
+    fuii::Label("ListView").Subtitle();
+    const auto card = BeginDemoCard().Scoped();
+    static auto items = std::array {
+      std::pair {1, "Drag me"},
+      std::pair {2, "Items move as you hover"},
+      std::pair {3, "The source range is reordered"},
+    };
+    static std::vector<int> savedListOrder;
+    fuii::ListView(
+      items,
+      [](const auto& item) { return item.first; },
+      [](const auto& item) {
+        const auto row
+          = fuii::BeginCard().Styled(fui::Style().Padding(8)).Scoped();
+        fuii::Label(item.second);
+      })
+      .Styled(fui::Style().Gap(8))
+      .Reorderable(&savedListOrder);
+  }
+
+  {
+    fuii::Label("ListView item scopes").Subtitle();
+    const auto card = BeginDemoCard().Scoped();
+    const auto list = fuii::BeginListView().Reorderable().Scoped();
+    {
+      const auto item = fuii::BeginListViewItem(fuii::ID {1}).Scoped();
+      fuii::Label("Drag me");
+    }
+    {
+      const auto item = fuii::BeginListViewItem(fuii::ID {2}).Scoped();
+      fuii::Label("Items move as you hover");
+    }
+    {
+      const auto item = fuii::BeginListViewItem(fuii::ID {3}).Scoped();
+      fuii::Label("Order is retained by item ID");
+    }
   }
 
   {
@@ -493,9 +534,12 @@ static void AppTick(fui::Window&) {
     About,
   };
   static Page sCurrentPage {Page::Display};
+  static std::vector<Page> savedNavigationOrder;
 
-  const auto nav
-    = fuii::BeginNavigationView(&sCurrentPage).IntegrateWithTitleBar().Scoped();
+  const auto nav = fuii::BeginNavigationView(&sCurrentPage)
+                     .Reorderable(&savedNavigationOrder)
+                     .IntegrateWithTitleBar()
+                     .Scoped();
 
   {
     const auto header = fuii::BeginNavigationViewHeaderItems().Scoped();

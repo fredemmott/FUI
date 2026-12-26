@@ -2,11 +2,15 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <functional>
+#include <utility>
+
 #include "Focusable.hpp"
 #include "Widget.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 class NavigationViewBackButton;
+class NavigationViewItem;
 class NavigationViewTogglePaneButton;
 
 class Label;
@@ -42,6 +46,29 @@ class NavigationView final : public Widget, public ISelectionContainer {
     const noexcept override;
 
   void TogglePaneIsExpanded();
+  void SetItemsReorderable(bool value) noexcept {
+    mItemsReorderable = value;
+  }
+  [[nodiscard]]
+  bool AreItemsReorderable() const noexcept {
+    return mItemsReorderable;
+  }
+  bool ReorderItem(NavigationViewItem*, float pointerY, float pointerOffsetY);
+  void ApplyItemReordering();
+  void SetReorderResultWriter(std::function<void(bool)> writer) {
+    mReorderResultWriter = std::move(writer);
+  }
+  void WriteReorderResult(const bool orderChanged) {
+    if (mReorderResultWriter) {
+      mReorderResultWriter(orderChanged);
+    }
+  }
+  [[nodiscard]]
+  bool ConsumeOrderChanged() noexcept {
+    const auto ret = mOrderChanged;
+    mOrderChanged = false;
+    return ret;
+  }
   [[nodiscard]]
   bool IsPaneExpanded() const noexcept {
     return mPaneIsExpanded;
@@ -73,6 +100,10 @@ class NavigationView final : public Widget, public ISelectionContainer {
 
   bool mPaneIsExpanded {true};
   bool mIsTitleBarAttached {false};
+  bool mItemsReorderable {};
+  bool mOrderChanged {};
+  std::function<void(bool)> mReorderResultWriter;
+  std::vector<Widget::id_type> mItemsOrder;
 };
 
 }// namespace FredEmmott::GUI::Widgets

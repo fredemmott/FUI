@@ -5,7 +5,7 @@
 #include "Focusable.hpp"
 #include "FredEmmott/GUI/detail/SelectionPill.hpp"
 #include "Label.hpp"
-#include "Widget.hpp"
+#include "ReorderableItem.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
@@ -16,7 +16,7 @@ namespace FredEmmott::GUI::Widgets {
  *
  * This means they function roughly the same as radio buttons.
  */
-class NavigationViewItem : public Widget, public ISelectionItem {
+class NavigationViewItem : public ReorderableItem, public ISelectionItem {
  public:
   explicit NavigationViewItem(Window*);
   ~NavigationViewItem() override;
@@ -33,6 +33,7 @@ class NavigationViewItem : public Widget, public ISelectionItem {
 
   ///// ISelectionItem /////
   void Select() override;
+  void SetReorderable(bool value);
   bool IsSelected() const noexcept override {
     return IsChecked();
   }
@@ -50,11 +51,16 @@ class NavigationViewItem : public Widget, public ISelectionItem {
 
   void Tick(const std::chrono::steady_clock::time_point& now) override;
   EventHandlerResult OnClick(const MouseEvent&) override;
+  bool CanReorder() const noexcept override;
+  bool ReorderAtPointer(float pointerY, float pointerOffsetY) override;
   FrameRateRequirement GetFrameRateRequirement() const noexcept override;
   void PaintOwnContent(Renderer*, const Rect&, const Style&) const override;
 
  private:
+  friend class NavigationView;
+
   bool mWasSelected = false;
+  bool mCanReorder {};
 
   Widget* mIconHolder {};
   Label* mIcon {};

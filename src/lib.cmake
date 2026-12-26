@@ -49,6 +49,7 @@ add_library(
   FredEmmott/GUI/Immediate/PushID.cpp FredEmmott/GUI/Immediate/PushID.hpp
   FredEmmott/GUI/Immediate/RadioButton.hpp
   FredEmmott/GUI/Immediate/RadioButtons.cpp FredEmmott/GUI/Immediate/RadioButtons.hpp
+  FredEmmott/GUI/Immediate/ListView.hpp
   FredEmmott/GUI/Immediate/ResizeToFit.cpp FredEmmott/GUI/Immediate/ResizeToFit.hpp
   FredEmmott/GUI/Immediate/Result.hpp
   FredEmmott/GUI/Immediate/Root.cpp FredEmmott/GUI/Immediate/Root.hpp
@@ -154,6 +155,9 @@ add_library(
   FredEmmott/GUI/Widgets/ProgressRing.cpp
   FredEmmott/GUI/Widgets/ProgressRing.hpp
   FredEmmott/GUI/Widgets/RadioButton.cpp FredEmmott/GUI/Widgets/RadioButton.hpp
+  FredEmmott/GUI/Widgets/ListView.cpp FredEmmott/GUI/Widgets/ListView.hpp
+  FredEmmott/GUI/Widgets/ReorderableItem.cpp FredEmmott/GUI/Widgets/ReorderableItem.hpp
+  FredEmmott/GUI/Widgets/ReorderableItems.hpp
   FredEmmott/GUI/Widgets/ScrollBar.cpp FredEmmott/GUI/Widgets/ScrollBar.hpp
   FredEmmott/GUI/Widgets/ScrollBarButton.cpp FredEmmott/GUI/Widgets/ScrollBarButton.hpp
   FredEmmott/GUI/Widgets/ScrollBarThumb.cpp FredEmmott/GUI/Widgets/ScrollBarThumb.hpp

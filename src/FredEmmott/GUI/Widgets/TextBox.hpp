@@ -79,7 +79,7 @@ class TextBox : public Widget, public IFocusable {
   // Data needed by accessibility or international input
   struct Automation;
   std::unique_ptr<Automation> mAutomation;
-  detail::AutomationActivityFlag mAutomationFlag;
+  FredEmmott::GUI::detail::AutomationActivityFlag mAutomationFlag;
 #ifdef FUI_DEBUG
   std::thread::id mOwnerThread {std::this_thread::get_id()};
   void AssertOwnerThread() const {

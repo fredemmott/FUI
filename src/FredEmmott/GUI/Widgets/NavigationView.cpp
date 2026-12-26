@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: MIT
 #include "NavigationView.hpp"
 
+#include <FredEmmott/GUI/Widgets/ReorderableItems.hpp>
+#include <algorithm>
+
 #include "FredEmmott/GUI/StaticTheme/NavigationView.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
 #include "Label.hpp"
 #include "NavigationViewBackButton.hpp"
+#include "NavigationViewItem.hpp"
 #include "NavigationViewTogglePaneButton.hpp"
 #include "TitleBar.hpp"
 
@@ -106,6 +110,41 @@ void NavigationView::TogglePaneIsExpanded() {
   mPane->ToggleStyleClass(
     NavigationViewPaneExpandedStyleClass, mPaneIsExpanded);
 }
+
+bool NavigationView::ReorderItem(
+  NavigationViewItem* const dragged,
+  const float pointerY,
+  const float pointerOffsetY) {
+  if (
+    !mItemsReorderable || dragged->GetStructuralParentOrNull() != mItemsRoot) {
+    return false;
+  }
+
+  const auto reordered = detail::ReorderItems(
+    mItemsRoot,
+    mItemsRoot->GetStructuralChildren(),
+    dragged,
+    pointerY,
+    pointerOffsetY,
+    [this](const size_t, const size_t, const std::vector<Widget*>& children) {
+      mItemsOrder.clear();
+      mItemsOrder.reserve(children.size());
+      for (const auto* const child: children) {
+        mItemsOrder.push_back(child->GetID());
+      }
+    });
+  mOrderChanged |= reordered;
+  return reordered;
+}
+
+void NavigationView::ApplyItemReordering() {
+  if (!mItemsReorderable) {
+    mItemsOrder.clear();
+    return;
+  }
+  detail::ApplyItemOrder(mItemsRoot, mItemsOrder);
+}
+
 void NavigationView::IntegrateWithTitleBar() {
   if (std::exchange(mIsTitleBarAttached, true)) {
     return;

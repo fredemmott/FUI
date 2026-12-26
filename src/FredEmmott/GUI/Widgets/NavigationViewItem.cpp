@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 #include "NavigationViewItem.hpp"
 
+#include <algorithm>
+
 #include "FredEmmott/GUI/StaticTheme/NavigationView.hpp"
 #include "NavigationView.hpp"
 
@@ -17,10 +19,11 @@ using PillState = ::FredEmmott::GUI::detail::SelectionPill::State;
 }// namespace
 
 NavigationViewItem::NavigationViewItem(Window* const window)
-  : Widget(
+  : ReorderableItem(
       window,
       NavigationViewItemStyleClass,
       NavigationViewItemStyle(),
+      false,
       {PseudoClasses::ExplicitMouseButtonSink}),
     ISelectionItem(this),
     mIconHolder(new Widget(
@@ -40,6 +43,13 @@ NavigationViewItem::NavigationViewItem(Window* const window)
 }
 
 NavigationViewItem::~NavigationViewItem() = default;
+
+void NavigationViewItem::SetReorderable(const bool value) {
+  mCanReorder = value;
+  if (!value) {
+    this->CancelDrag();
+  }
+}
 
 void NavigationViewItem::Select() {
   if (this->IsSelected()) {
@@ -90,7 +100,7 @@ ISelectionContainer* NavigationViewItem::GetSelectionContainer()
 void NavigationViewItem::Tick(
   const std::chrono::steady_clock::time_point& now) {
   mSelectionPill.Tick(now);
-  Widget::Tick(now);
+  ReorderableItem::Tick(now);
 }
 
 Widget::EventHandlerResult NavigationViewItem::OnClick(const MouseEvent& e) {
@@ -103,10 +113,23 @@ Widget::EventHandlerResult NavigationViewItem::OnClick(const MouseEvent& e) {
   return EventHandlerResult::StopPropagation;
 }
 
+bool NavigationViewItem::CanReorder() const noexcept {
+  return mCanReorder;
+}
+
+bool NavigationViewItem::ReorderAtPointer(
+  const float pointerY,
+  const float pointerOffsetY) {
+  auto* const nav
+    = static_cast<NavigationView*>(this->GetSelectionContainer()->GetWidget());
+  return nav->ReorderItem(this, pointerY, pointerOffsetY);
+}
+
 FrameRateRequirement NavigationViewItem::GetFrameRateRequirement()
   const noexcept {
-  return Widget::GetFrameRateRequirement()
+  auto requirement = ReorderableItem::GetFrameRateRequirement()
     + mSelectionPill.GetFrameRateRequirement();
+  return requirement;
 }
 
 void NavigationViewItem::PaintOwnContent(
