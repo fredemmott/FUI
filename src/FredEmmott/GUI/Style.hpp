@@ -71,6 +71,7 @@ struct Style final {
   }
 #define FUI_DECLARE_PROPERTY_SETTER(NAME, TYPE) \
   template <class... Args> \
+    requires(sizeof...(Args) > 0) \
   [[nodiscard]] \
   Style NAME(this Style&& self, Args&&... args) noexcept { \
     constexpr auto key = StylePropertyKey::NAME; \
