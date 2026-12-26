@@ -267,6 +267,11 @@ void Widget::SetImmediateContext(
   mLogicalParent = logicalParent;
   mStructuralParent = logicalParent->GetStructuralParentForLogicalChildren();
   mID = id;
+  for (const auto& [key, context]: logicalParent->mContexts) {
+    if (dynamic_cast<InheritableContext*>(context.get())) {
+      mContexts.emplace(key, context);
+    }
+  }
 }
 
 void Widget::AddStyleClass(const StyleClass klass) {

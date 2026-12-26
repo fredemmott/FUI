@@ -5,6 +5,7 @@
 #include <FredEmmott/GUI/Immediate/Result.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/CommandBar.hpp>
+#include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
 #include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
 #include <FredEmmott/GUI/detail/immediate/Widget.hpp>
 
@@ -50,15 +51,14 @@ inline AppBarButtonResult AppBarButton(
   const auto w = immediate_detail::ChildlessWidget<Widgets::AppBarButton>(id);
   w->SetGlyph(glyph);
   w->SetLabel(label);
-  auto* const parentNode = immediate_detail::GetCurrentParentNode();
-  auto* commandBar = dynamic_cast<Widgets::CommandBar*>(parentNode);
-  if (!commandBar && parentNode) {
-    commandBar = dynamic_cast<Widgets::CommandBar*>(
-      parentNode->GetStructuralParentOrNull());
+
+  if (const auto context
+      = w->GetContext<Widgets::detail::CommandBarContext>()) {
+    if (context->mWidget) {
+      context->mWidget->InvokeAppBarButtonIfOverflowActivated(w);
+    }
   }
-  if (commandBar) {
-    commandBar->InvokeAppBarButtonIfOverflowActivated(w);
-  }
+
   return {w, w->ConsumeWasActivated()};
 }
 

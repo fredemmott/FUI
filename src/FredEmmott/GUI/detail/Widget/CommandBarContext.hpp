@@ -17,7 +17,7 @@ class CommandBar;
 
 namespace detail {
 
-struct CommandBarContext : Context {
+struct CommandBarContext : InheritableContext {
   using OverflowActivation = std::optional<NativePoint>;
 
   struct OverflowWidget {

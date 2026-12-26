@@ -12,6 +12,7 @@
 #include <FredEmmott/GUI/yoga.hpp>
 #include <boost/container/flat_map.hpp>
 #include <boost/container/small_vector.hpp>
+#include <memory>
 #include <typeindex>
 
 #include "FredEmmott/GUI/events/TextInputEvent.hpp"
@@ -35,6 +36,9 @@ class Context {
  public:
   virtual ~Context() = default;
 };
+
+/** Contexts derived from this type are inherited by newly created children. */
+class InheritableContext : public Context {};
 
 template <class T>
 concept context = std::derived_from<T, Context>;
@@ -109,7 +113,8 @@ class Widget {
     if (mContexts.contains(key)) {
       return;
     }
-    mContexts.emplace(key, std::invoke(std::forward<F>(f)));
+    mContexts.emplace(
+      key, std::shared_ptr<T> {std::invoke(std::forward<F>(f))});
   }
 
   template <context T, class... Args>
@@ -119,7 +124,7 @@ class Widget {
     if (mContexts.contains(key)) {
       return;
     }
-    mContexts.emplace(key, std::make_unique<T>(std::forward<Args>(args)...));
+    mContexts.emplace(key, std::make_shared<T>(std::forward<Args>(args)...));
   }
 
   /** Retrieve user-supplied data, derived from the `Context` class.
@@ -151,7 +156,7 @@ class Widget {
     if (mContexts.contains(key)) {
       return static_cast<T*>(mContexts.at(key).get());
     }
-    auto owned = std::make_unique<T>(std::forward<Args>(args)...);
+    auto owned = std::make_shared<T>(std::forward<Args>(args)...);
     const auto ret = owned.get();
     mContexts.emplace(key, std::move(owned));
     return ret;
@@ -380,7 +385,7 @@ class Widget {
   std::vector<std::unique_ptr<Widget>> mStructuralChildren;
   std::vector<Widget*> mRawStructuralChildren;
 
-  boost::container::small_flat_map<std::type_index, std::unique_ptr<Context>, 2>
+  boost::container::small_flat_map<std::type_index, std::shared_ptr<Context>, 2>
     mContexts;
 
   Point mMouseCaptureOffset {};

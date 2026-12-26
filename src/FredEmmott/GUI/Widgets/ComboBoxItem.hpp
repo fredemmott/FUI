@@ -49,7 +49,7 @@ class ComboBoxItem : public Button, public ISelectionItem {
   FrameRateRequirement GetFrameRateRequirement() const noexcept override;
 
  private:
-  using SelectionPill = detail::SelectionPill;
+  using SelectionPill = ::FredEmmott::GUI::detail::SelectionPill;
   mutable ISelectionContainer* mSelectionContainer {};
   SelectionPill mSelectionPill {SelectionPill::State::NotSelected};
 };

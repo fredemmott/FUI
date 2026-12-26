@@ -59,8 +59,8 @@ class NavigationViewItem : public Widget, public ISelectionItem {
   Widget* mIconHolder {};
   Label* mIcon {};
   Label* mText {};
-  detail::SelectionPill mSelectionPill {
-    detail::SelectionPill::State::NotSelected};
+  ::FredEmmott::GUI::detail::SelectionPill mSelectionPill {
+    ::FredEmmott::GUI::detail::SelectionPill::State::NotSelected};
 };
 
 }// namespace FredEmmott::GUI::Widgets

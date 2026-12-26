@@ -3,6 +3,7 @@
 #include "AppBarToggleButton.hpp"
 
 #include <FredEmmott/GUI/Widgets/CommandBar.hpp>
+#include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
 
 namespace FredEmmott::GUI::Immediate {
 
@@ -22,18 +23,17 @@ AppBarToggleButtonResult AppBarToggleButton(
   } else if (isOn) {
     widget->SetIsOn(*isOn);
   }
-  auto* const parentNode = immediate_detail::GetCurrentParentNode();
-  auto* commandBar = dynamic_cast<Widgets::CommandBar*>(parentNode);
-  if (!commandBar && parentNode) {
-    commandBar = dynamic_cast<Widgets::CommandBar*>(
-      parentNode->GetStructuralParentOrNull());
-  }
-  if (commandBar) {
-    if (const auto overflowState
+  if (const auto context
+      = widget->GetContext<Widgets::detail::CommandBarContext>()) {
+    const auto commandBar = context->mWidget;
+    if (commandBar) {
+      if (
+        const auto overflowState
         = commandBar->ConsumeAppBarToggleButtonOverflowState(widget)) {
-      changed = true;
-      if (isOn) {
-        *isOn = *overflowState;
+        changed = true;
+        if (isOn) {
+          *isOn = *overflowState;
+        }
       }
     }
   }
