@@ -700,6 +700,9 @@ void Win32Window::ResizeSwapchain() {
 void Win32Window::ResizeIfNeeded() {
   if (std::exchange(mNeedInitialShow, false)) {
     ShowWindow(mHwnd.get(), mShowCommand);
+    if (mIsModal) {
+      EnableWindow(mParentHwnd, FALSE);
+    }
   }
   if (!std::exchange(mPendingResize, false)) {
     if (IsZoomed(mHwnd.get())) {
@@ -1854,7 +1857,9 @@ void Win32Window::SetIsModal(const bool modal) {
   FUI_ASSERT(mParentHwnd);
   mOptions.mWindowExStyle &= ~WS_EX_NOACTIVATE;
   mIsModal = modal;
-  EnableWindow(mParentHwnd, !modal);
+  if (!modal) {
+    EnableWindow(mParentHwnd, TRUE);
+  }
 }
 
 void Win32Window::SetResizeMode(
