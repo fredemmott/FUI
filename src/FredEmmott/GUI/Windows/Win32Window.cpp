@@ -236,6 +236,20 @@ Win32Window::Win32Window(
       /* manual reset = */ FALSE,
       /* initial state = */ FALSE,
       nullptr)) {
+  switch (options.mInitialShowState) {
+    case Options::InitialShowState::UseSystemDefault:
+      break;
+    case Options::InitialShowState::Normal:
+      mShowCommand = SW_SHOWNORMAL;
+      break;
+    case Options::InitialShowState::Minimized:
+      mShowCommand = SW_SHOWMINIMIZED;
+      break;
+    case Options::InitialShowState::Maximized:
+      mShowCommand = SW_SHOWMAXIMIZED;
+      break;
+  }
+
   if (options.mDXGIFactory) {
     mDXGIFactory = wil::com_query<IDXGIFactory4>(options.mDXGIFactory);
   } else {

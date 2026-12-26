@@ -27,12 +27,20 @@ class DirectCompositionController;
 class AcrylicController;
 
 struct WindowOptions {
+  enum class InitialShowState {
+    UseSystemDefault,
+    Normal,
+    Minimized,
+    Maximized,
+  };
+
   std::string mTitle;
 
   Window::ResizeMode mHorizontalResizeMode = Window::ResizeMode::AllowGrow;
   Window::ResizeMode mVerticalResizeMode = Window::ResizeMode::Fixed;
 
   NativePoint mInitialPosition {CW_USEDEFAULT, CW_USEDEFAULT};
+  InitialShowState mInitialShowState {InitialShowState::UseSystemDefault};
 
   std::string mClass;
   HWND mParentWindow {nullptr};
