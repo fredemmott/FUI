@@ -172,6 +172,18 @@ void demo_buttons() {
       if (fuii::AppBarButton("\ue713", "Settings")) {
         std::println(stderr, "CommandBar Settings clicked");
       }
+      static bool isSecondaryFlyoutOpen {false};
+      if (
+        fuii::AppBarButton("\ue712", "More")
+          .Flyout(&isSecondaryFlyoutOpen)) {
+        std::println(stderr, "CommandBar secondary flyout opened");
+      }
+      if (
+        const auto flyout
+        = fuii::BeginMenuFlyout(&isSecondaryFlyoutOpen).Scoped()) {
+        std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
+        std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
+      }
       if (fuii::AppBarToggleButton(&isSyncEnabled, "\ue895", "Sync")) {
         std::println(stderr, "CommandBar Sync toggled to {}", isSyncEnabled);
       }

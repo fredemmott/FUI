@@ -2,6 +2,11 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <memory>
+#include <optional>
+
+#include <FredEmmott/GUI/Point.hpp>
+
 namespace FredEmmott::GUI::Widgets {
 class Widget;
 }
@@ -51,6 +56,11 @@ struct constant_t {
   static constexpr auto value = GetValue();
 };
 
+struct PopupCloseRequestState {
+  bool mCloseParentPopupRequested {false};
+  bool mCloseAttachedPopupRequested {false};
+};
+
 class PopupAnchorContext final : public Context {
  public:
   PopupAnchorContext() = delete;
@@ -58,6 +68,8 @@ class PopupAnchorContext final : public Context {
 
   explicit PopupAnchorContext(Widget* anchor) : mAnchor(anchor) {}
   Widget* const mAnchor {nullptr};
+  std::optional<NativePoint> mNativePosition;
+  std::shared_ptr<PopupCloseRequestState> mCloseRequests;
 };
 static_assert(context<PopupAnchorContext>);
 

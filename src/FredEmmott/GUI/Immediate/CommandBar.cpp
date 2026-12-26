@@ -12,9 +12,12 @@
 #include <FredEmmott/GUI/Widgets/AppBarSeparator.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
 #include <FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp>
+#include <FredEmmott/GUI/Widgets/MenuFlyoutSubItem.hpp>
+#include <FredEmmott/GUI/Widgets/PopupWindow.hpp>
 #include <FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp>
 #include <FredEmmott/GUI/assert.hpp>
 #include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
+#include <FredEmmott/GUI/detail/widget_detail.hpp>
 #include <algorithm>
 #include <cmath>
 #include <format>
@@ -63,6 +66,9 @@ std::vector<CommandGroup> MakeGroups(
   Widgets::Widget* pendingSeparator {nullptr};
 
   for (auto* const widget: children) {
+    if (dynamic_cast<Widgets::PopupWindow*>(widget)) {
+      continue;
+    }
     if (dynamic_cast<Widgets::AppBarSeparator*>(widget)) {
       if (!current.mCommands.empty()) {
         groups.emplace_back(std::move(current));
@@ -206,12 +212,21 @@ Widgets::Widget* AddOverflowCommand(
   Widgets::detail::CommandBarContext& context) {
   const auto button = dynamic_cast<Widgets::AppBarButton*>(entry.mWidget);
   if (entry.mKind == CommandKind::Button) {
-    auto* const item
-      = immediate_detail::ChildlessWidget<Widgets::MenuFlyoutItem>(
-        ID {entry.mWidget->GetID()});
+    auto* const item = button->HasFlyout()
+      ? static_cast<Widgets::MenuFlyoutItem*>(
+          immediate_detail::ChildlessWidget<Widgets::MenuFlyoutSubItem>(
+            ID {entry.mWidget->GetID()}))
+      : immediate_detail::ChildlessWidget<Widgets::MenuFlyoutItem>(
+          ID {entry.mWidget->GetID()});
     item->SetGlyph(button->GetGlyph());
     item->SetLabel(button->GetLabel());
     item->SetIsDirectlyDisabled(entry.mWidget->IsDisabled());
+    if (button->HasFlyout()) {
+      button
+        ->GetOrCreateContext<Widgets::widget_detail::PopupAnchorContext>(
+          nullptr)
+        ->mCloseRequests = context.mPopupCloseRequests;
+    }
     return item;
   }
 
@@ -238,13 +253,19 @@ CommandBarResult BeginCommandBar(const ID id) {
   context->mWidget = widget;
   context->mID = id;
   context->mSecondaryItemsRoot = nullptr;
-  context->mClosePopupRequested = false;
+  context->mPopupCloseRequests->mCloseAttachedPopupRequested = false;
   context->mOverflowActivations.clear();
   for (const auto& [widgetID, overflowWidget]: context->mOverflowWidgets) {
     if (
       const auto item = dynamic_cast<Widgets::MenuFlyoutItem*>(overflowWidget);
       item && item->ConsumeWasActivated()) {
-      context->mOverflowActivations.insert(widgetID);
+      auto& activation = context->mOverflowActivations[widgetID];
+      if (dynamic_cast<Widgets::MenuFlyoutSubItem*>(item)) {
+        const auto topRight
+          = item->GetTopLeftCanvasPoint() + Point {item->GetSize().mWidth, 0};
+        activation
+          = item->GetOwnerWindow()->CanvasPointToNativePoint(topRight);
+      }
     }
   }
   context->mOverflowWidgets.clear();
@@ -394,12 +415,13 @@ void EndCommandBar() {
         }
       }
 
-      if (context->mClosePopupRequested) {
+      if (context->mPopupCloseRequests->mCloseParentPopupRequested) {
         ClosePopupWindow();
         context->mOverflowOpen = false;
       }
     }
   }
+  context->mPopupCloseRequests->mCloseParentPopupRequested = false;
   context->mWidget->SetIsOverflowOpen(context->mOverflowOpen);
 
   std::vector<Widgets::Widget*> primaryChildren;

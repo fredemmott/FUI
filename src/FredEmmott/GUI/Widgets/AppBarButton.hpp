@@ -32,6 +32,10 @@ class AppBarButton : public Button {
   void SetLabelPosition(LabelPosition);
   void SetIsOutline(bool);
   void SetHasFlyout(bool);
+  [[nodiscard]]
+  bool HasFlyout() const noexcept {
+    return mHasFlyout;
+  }
   void SetIsFlyoutOpen(bool);
 
   [[nodiscard]]
@@ -43,6 +47,7 @@ class AppBarButton : public Button {
   LabelPosition mLabelPosition {LabelPosition::Bottom};
   bool mIsCompact {false};
   bool mIsOutline {false};
+  bool mHasFlyout {false};
 
   /* To reproduce WinUI3 accurately, we annoyingly have 3 layers of containers:
    * - this widget (hit-test target for clicks)

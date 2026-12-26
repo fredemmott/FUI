@@ -6,6 +6,7 @@
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
 #include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
+#include <FredEmmott/GUI/detail/widget_detail.hpp>
 
 namespace FredEmmott::GUI::Widgets {
 
@@ -62,9 +63,21 @@ void CommandBar::InvokeAppBarButtonIfOverflowActivated(
   if (it == context->mOverflowActivations.end()) {
     return;
   }
+  const auto activation = it->second;
   context->mOverflowActivations.erase(it);
+  if (activation) {
+    widget->GetOrCreateContext<widget_detail::PopupAnchorContext>(nullptr)
+      ->mNativePosition = *activation;
+  }
+  if (widget->HasFlyout()) {
+    widget->GetOrCreateContext<widget_detail::PopupAnchorContext>(nullptr)
+      ->mCloseRequests = context->mPopupCloseRequests;
+  }
   widget->Invoke();
-  context->mClosePopupRequested = true;
+  if (!widget->HasFlyout()) {
+    context->mPopupCloseRequests->mCloseParentPopupRequested = true;
+    context->mPopupCloseRequests->mCloseAttachedPopupRequested = true;
+  }
 }
 
 std::optional<bool> CommandBar::ConsumeAppBarToggleButtonOverflowState(
@@ -80,7 +93,8 @@ std::optional<bool> CommandBar::ConsumeAppBarToggleButtonOverflowState(
   }
   const auto isOn = it->second;
   context->mOverflowToggleStates.erase(it);
-  context->mClosePopupRequested = true;
+  context->mPopupCloseRequests->mCloseParentPopupRequested = true;
+  context->mPopupCloseRequests->mCloseAttachedPopupRequested = true;
   return isOn;
 }
 

@@ -276,6 +276,7 @@ void AppBarButton::SetIsOutline(const bool value) {
 }
 
 void AppBarButton::SetHasFlyout(const bool value) {
+  mHasFlyout = value;
   this->ToggleStyleClass(AppBarButtonHasFlyoutStyleClass, value);
 }
 

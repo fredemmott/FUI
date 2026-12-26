@@ -3,6 +3,8 @@
 
 #include "PopupWindow.hpp"
 
+#include <memory>
+
 #include <FredEmmott/GUI/StaticTheme/Common.hpp>
 #include <FredEmmott/GUI/Widgets/PopupWindow.hpp>
 #include <FredEmmott/GUI/detail/immediate_detail.hpp>
@@ -23,6 +25,8 @@ struct ParentContext {
   decltype(tStack) mWindowStack;
   bool mNeedAdditionalFrame {false};
   bool mIsMenuFlyout {false};
+  std::shared_ptr<Widgets::widget_detail::PopupCloseRequestState>
+    mCloseRequests;
 };
 thread_local std::vector<ParentContext> tPopupStack;
 
@@ -57,20 +61,40 @@ BasicPopupWindowResult BeginBasicPopupWindow(
   const Point initialPositionOffset,
   const ID id) {
   auto anchor = GetCurrentNode();
+  const auto anchorContext
+    = anchor ? anchor->GetContext<PopupAnchorContext>() : nullptr;
+  if (
+    anchorContext && anchorContext->mCloseRequests
+    && anchorContext->mCloseRequests->mCloseAttachedPopupRequested) {
+    return false;
+  }
 
   BeginWidget<PopupWindow>(id);
   auto window = GetCurrentParentNode<PopupWindow>()->GetWindow();
   window->SetParent(tWindow->GetNativeHandle());
   if (anchor && !window->GetNativeHandle()) {
-    if (const auto ctx = anchor->GetContext<PopupAnchorContext>()) {
-      anchor = ctx->mAnchor;
+    bool positioned {false};
+    if (anchorContext) {
+      if (anchorContext->mNativePosition) {
+        window->SetInitialPositionInNativeCoords(
+          *anchorContext->mNativePosition);
+        anchorContext->mNativePosition.reset();
+        positioned = true;
+      } else if (anchorContext->mAnchor) {
+        anchor = anchorContext->mAnchor;
+      }
     }
-    window->SetInitialPositionInNativeCoords(tWindow->CanvasPointToNativePoint(
-      anchor->GetTopLeftCanvasPoint() + initialPositionOffset));
+    if (!positioned) {
+      window->SetInitialPositionInNativeCoords(tWindow->CanvasPointToNativePoint(
+        anchor->GetTopLeftCanvasPoint() + initialPositionOffset));
+    }
   }
 
   tPopupStack.emplace_back(
     tWindow, window, std::move(tStack), tNeedAdditionalFrame);
+  if (anchorContext) {
+    tPopupStack.back().mCloseRequests = anchorContext->mCloseRequests;
+  }
   tWindow = nullptr;
   tStack = {};
 
@@ -105,6 +129,9 @@ void immediate_detail::CloseMenuFlyoutHierarchy() {
        ++popup) {
     if (!popup->mIsMenuFlyout) {
       break;
+    }
+    if (popup->mCloseRequests) {
+      popup->mCloseRequests->mCloseParentPopupRequested = true;
     }
     popup->mWindow->RequestStop(EXIT_SUCCESS);
   }
