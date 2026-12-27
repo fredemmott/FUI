@@ -81,6 +81,11 @@ struct FrameRateRequirement {
     return result;
   }
 
+  FrameRateRequirement& operator+=(const FrameRateRequirement& other) {
+    Merge(other);
+    return *this;
+  }
+
   constexpr bool operator==(const FrameRateRequirement&) const noexcept
     = default;
 

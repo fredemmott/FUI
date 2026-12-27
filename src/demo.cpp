@@ -126,7 +126,7 @@ static void demo_display() {
 
     {
       const auto expander = fuii::BeginExpander(&firstExpanded)
-                              .Styled(fui::Style().Width(340).Gap(12.0f))
+                              .Styled(fui::Style().Width(340))
                               .Scoped();
       {
         const auto header = fuii::BeginExpanderHeader().Scoped();

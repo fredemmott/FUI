@@ -7,8 +7,11 @@
 #include <FredEmmott/GUI/StaticTheme/Common.hpp>
 #include <FredEmmott/GUI/StaticTheme/Expander.hpp>
 #include <FredEmmott/GUI/SystemFont.hpp>
+#include <chrono>
+#include <optional>
 
 #include "Focusable.hpp"
+#include "FredEmmott/GUI/SystemSettings.hpp"
 #include "FredEmmott/GUI/Window.hpp"
 #include "Label.hpp"
 
@@ -29,10 +32,17 @@ constexpr LiteralStyleClass ExpanderChevronGlyphStyleClass {
 constexpr LiteralStyleClass ExpanderChevronExpandedStyleClass {
   "Expander/ChevronExpanded"};
 constexpr LiteralStyleClass ExpanderContentStyleClass {"Expander/Content"};
+constexpr LiteralStyleClass ExpanderContentHiddenStyleClass {
+  "Expander/Content/Hidden"};
+constexpr LiteralStyleClass ExpanderContentInnerStyleClass {
+  "Expander/ContentInner"};
 constexpr LiteralStyleClass ExpanderContentExpandedStyleClass {
   "Expander/ContentExpanded"};
 
 constexpr auto ChevronRotationAnimation = CubicBezierStyleTransition(
+  StaticTheme::Common::ControlFastAnimationDuration,
+  StaticTheme::Common::ControlFastOutSlowInKeySpline);
+constexpr auto ContentSlideAnimation = CubicBezierStyleTransition(
   StaticTheme::Common::ControlFastAnimationDuration,
   StaticTheme::Common::ControlFastOutSlowInKeySpline);
 
@@ -40,7 +50,7 @@ const ImmutableStyle& ExpanderStyle() {
   static const ImmutableStyle ret {
     Style()
       .FlexDirection(FlexDirection::Column)
-      .Gap(2.0f)
+      .Gap(1.0f)
       .Color(ExpanderHeaderForeground),
   };
   return ret;
@@ -127,14 +137,32 @@ const ImmutableStyle& ExpanderContentStyle() {
     Style()
       .FlexDirection(FlexDirection::Column)
       .AlignSelf(Align::Stretch)
-      .Display(Display::None)
+      .Display(Display::Flex)
+      .Overflow(Overflow::Hidden)
+      .And(ExpanderContentHiddenStyleClass, Style().Display(Display::None)),
+  };
+  return ret;
+}
+
+const ImmutableStyle& ExpanderContentInnerStyle() {
+  static const ImmutableStyle ret {
+    Style()
+      .FlexDirection(FlexDirection::Column)
+      .AlignSelf(Align::Stretch)
+      .FlexShrink(0.0f)
+      .PointerEvents(PointerEvents::None)
+      .TranslateY(Length::Percent(-100.0f), ContentSlideAnimation)
       .BackgroundColor(ExpanderContentBackground)
       .BorderColor(ExpanderContentBorderBrush)
       .BorderWidth(ExpanderContentDownBorderThickness)
       .BorderBottomLeftRadius(StaticTheme::Common::OverlayCornerRadius)
       .BorderBottomRightRadius(StaticTheme::Common::OverlayCornerRadius)
       .Padding(ExpanderContentPadding)
-      .And(ExpanderContentExpandedStyleClass, Style().Display(Display::Flex)),
+      .And(
+        ExpanderContentExpandedStyleClass,
+        Style()
+          .PointerEvents(PointerEvents::Auto)
+          .TranslateY(Length::Percent(0.0f), ContentSlideAnimation)),
   };
   return ret;
 }
@@ -202,11 +230,67 @@ class ExpanderHeader final : public Widget, public IInvocable {
 class ExpanderContentRoot final : public Widget {
  public:
   explicit ExpanderContentRoot(Window* window)
-    : Widget(window, ExpanderContentStyleClass, ExpanderContentStyle()) {}
+    : Widget(
+        window,
+        ExpanderContentStyleClass,
+        ExpanderContentStyle(),
+        {ExpanderContentHiddenStyleClass}),
+      mContentInner(new Widget(
+        window,
+        ExpanderContentInnerStyleClass,
+        ExpanderContentInnerStyle())) {
+    SetStructuralChildren({mContentInner});
+    SetStructuralParentForLogicalChildren(mContentInner);
+  }
 
   void SetExpanded(const bool expanded) {
-    ToggleStyleClass(ExpanderContentExpandedStyleClass, expanded);
+    if (std::exchange(mExpanded, expanded) == expanded) {
+      return;
+    }
+
+    mContentInner->ToggleStyleClass(
+      ExpanderContentExpandedStyleClass, expanded);
+
+    if (expanded) {
+      this->RemoveStyleClass(ExpanderContentHiddenStyleClass);
+      mHideAt = {};
+    } else if ((!mFirstFrame) && SystemSettings::Get().GetAnimationsEnabled()) {
+      mHideAt = std::chrono::steady_clock::now() + ContentSlideAnimation.mDelay
+        + ContentSlideAnimation.mDuration;
+    } else {
+      this->AddStyleClass(ExpanderContentHiddenStyleClass);
+    }
   }
+
+  FrameRateRequirement GetFrameRateRequirement() const noexcept override {
+    auto ret = Widget::GetFrameRateRequirement();
+    if (mHideAt != decltype(mHideAt) {}) {
+      ret += FrameRateRequirement::After {mHideAt};
+    }
+    if (mForceAnimation) {
+      ret += FrameRateRequirement::SmoothAnimation {};
+    }
+    return ret;
+  }
+
+  void Tick(const std::chrono::steady_clock::time_point& now) override {
+    mFirstFrame = false;
+    mForceAnimation = false;
+
+    if (mHideAt != decltype(mHideAt) {} && now >= mHideAt) {
+      mHideAt = {};
+      mForceAnimation = true;
+      this->AddStyleClass(ExpanderContentHiddenStyleClass);
+    }
+    Widget::Tick(now);
+  }
+
+ private:
+  bool mFirstFrame {true};
+  bool mForceAnimation {false};
+  bool mExpanded {false};
+  Widget* mContentInner {};
+  std::chrono::steady_clock::time_point mHideAt {};
 };
 
 }// namespace

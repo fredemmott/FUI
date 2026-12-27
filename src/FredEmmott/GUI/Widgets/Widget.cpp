@@ -462,14 +462,27 @@ void Widget::Paint(Renderer* renderer) const {
         })
         .value_or(0.f);
 
-  renderer->Translate(
-    YGNodeLayoutGetLeft(yoga) + translateX,
-    YGNodeLayoutGetTop(yoga) + translateY);
-
-  const Rect rect {Size {
+  const Point origin {
+    YGNodeLayoutGetLeft(yoga),
+    YGNodeLayoutGetTop(yoga),
+  };
+  const Size size {
     YGNodeLayoutGetWidth(yoga),
     YGNodeLayoutGetHeight(yoga),
-  }};
+  };
+
+  renderer->Translate(origin.mX + translateX, origin.mY + translateY);
+
+  const Rect rect {size};
+
+  // Called immediately to crop, returns cleanup function
+  const felly::scope_exit crop {[&] -> std::move_only_function<void()> {
+    if (style.Overflow().value_or(Overflow::Visible) != Overflow::Hidden) {
+      return [] {};
+    }
+    renderer->PushClipRect(rect);
+    return [renderer] { renderer->PopClipRect(); };
+  }()};
 
   if (
     style.HasRotate() && !utility::almost_equal(style.Rotate().value(), 0.f)) {
