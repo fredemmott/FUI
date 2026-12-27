@@ -4,7 +4,7 @@
 #include "Expander.hpp"
 
 #include <FredEmmott/GUI/StaticTheme/Common.hpp>
-#include <FredEmmott/GUI/StaticTheme/Deprecated.hpp>
+#include <FredEmmott/GUI/StaticTheme/Expander.hpp>
 #include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/SystemFont.hpp>
 
@@ -14,6 +14,7 @@
 
 namespace FredEmmott::GUI::Widgets {
 namespace {
+using namespace StaticTheme::Expander;
 
 constexpr LiteralStyleClass ExpanderStyleClass {"Expander"};
 constexpr LiteralStyleClass ExpanderHeaderStyleClass {"Expander/Header"};
@@ -30,30 +31,41 @@ constexpr LiteralStyleClass ExpanderContentExpandedStyleClass {
   "Expander/ContentExpanded"};
 
 const ImmutableStyle& ExpanderStyle() {
-  using namespace StaticTheme::Deprecated;
   static const ImmutableStyle ret {
     Style()
       .FlexDirection(FlexDirection::Column)
       .Gap(2.0f)
-      .Color(ExpanderForeground),
+      .Color(ExpanderHeaderForeground),
   };
   return ret;
 }
 
 const ImmutableStyle& ExpanderHeaderStyle() {
-  using namespace StaticTheme::Deprecated;
+  using namespace PseudoClasses;
   static const ImmutableStyle ret {
     Style()
       .FlexDirection(FlexDirection::Row)
       .AlignItems(Align::Center)
       .AlignSelf(Align::Stretch)
-      .BackgroundColor(ExpanderBackground)
+      .BackgroundColor(ExpanderHeaderBackground)
+      .BorderColor(ExpanderHeaderBorderBrush)
+      .BorderWidth(StyleProperty<float> {ExpanderHeaderBorderThickness})
       .BorderRadius(StaticTheme::Common::OverlayCornerRadius)
+      .Color(ExpanderHeaderForeground)
       .MinHeight(ExpanderMinHeight)
       .Padding(ExpanderHeaderPadding)
       .PaddingTop(4)
       .PaddingBottom(4)
-      .PaddingRight(8)
+      .And(
+        Hover,
+        Style()
+          .BorderColor(ExpanderHeaderBorderPointerOverBrush)
+          .Color(ExpanderHeaderForegroundPointerOver))
+      .And(
+        Active,
+        Style()
+          .BorderColor(ExpanderHeaderBorderPressedBrush)
+          .Color(ExpanderHeaderForegroundPressed))
       .And(
         ExpanderHeaderExpandedStyleClass,
         Style().BorderBottomLeftRadius(0).BorderBottomRightRadius(0)),
@@ -73,43 +85,46 @@ const ImmutableStyle& ExpanderHeaderRootStyle() {
 }
 
 const ImmutableStyle& ExpanderChevronStyle() {
-  using namespace StaticTheme::Deprecated;
   using namespace PseudoClasses;
   static const ImmutableStyle ret {
     Style()
       .AlignItems(Align::Center)
       .JustifyContent(Justify::Center)
-      .Width(32)
-      .Height(32)
+      .Width(ExpanderChevronButtonSize)
+      .Height(ExpanderChevronButtonSize)
+      .Margin(ExpanderChevronMargin)
       .BorderRadius(StaticTheme::Common::ControlCornerRadius)
-      .BorderColor(ExpanderBorderBrush)
-      .BorderWidth(0)
-      .Font(SystemFont::ResolveGlyphFont(SystemFont::Usage::Body))
-      .Color(ExpanderForeground)
+      .BackgroundColor(ExpanderChevronBackground)
+      .BorderColor(ExpanderChevronBorderBrush)
+      .BorderWidth(StyleProperty<float> {ExpanderChevronBorderThickness})
+      .Color(ExpanderChevronForeground)
       .And(
         Hover,
         Style()
-          .BackgroundColor(ExpanderDropDownBackground)
-          .BorderColor(ExpanderBorderPointerOverBrush)
-          .BorderWidth(StyleProperty<float> {ExpanderBorderThickness}))
+          .BackgroundColor(ExpanderChevronPointerOverBackground)
+          .BorderColor(ExpanderChevronBorderPointerOverBrush)
+          .BorderWidth(StyleProperty<float> {ExpanderChevronBorderThickness})
+          .Color(ExpanderChevronPointerOverForeground))
       .And(
         Active,
         Style()
-          .BackgroundColor(ExpanderDropDownBackground)
-          .BorderColor(ExpanderBorderPressedBrush)
-          .BorderWidth(StyleProperty<float> {ExpanderBorderThickness})),
+          .BackgroundColor(ExpanderChevronPressedBackground)
+          .BorderColor(ExpanderChevronBorderPressedBrush)
+          .BorderWidth(StyleProperty<float> {ExpanderChevronBorderThickness})
+          .Color(ExpanderChevronPressedForeground)),
   };
   return ret;
 }
 
 const ImmutableStyle& ExpanderContentStyle() {
-  using namespace StaticTheme::Deprecated;
   static const ImmutableStyle ret {
     Style()
       .FlexDirection(FlexDirection::Column)
       .AlignSelf(Align::Stretch)
       .Display(Display::None)
-      .BackgroundColor(ExpanderBackground)
+      .BackgroundColor(ExpanderContentBackground)
+      .BorderColor(ExpanderContentBorderBrush)
+      .BorderWidth(ExpanderContentDownBorderThickness)
       .BorderBottomLeftRadius(StaticTheme::Common::OverlayCornerRadius)
       .BorderBottomRightRadius(StaticTheme::Common::OverlayCornerRadius)
       .Padding(ExpanderContentPadding)
@@ -124,7 +139,9 @@ const ImmutableStyle& ExpanderChevronGlyphStyle() {
     + Style().And(
       ExpanderChevronGlyphStyleClass,
       Style()
-        .Font(SystemFont::ResolveGlyphFont(SystemFont::Usage::Body))
+        .Font(
+          SystemFont::ResolveGlyphFont(SystemFont::Usage::Body)
+            .WithSize(ExpanderChevronGlyphSize))
         .PointerEvents(PointerEvents::None)),
   };
   return ret;
@@ -198,7 +215,7 @@ Expander::Expander(Window* const window)
       ExpanderChevronGlyphStyle(),
       {ExpanderChevronGlyphStyleClass})),
     mContentRoot(new ExpanderContentRoot(window)) {
-  mChevronGlyph->SetText(StaticTheme::Deprecated::ExpanderChevronGlyph);
+  mChevronGlyph->SetText(ExpanderChevronDownGlyph);
   mChevron->SetStructuralChildren({mChevronGlyph});
   mHeader->SetStructuralChildren({mHeaderRoot, mChevron});
   static_cast<ExpanderHeader*>(mHeader)->SetHeaderRoot(mHeaderRoot);
@@ -216,7 +233,7 @@ void Expander::SetIsExpanded(const bool expanded) {
   static_cast<ExpanderHeader*>(mHeader)->SetExpanded(expanded);
   static_cast<ExpanderContentRoot*>(mContentRoot)->SetExpanded(expanded);
   mChevronGlyph->SetText(
-    expanded ? "\ue70e" : StaticTheme::Deprecated::ExpanderChevronGlyph);
+    expanded ? ExpanderChevronUpGlyph : ExpanderChevronDownGlyph);
 }
 
 void Expander::Toggle() {

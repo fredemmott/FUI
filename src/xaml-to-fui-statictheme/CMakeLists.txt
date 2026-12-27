@@ -186,6 +186,7 @@ set(
   CheckBox
   CommandBar
   ContentDialog
+  Expander
   HyperlinkButton
   MenuFlyout
   NavigationView
