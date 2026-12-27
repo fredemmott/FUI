@@ -3,14 +3,14 @@
 
 #include "Expander.hpp"
 
+#include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/StaticTheme/Common.hpp>
 #include <FredEmmott/GUI/StaticTheme/Expander.hpp>
-#include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/SystemFont.hpp>
 
 #include "Focusable.hpp"
-#include "Label.hpp"
 #include "FredEmmott/GUI/Window.hpp"
+#include "Label.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 namespace {
@@ -26,9 +26,15 @@ constexpr LiteralStyleClass ExpanderChevronStyleClass {"Expander/Chevron"};
 constexpr LiteralStyleClass ExpanderChevronGlyphLabelStyleClass {"Label"};
 constexpr LiteralStyleClass ExpanderChevronGlyphStyleClass {
   "Expander/ChevronGlyph"};
+constexpr LiteralStyleClass ExpanderChevronExpandedStyleClass {
+  "Expander/ChevronExpanded"};
 constexpr LiteralStyleClass ExpanderContentStyleClass {"Expander/Content"};
 constexpr LiteralStyleClass ExpanderContentExpandedStyleClass {
   "Expander/ContentExpanded"};
+
+constexpr auto ChevronRotationAnimation = CubicBezierStyleTransition(
+  StaticTheme::Common::ControlFastAnimationDuration,
+  StaticTheme::Common::ControlFastOutSlowInKeySpline);
 
 const ImmutableStyle& ExpanderStyle() {
   static const ImmutableStyle ret {
@@ -136,13 +142,20 @@ const ImmutableStyle& ExpanderContentStyle() {
 const ImmutableStyle& ExpanderChevronGlyphStyle() {
   static const ImmutableStyle ret {
     StaticTheme::Generic::TextBlockClassStyles()
-    + Style().And(
-      ExpanderChevronGlyphStyleClass,
-      Style()
-        .Font(
-          SystemFont::ResolveGlyphFont(SystemFont::Usage::Body)
-            .WithSize(ExpanderChevronGlyphSize))
-        .PointerEvents(PointerEvents::None)),
+      + Style()
+          .And(
+            ExpanderChevronGlyphStyleClass,
+            Style()
+              .Font(
+                SystemFont::ResolveGlyphFont(SystemFont::Usage::Body)
+                  .WithSize(ExpanderChevronGlyphSize))
+              .PointerEvents(PointerEvents::None)
+              .TransformOriginX(0.5f)
+              .TransformOriginY(0.5f)
+              .Rotate(0.0f, ChevronRotationAnimation))
+          .And(
+            ExpanderChevronExpandedStyleClass,
+            Style().Rotate(180.0f, ChevronRotationAnimation)),
   };
   return ret;
 }
@@ -205,10 +218,8 @@ Expander::Expander(Window* const window)
       window,
       ExpanderHeaderRootStyleClass,
       ExpanderHeaderRootStyle())),
-    mChevron(new Widget(
-      window,
-      ExpanderChevronStyleClass,
-      ExpanderChevronStyle())),
+    mChevron(
+      new Widget(window, ExpanderChevronStyleClass, ExpanderChevronStyle())),
     mChevronGlyph(new Label(
       window,
       ExpanderChevronGlyphLabelStyleClass,
@@ -232,8 +243,7 @@ void Expander::SetIsExpanded(const bool expanded) {
   mIsExpanded = expanded;
   static_cast<ExpanderHeader*>(mHeader)->SetExpanded(expanded);
   static_cast<ExpanderContentRoot*>(mContentRoot)->SetExpanded(expanded);
-  mChevronGlyph->SetText(
-    expanded ? ExpanderChevronUpGlyph : ExpanderChevronDownGlyph);
+  mChevronGlyph->ToggleStyleClass(ExpanderChevronExpandedStyleClass, expanded);
 }
 
 void Expander::Toggle() {
