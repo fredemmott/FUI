@@ -119,6 +119,47 @@ static void demo_display() {
   }
 
   {
+    fuii::Label("Expander").Subtitle();
+    const auto card = BeginDemoCard().Scoped();
+    static bool firstExpanded {false};
+    static bool secondExpanded {false};
+
+    {
+      const auto expander = fuii::BeginExpander(&firstExpanded)
+                              .Styled(fui::Style().Width(340).Gap(12.0f))
+                              .Scoped();
+      {
+        const auto header = fuii::BeginExpanderHeader().Scoped();
+        fuii::Label("This text is in the header")
+          .Styled(fui::Style().Font(fui::SystemFont::Usage::Caption));
+      }
+      if (const auto body = fuii::BeginExpanderContent().Scoped()) {
+        fuii::Label("This is in the content")
+          .Styled(
+            fui::Style()
+              .Font(fui::SystemFont::Usage::Caption)
+              .AlignSelf(fui::Align::Center));
+      }
+    }
+
+    {
+      const auto expander = fuii::BeginExpander(&secondExpanded).Scoped();
+      {
+        const auto header = fuii::BeginExpanderHeader().Scoped();
+        fuii::Label("This text is centered")
+          .Styled(fui::Style().Font(fui::SystemFont::Usage::Caption));
+      }
+      if (const auto body = fuii::BeginExpanderContent().Scoped()) {
+        fuii::Label("And this text is left aligned")
+          .Styled(
+            fui::Style()
+              .Font(fui::SystemFont::Usage::Caption)
+              .AlignSelf(fui::Align::FlexStart));
+      }
+    }
+  }
+
+  {
     fuii::Label("ProgressRing").Subtitle();
     const auto card = BeginDemoCard().Scoped();
 

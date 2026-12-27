@@ -33,6 +33,7 @@ add_library(
   FredEmmott/GUI/Immediate/CommandBar.cpp FredEmmott/GUI/Immediate/CommandBar.hpp
   FredEmmott/GUI/Immediate/ContentDialog.cpp FredEmmott/GUI/Immediate/ContentDialog.hpp
   FredEmmott/GUI/Immediate/Disabled.cpp FredEmmott/GUI/Immediate/Disabled.hpp
+  FredEmmott/GUI/Immediate/Expander.hpp
   FredEmmott/GUI/Immediate/FontIcon.cpp FredEmmott/GUI/Immediate/FontIcon.hpp
   FredEmmott/GUI/Immediate/GPUTexture.cpp
   FredEmmott/GUI/Immediate/GPUTexture.hpp
@@ -124,6 +125,7 @@ add_library(
   FredEmmott/GUI/Widgets/AppBarToggleButton.cpp FredEmmott/GUI/Widgets/AppBarToggleButton.hpp
   FredEmmott/GUI/Widgets/Button.cpp FredEmmott/GUI/Widgets/Button.hpp
   FredEmmott/GUI/Widgets/Card.cpp FredEmmott/GUI/Widgets/Card.hpp
+  FredEmmott/GUI/Widgets/Expander.cpp FredEmmott/GUI/Widgets/Expander.hpp
   FredEmmott/GUI/Widgets/CheckBox.cpp FredEmmott/GUI/Widgets/CheckBox.hpp
   FredEmmott/GUI/Widgets/ComboBoxItem.cpp
   FredEmmott/GUI/Widgets/ComboBoxItem.hpp

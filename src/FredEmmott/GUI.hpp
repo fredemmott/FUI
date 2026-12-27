@@ -15,6 +15,7 @@
 #include <FredEmmott/GUI/Immediate/CommandBar.hpp>
 #include <FredEmmott/GUI/Immediate/ContentDialog.hpp>
 #include <FredEmmott/GUI/Immediate/Disabled.hpp>
+#include <FredEmmott/GUI/Immediate/Expander.hpp>
 #include <FredEmmott/GUI/Immediate/FontIcon.hpp>
 #include <FredEmmott/GUI/Immediate/GPUTexture.hpp>
 #include <FredEmmott/GUI/Immediate/HyperlinkButton.hpp>
