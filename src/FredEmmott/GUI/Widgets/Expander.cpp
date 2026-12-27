@@ -64,7 +64,6 @@ const ImmutableStyle& ExpanderStyle() {
   static const ImmutableStyle ret {
     Style()
       .FlexDirection(FlexDirection::Column)
-      .Gap(1.0f)
       .Color(ExpanderHeaderForeground),
   };
   return ret;
@@ -98,6 +97,11 @@ const ImmutableStyle& ExpanderHeaderStyle() {
         Style()
           .BorderColor(ExpanderHeaderBorderPressedBrush)
           .Color(ExpanderHeaderForegroundPressed))
+      .And(
+        Disabled,
+        Style()
+          .BorderColor(ExpanderHeaderDisabledBorderBrush)
+          .Color(ExpanderHeaderDisabledForeground))
       .And(
         ExpanderHeaderExpandedStyleClass,
         Style()
@@ -145,7 +149,13 @@ const ImmutableStyle& ExpanderChevronStyle() {
           .BackgroundColor(ExpanderChevronPressedBackground)
           .BorderColor(ExpanderChevronBorderPressedBrush)
           .BorderWidth(StyleProperty<float> {ExpanderChevronBorderThickness})
-          .Color(ExpanderChevronPressedForeground)),
+          .Color(ExpanderChevronPressedForeground))
+      .And(
+        Disabled,
+        Style()
+          .BackgroundColor(ExpanderChevronBackground)
+          .BorderColor(ExpanderHeaderDisabledBorderBrush)
+          .Color(ExpanderHeaderDisabledForeground)),
   };
   return ret;
 }
