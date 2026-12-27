@@ -229,10 +229,7 @@ void demo_buttons() {
       = std::array {"Bottom", "Right", "Collapsed"};
     fuii::ComboBox(&selectedLabelPosition, labelPositionOptions)
       .Caption("Label position");
-    auto style = fui::Style()
-                   .AlignSelf(fui::Align::Stretch)
-                   .BorderColor(fui::Colors::Red)
-                   .BorderWidth(1.f);
+    auto style = fui::Style().AlignSelf(fui::Align::Stretch);
     if (forceOverflow) {
       style = std::move(style).MaxWidth(300);
     }
