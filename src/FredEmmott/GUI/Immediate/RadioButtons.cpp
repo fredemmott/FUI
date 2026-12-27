@@ -6,7 +6,7 @@
 #include <FredEmmott/GUI/Widgets/Focusable.hpp>
 
 #include "FredEmmott/GUI/Widgets/RadioButton.hpp"
-#include "FredEmmott/GUI/detail/immediate/SelectionManager.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/SelectionManager.hpp"
 #include "Label.hpp"
 #include "StackPanel.hpp"
 
@@ -42,7 +42,10 @@ class RadioButtonsInner : public Widgets::Widget,
 };
 }// namespace
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 RadioButtonsWidgets BeginRadioButtons(
   const std::string_view title,
   const ID id) {
@@ -58,7 +61,8 @@ RadioButtonsWidgets BeginRadioButtons(
         .Color(RadioButtonsHeaderForeground)
         .Margin(RadioButtonsTopHeaderMargin)
         .And(Disabled, Style().Color(RadioButtonsHeaderForegroundDisabled))};
-    Label(title, ID {"RadioButtons/Title"}).Styled(TitleStyle);
+    FredEmmott::GUI::Immediate::Label(title, ID {"RadioButtons/Title"})
+      .Styled(TitleStyle);
   }
 
   const auto inner = immediate_detail::BeginWidget<RadioButtonsInner>(
@@ -66,7 +70,8 @@ RadioButtonsWidgets BeginRadioButtons(
 
   return {widget_from_result(outer), inner};
 }
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 void EndRadioButtons() {
   immediate_detail::EndWidget<RadioButtonsInner>();

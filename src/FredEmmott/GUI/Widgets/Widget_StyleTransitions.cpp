@@ -3,8 +3,8 @@
 
 #include <FredEmmott/GUI/SystemSettings.hpp>
 #include <FredEmmott/GUI/assert.hpp>
-#include <FredEmmott/GUI/detail/Widget/transitions.hpp>
-#include <FredEmmott/GUI/detail/widget_detail.hpp>
+#include <FredEmmott/GUI_detail/widget_detail/transitions.hpp>
+#include <FredEmmott/GUI_detail/widget_detail.hpp>
 #include <FredEmmott/utility/almost_equal.hpp>
 #include <print>
 

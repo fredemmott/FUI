@@ -9,7 +9,7 @@
 #include "FredEmmott/GUI/Widgets/Focusable.hpp"
 #include "FredEmmott/GUI/Widgets/PopupWindow.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 #include "PopupWindow.hpp"
 
 namespace FredEmmott::GUI::Immediate {

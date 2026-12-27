@@ -85,28 +85,28 @@ add_library(
   FredEmmott/GUI/StaticTheme.cpp FredEmmott/GUI/StaticTheme.hpp
   FredEmmott/GUI/StaticTheme/Resource.hpp
   FredEmmott/GUI/StaticTheme/Theme.hpp
-  FredEmmott/GUI/StaticTheme/detail/ResolveColor.hpp
-  FredEmmott/GUI/StaticTheme/detail/ResourceSupertype.hpp
-  FredEmmott/GUI/StaticTheme/detail/StaticThemedAcrylicBrush.hpp
-  FredEmmott/GUI/StaticTheme/detail/StaticThemedLinearGradientBrush.hpp
-  FredEmmott/GUI/StaticTheme/detail/Button.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/Button.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/ContentDialog.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/ContentDialog.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/Generic.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/Generic.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/HyperlinkButton.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/HyperlinkButton.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/MenuFlyout.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/MenuFlyout.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/NavigationView.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/NavigationView.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/TextBox.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/TextBox.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/TitleBar.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/TitleBar.handwritten.hpp
-  FredEmmott/GUI/StaticTheme/detail/ToolTip.handwritten.cpp
-  FredEmmott/GUI/StaticTheme/detail/ToolTip.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/ResolveColor.hpp
+  FredEmmott/GUI/StaticTheme/ResourceSupertype.hpp
+  FredEmmott/GUI/StaticTheme/StaticThemedAcrylicBrush.hpp
+  FredEmmott/GUI/StaticTheme/StaticThemedLinearGradientBrush.hpp
+  FredEmmott/GUI/StaticTheme/Button.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/Button.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/ContentDialog.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/ContentDialog.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/Generic.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/Generic.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/HyperlinkButton.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/HyperlinkButton.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/MenuFlyout.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/MenuFlyout.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/NavigationView.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/NavigationView.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/TextBox.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/TextBox.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/TitleBar.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/TitleBar.handwritten.hpp
+  FredEmmott/GUI/StaticTheme/ToolTip.handwritten.cpp
+  FredEmmott/GUI/StaticTheme/ToolTip.handwritten.hpp
   FredEmmott/GUI/Style.cpp FredEmmott/GUI/Style.hpp
   FredEmmott/GUI/StyleClass.cpp FredEmmott/GUI/StyleClass.hpp
   FredEmmott/GUI/StyleProperty.hpp
@@ -192,40 +192,40 @@ add_library(
   FredEmmott/GUI/Window.hpp
   FredEmmott/GUI/WindowBackdrop.hpp
   FredEmmott/GUI/assert.hpp
-  FredEmmott/GUI/detail/AutomationActivityFlag.hpp
-  FredEmmott/GUI/detail/SelectionPill.cpp
-  FredEmmott/GUI/detail/SelectionPill.hpp
-  FredEmmott/GUI/detail/font_detail.hpp
-  FredEmmott/GUI/detail/icu.hpp
-  FredEmmott/GUI/detail/immediate/CaptionResultMixin.cpp
-  FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/EnableDisableResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/InternalWidgetResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/ScopeableResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/SelectionManager.hpp
-  FredEmmott/GUI/detail/immediate/StyledResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/TextBlockStylesResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/ValueResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/Widget.cpp
-  FredEmmott/GUI/detail/immediate/Widget.hpp
-  FredEmmott/GUI/detail/immediate/WidgetlessResultMixin.hpp
-  FredEmmott/GUI/detail/immediate/widget_from_result.hpp
-  FredEmmott/GUI/detail/immediate_detail.cpp FredEmmott/GUI/detail/immediate_detail.hpp
-  FredEmmott/GUI/detail/renderer_detail.cpp FredEmmott/GUI/detail/renderer_detail.hpp
-  FredEmmott/GUI/detail/style_detail.hpp
-  FredEmmott/GUI/detail/system_font_detail.hpp
-  FredEmmott/GUI/detail/widget_detail.hpp
-  FredEmmott/GUI/detail/win32_detail.cpp FredEmmott/GUI/detail/win32_detail.hpp
-  FredEmmott/GUI/detail/win32_detail/COMImplementation.hpp
-  FredEmmott/GUI/detail/win32_detail/CopySoftwareBitmap.cpp
-  FredEmmott/GUI/detail/win32_detail/CopySoftwareBitmap.hpp
-  FredEmmott/GUI/detail/win32_detail/TSFTextStore.cpp FredEmmott/GUI/detail/win32_detail/TSFTextStore.hpp
-  FredEmmott/GUI/detail/win32_detail/UIANode.cpp FredEmmott/GUI/detail/win32_detail/UIANode.hpp
-  FredEmmott/GUI/detail/win32_detail/UIARoot.cpp FredEmmott/GUI/detail/win32_detail/UIARoot.hpp
-  FredEmmott/GUI/detail/Widget/CommandBarContext.hpp
-  FredEmmott/GUI/detail/Widget/ScrollBar.hpp
-  FredEmmott/GUI/detail/Widget/transitions.hpp
+  FredEmmott/GUI_detail/automation_activity_detail/AutomationActivityFlag.hpp
+  FredEmmott/GUI_detail/selection_pill_detail/SelectionPill.cpp
+  FredEmmott/GUI_detail/selection_pill_detail/SelectionPill.hpp
+  FredEmmott/GUI_detail/font_detail.hpp
+  FredEmmott/GUI_detail/icu_detail/icu.hpp
+  FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.cpp
+  FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/EnableDisableResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/InternalWidgetResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/ScopeableResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/SelectionManager.hpp
+  FredEmmott/GUI_detail/immediate_detail/StyledResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/TextBlockStylesResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/ValueResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/Widget.cpp
+  FredEmmott/GUI_detail/immediate_detail/Widget.hpp
+  FredEmmott/GUI_detail/immediate_detail/WidgetlessResultMixin.hpp
+  FredEmmott/GUI_detail/immediate_detail/widget_from_result.hpp
+  FredEmmott/GUI_detail/immediate_detail.cpp FredEmmott/GUI_detail/immediate_detail.hpp
+  FredEmmott/GUI_detail/renderer_detail.cpp FredEmmott/GUI_detail/renderer_detail.hpp
+  FredEmmott/GUI_detail/style_detail.hpp
+  FredEmmott/GUI_detail/system_font_detail.hpp
+  FredEmmott/GUI_detail/widget_detail.hpp
+  FredEmmott/GUI_detail/win32_detail.cpp FredEmmott/GUI_detail/win32_detail.hpp
+  FredEmmott/GUI_detail/win32_detail/COMImplementation.hpp
+  FredEmmott/GUI_detail/win32_detail/CopySoftwareBitmap.cpp
+  FredEmmott/GUI_detail/win32_detail/CopySoftwareBitmap.hpp
+  FredEmmott/GUI_detail/win32_detail/TSFTextStore.cpp FredEmmott/GUI_detail/win32_detail/TSFTextStore.hpp
+  FredEmmott/GUI_detail/win32_detail/UIANode.cpp FredEmmott/GUI_detail/win32_detail/UIANode.hpp
+  FredEmmott/GUI_detail/win32_detail/UIARoot.cpp FredEmmott/GUI_detail/win32_detail/UIARoot.hpp
+  FredEmmott/GUI_detail/widget_detail/CommandBarContext.hpp
+  FredEmmott/GUI_detail/scroll_bar_detail.hpp
+  FredEmmott/GUI_detail/widget_detail/transitions.hpp
   FredEmmott/GUI/events/Event.hpp
   FredEmmott/GUI/events/HitTestEvent.hpp
   FredEmmott/GUI/events/KeyCode.hpp
@@ -255,7 +255,7 @@ set(
   FredEmmott/GUI/Direct2DRenderer.cpp FredEmmott/GUI/Direct2DRenderer.hpp
   FredEmmott/GUI/LinearGradientBrush_Direct2D.cpp
   FredEmmott/GUI/SystemFont_DirectWrite.cpp
-  FredEmmott/GUI/detail/direct_write_detail/DirectWriteFontProvider.cpp FredEmmott/GUI/detail/direct_write_detail/DirectWriteFontProvider.hpp
+  FredEmmott/GUI_detail/direct_write_detail/DirectWriteFontProvider.cpp FredEmmott/GUI_detail/direct_write_detail/DirectWriteFontProvider.hpp
   FredEmmott/GUI/Brush_Direct2D.cpp
   FredEmmott/GUI/Widgets/TextBlock_DirectWrite.cpp
 )

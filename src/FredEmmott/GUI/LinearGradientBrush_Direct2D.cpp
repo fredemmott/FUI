@@ -4,9 +4,9 @@
 #include <unordered_map>
 
 #include "LinearGradientBrush.hpp"
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
-using namespace FredEmmott::GUI::win32_detail;
+using namespace FredEmmott::GUI_detail::win32_detail;
 
 namespace FredEmmott::GUI {
 

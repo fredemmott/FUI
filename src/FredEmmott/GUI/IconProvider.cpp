@@ -14,7 +14,7 @@
 #include <variant>
 
 #include "Brush.hpp"
-#include "FredEmmott/GUI/detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 #include "assert.hpp"
 
 namespace FredEmmott::GUI {

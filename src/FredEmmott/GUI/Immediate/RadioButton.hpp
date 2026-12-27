@@ -6,10 +6,10 @@
 #include <type_traits>
 
 #include "FredEmmott/GUI/Widgets/RadioButton.hpp"
-#include "FredEmmott/GUI/detail/immediate/SelectionManager.hpp"
-#include "FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
-#include "FredEmmott/GUI/detail/immediate_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/SelectionManager.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail.hpp"
 #include "ID.hpp"
 #include "Result.hpp"
 #include "selectable_key.hpp"

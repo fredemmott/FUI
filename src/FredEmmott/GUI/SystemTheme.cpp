@@ -10,7 +10,7 @@
 #include <winuser.h>
 
 #include "Color.hpp"
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
 #define FUI_SYSTEM_COLOR_USAGES(X) \
   FUI_WINAPI_SYS_COLORS(X) \
@@ -19,7 +19,7 @@
 namespace FredEmmott::GUI {
 class ColorConstant;
 }
-using namespace FredEmmott::GUI::win32_detail;
+using namespace FredEmmott::GUI_detail::win32_detail;
 using namespace ABI::Windows::UI::ViewManagement;
 
 namespace FredEmmott::GUI::SystemTheme {

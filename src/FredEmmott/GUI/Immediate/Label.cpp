@@ -4,7 +4,7 @@
 #include "Label.hpp"
 
 #include <FredEmmott/GUI/Widgets/Label.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
 
 #include "Button.hpp"
 

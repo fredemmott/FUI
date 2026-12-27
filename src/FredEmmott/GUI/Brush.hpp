@@ -23,8 +23,9 @@
 
 namespace FredEmmott::GUI {
 class Renderer;
+}
 
-namespace detail {
+namespace FredEmmott::GUI_detail {
 template <class T>
 struct is_native_brush_t : std::false_type {};
 
@@ -37,10 +38,12 @@ struct is_native_brush_t<SkPaint> : std::true_type {};
 template <>
 struct is_native_brush_t<ID2D1Brush*> : std::true_type {};
 #endif
-}// namespace detail
+}// namespace FredEmmott::GUI_detail
+
+namespace FredEmmott::GUI {
 
 template <class T>
-concept native_brush = detail::is_native_brush_t<T>::value;
+concept native_brush = GUI_detail::is_native_brush_t<T>::value;
 
 class Brush final {
  public:

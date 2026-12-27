@@ -96,7 +96,7 @@ struct {NAME}_t {{
 
 std::string GetHpp(const HppData& data) {
   const auto handWrittenHeader = fmt::format(
-    "<FredEmmott/GUI/StaticTheme/detail/{}.handwritten.hpp>",
+    "<FredEmmott/GUI/StaticTheme/{}.handwritten.hpp>",
     data.mMetadata.mComponent);
   return fmt::format(
     R"EOF(
@@ -134,7 +134,7 @@ std::string GetDetailHpp(const HppData& data) {
 #include <FredEmmott/GUI/CornerRadius.hpp>
 #include <FredEmmott/GUI/Edges.hpp>
 #include <FredEmmott/GUI/StaticTheme/Resource.hpp>
-#include <FredEmmott/GUI/StaticTheme/detail/ResourceSupertype.hpp>
+#include <FredEmmott/GUI/StaticTheme/ResourceSupertype.hpp>
 
 {PARENT_INCLUDE}
 

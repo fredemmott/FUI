@@ -3,7 +3,7 @@
 #pragma once
 
 #include <FredEmmott/GUI/config.hpp>
-#include <FredEmmott/GUI/detail/font_detail.hpp>
+#include <FredEmmott/GUI_detail/font_detail.hpp>
 #include <optional>
 #include <string_view>
 #include <variant>
@@ -17,9 +17,7 @@
 #include <skia/core/SkFontMetrics.h>
 #endif
 
-namespace FredEmmott::GUI {
-
-namespace detail {
+namespace FredEmmott::GUI_detail::font_detail {
 template <class T>
 struct is_native_font_t : std::false_type {};
 
@@ -30,12 +28,14 @@ struct is_native_font_t<SkFont> : std::true_type {};
 
 #ifdef FUI_ENABLE_DIRECT2D
 template <>
-struct is_native_font_t<font_detail::DirectWriteFont> : std::true_type {};
+struct is_native_font_t<DirectWriteFont> : std::true_type {};
 #endif
-}// namespace detail
+}// namespace FredEmmott::GUI_detail::font_detail
+
+namespace FredEmmott::GUI {
 
 template <class T>
-concept native_font = detail::is_native_font_t<T>::value;
+concept native_font = GUI_detail::font_detail::is_native_font_t<T>::value;
 
 class Font {
  public:

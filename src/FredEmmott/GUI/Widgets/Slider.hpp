@@ -5,8 +5,8 @@
 #include "Focusable.hpp"
 #include "FredEmmott/GUI/Orientation.hpp"
 #include "FredEmmott/GUI/StaticTheme/Slider.hpp"
-#include "FredEmmott/GUI/detail/Widget/transitions.hpp"
-#include "FredEmmott/GUI/detail/widget_detail.hpp"
+#include "FredEmmott/GUI_detail/widget_detail/transitions.hpp"
+#include "FredEmmott/GUI_detail/widget_detail.hpp"
 #include "Widget.hpp"
 
 namespace FredEmmott::GUI::Widgets {

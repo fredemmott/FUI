@@ -23,10 +23,10 @@
 #include <FredEmmott/GUI/Widgets/Widget.hpp>
 #include <FredEmmott/GUI/assert.hpp>
 #include <FredEmmott/GUI/config.hpp>
-#include <FredEmmott/GUI/detail/win32_detail.hpp>
-#include <FredEmmott/GUI/detail/win32_detail/TSFTextStore.hpp>
-#include <FredEmmott/GUI/detail/win32_detail/UIANode.hpp>
-#include <FredEmmott/GUI/detail/win32_detail/UIARoot.hpp>
+#include <FredEmmott/GUI_detail/win32_detail.hpp>
+#include <FredEmmott/GUI_detail/win32_detail/TSFTextStore.hpp>
+#include <FredEmmott/GUI_detail/win32_detail/UIANode.hpp>
+#include <FredEmmott/GUI_detail/win32_detail/UIARoot.hpp>
 #include <FredEmmott/GUI/events/HitTestEvent.hpp>
 #include <FredEmmott/GUI/events/KeyEvent.hpp>
 #include <FredEmmott/GUI/events/MouseEvent.hpp>

@@ -6,7 +6,7 @@
 #include "FredEmmott/GUI/StaticTheme/Generic.hpp"
 #include "FredEmmott/GUI/Widgets/Label.hpp"
 #include "FredEmmott/GUI/assert.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 
 using namespace FredEmmott::GUI::StaticTheme::Generic;
 

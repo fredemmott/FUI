@@ -19,15 +19,15 @@
 #include <FredEmmott/GUI/SkiaRenderer.hpp>
 #include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/SystemSettings.hpp>
-#include <FredEmmott/GUI/detail/immediate_detail.hpp>
-#include <FredEmmott/GUI/detail/win32_detail.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail.hpp>
+#include <FredEmmott/GUI_detail/win32_detail.hpp>
 #include <chrono>
 #include <filesystem>
 #include <print>
 #include <thread>
 
-#include "FredEmmott/GUI/detail/renderer_detail.hpp"
-#include "FredEmmott/GUI/detail/win32_detail/CopySoftwareBitmap.hpp"
+#include "FredEmmott/GUI_detail/renderer_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail/CopySoftwareBitmap.hpp"
 
 namespace FredEmmott::GUI {
 namespace {

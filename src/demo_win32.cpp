@@ -4,7 +4,7 @@
 #include <d3d11_4.h>
 
 #include <FredEmmott/GUI.hpp>
-#include <FredEmmott/GUI/detail/win32_detail.hpp>
+#include <FredEmmott/GUI_detail/win32_detail.hpp>
 #include <condition_variable>
 #include <mutex>
 

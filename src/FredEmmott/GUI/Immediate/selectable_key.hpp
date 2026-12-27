@@ -46,7 +46,10 @@ template <class T>
 concept selectable_key
   = selectable_key_storage<T> || can_make_selectable_key<T>;
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 template <class T>
 struct selectable_key_storage_helper;
 
@@ -63,6 +66,7 @@ struct selectable_key_storage_helper<T> {
 };
 template <selectable_key T>
 using selectable_key_storage_t = selectable_key_storage_helper<T>::type;
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 }// namespace FredEmmott::GUI::Immediate

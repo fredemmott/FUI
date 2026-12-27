@@ -11,8 +11,8 @@
 #include "ComboBoxButton.hpp"
 #include "ComboBoxItem.hpp"
 #include "ComboBoxPopup.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
-#include "FredEmmott/GUI/detail/immediate_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 

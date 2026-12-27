@@ -5,13 +5,16 @@
 #include <felly/numeric_cast.hpp>
 
 #include "FredEmmott/GUI/Immediate/Result.hpp"
-#include "FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp"
-#include "FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 struct NumberBoxResultMixin {
   using value_formatter_t = std::string (*)(float);
   using value_filter_t = float (*)(float oldValue, float newValue);
@@ -49,7 +52,8 @@ struct NumberBoxResultMixin {
   static void SetValueFilter(Widgets::Widget*, value_filter_t);
 };
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 using NumberBoxResult = Result<
   &immediate_detail::EndWidget<Widgets::TextBox>,

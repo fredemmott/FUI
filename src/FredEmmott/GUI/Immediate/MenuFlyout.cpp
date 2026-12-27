@@ -11,8 +11,8 @@
 #include "FredEmmott/GUI/Widgets/PopupWindow.hpp"
 #include "FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
-#include "FredEmmott/GUI/detail/widget_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
+#include "FredEmmott/GUI_detail/widget_detail.hpp"
 #include "PopupWindow.hpp"
 
 namespace FredEmmott::GUI::Immediate {
@@ -78,25 +78,32 @@ bool ConsumeAndCloseMenuFlyoutItem(Widgets::Widget* const item) {
 
 }// namespace
 
-void immediate_detail::CloseMenuFlyoutSubmenus(
-  Widgets::Widget* const widget) {
+}// namespace FredEmmott::GUI::Immediate
+
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+
+void CloseMenuFlyoutSubmenus(Widgets::Widget* const widget) {
   if (!widget) {
     return;
   }
   if (
     const auto state
-    = widget->GetContext<Widgets::menu_flyout_detail::State>()) {
+    = widget->GetContext<FredEmmott::GUI_detail::menu_flyout_detail::State>()) {
     state->CloseAllSubmenus();
   }
   for (const auto child: widget->GetStructuralChildren()) {
-    immediate_detail::CloseMenuFlyoutSubmenus(child);
+    CloseMenuFlyoutSubmenus(child);
     if (const auto popup = dynamic_cast<Widgets::PopupWindow*>(child)) {
       popup->GetWindow()->RequestStop();
-      immediate_detail::CloseMenuFlyoutSubmenus(
-        popup->GetWindow()->GetRootWidget());
+      CloseMenuFlyoutSubmenus(popup->GetWindow()->GetRootWidget());
     }
   }
 }
+
+}// namespace FredEmmott::GUI_detail::immediate_detail
+
+namespace FredEmmott::GUI::Immediate {
 
 MenuFlyoutResult BeginMenuFlyout(const ID id) {
   return BeginMenuFlyoutImpl(id, {});
@@ -146,7 +153,7 @@ MenuFlyoutSubItemResult BeginMenuFlyoutSubItem(
 
   auto* const menu = immediate_detail::GetCurrentParentNode();
   const auto state
-    = menu->GetOrCreateContext<Widgets::menu_flyout_detail::State>();
+    = menu->GetOrCreateContext<GUI_detail::menu_flyout_detail::State>();
   if (item->ConsumeWasActivated()) {
     state->SetActiveSubmenu(item->GetID());
   }

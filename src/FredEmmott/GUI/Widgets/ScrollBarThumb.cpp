@@ -4,11 +4,11 @@
 #include "ScrollBarThumb.hpp"
 
 #include "FredEmmott/GUI/StaticTheme/ScrollBar.hpp"
-#include "FredEmmott/GUI/detail/Widget/ScrollBar.hpp"
+#include "FredEmmott/GUI_detail/scroll_bar_detail.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 using namespace StaticTheme::ScrollBar;
-using namespace ScrollBarDetail;
+using namespace FredEmmott::GUI_detail::scroll_bar_detail;
 
 namespace {
 

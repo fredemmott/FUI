@@ -7,17 +7,15 @@
 
 #include <FredEmmott/GUI/StaticTheme/Common.hpp>
 #include <FredEmmott/GUI/Widgets/PopupWindow.hpp>
-#include <FredEmmott/GUI/detail/immediate_detail.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail.hpp>
 
 #include "Button.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 
-namespace FredEmmott::GUI::Immediate {
-using Widgets::PopupWindow;
-using namespace immediate_detail;
-
-namespace {
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 struct ParentContext {
   Window* mPreviousWindow {nullptr};
@@ -30,7 +28,7 @@ struct ParentContext {
 };
 thread_local std::vector<ParentContext> tPopupStack;
 
-void PopParentContext() {
+static void PopParentContext() {
   auto& back = tPopupStack.back();
   tWindow = back.mPreviousWindow;
   tStack = std::move(back.mWindowStack);
@@ -42,16 +40,34 @@ void PopParentContext() {
   tPopupStack.pop_back();
 }
 
-}// namespace
-
 void BasicPopupWindowResultMixin::MakeModal(const bool modal) {
   static_cast<Win32Window*>(tWindow)->SetIsModal(modal);
 }
 
-void immediate_detail::MarkCurrentPopupWindowAsMenuFlyout() {
+void MarkCurrentPopupWindowAsMenuFlyout() {
   FUI_ASSERT(!tPopupStack.empty());
   tPopupStack.back().mIsMenuFlyout = true;
 }
+
+void CloseMenuFlyoutHierarchy() {
+  FredEmmott::GUI::Immediate::ClosePopupWindow();
+  for (auto popup = tPopupStack.rbegin(); popup != tPopupStack.rend();
+       ++popup) {
+    if (!popup->mIsMenuFlyout) {
+      break;
+    }
+    if (popup->mCloseRequests) {
+      popup->mCloseRequests->mCloseParentPopupRequested = true;
+    }
+    CloseMenuFlyoutSubmenus(popup->mWindow->GetRootWidget());
+    popup->mWindow->RequestStop(EXIT_SUCCESS);
+  }
+}
+}// namespace FredEmmott::GUI_detail::immediate_detail
+
+namespace FredEmmott::GUI::Immediate {
+using Widgets::PopupWindow;
+using namespace immediate_detail;
 
 BasicPopupWindowResult BeginBasicPopupWindow(const ID id) {
   return BeginBasicPopupWindow(Point{}, id);
@@ -122,22 +138,6 @@ BasicPopupWindowResult BeginBasicPopupWindow(bool* open, ID id) {
 void ClosePopupWindow() {
   immediate_detail::CloseMenuFlyoutSubmenus(tWindow->GetRootWidget());
   tWindow->RequestStop(EXIT_SUCCESS);
-}
-
-void immediate_detail::CloseMenuFlyoutHierarchy() {
-  ClosePopupWindow();
-  for (auto popup = tPopupStack.rbegin(); popup != tPopupStack.rend();
-       ++popup) {
-    if (!popup->mIsMenuFlyout) {
-      break;
-    }
-    if (popup->mCloseRequests) {
-      popup->mCloseRequests->mCloseParentPopupRequested = true;
-    }
-    immediate_detail::CloseMenuFlyoutSubmenus(
-      popup->mWindow->GetRootWidget());
-    popup->mWindow->RequestStop(EXIT_SUCCESS);
-  }
 }
 
 void EndBasicPopupWindow() {

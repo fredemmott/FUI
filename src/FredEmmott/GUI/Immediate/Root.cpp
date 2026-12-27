@@ -6,11 +6,11 @@
 #include <Yoga.h>
 
 #include <FredEmmott/GUI/Widgets/Widget.hpp>
-#include <FredEmmott/GUI/detail/immediate_detail.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail.hpp>
 #include <felly/scope_exit.hpp>
 
 #include "FredEmmott/GUI/StaticTheme.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 #include "FredEmmott/utility/almost_equal.hpp"
 
 using namespace FredEmmott::GUI::StaticTheme;

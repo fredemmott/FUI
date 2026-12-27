@@ -9,7 +9,7 @@
 #include <optional>
 
 #include "assert.hpp"
-#include "detail/win32_detail/UIANode.hpp"
+#include "FredEmmott/GUI_detail/win32_detail/UIANode.hpp"
 
 namespace FredEmmott::GUI {
 YGConfig* GetYogaConfig() {

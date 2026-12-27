@@ -8,7 +8,7 @@
 #include <memory>
 
 #include "DirectCompositionController.hpp"
-#include "FredEmmott/GUI/detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
 namespace FredEmmott::GUI {
 using win32_detail::CheckHResult;

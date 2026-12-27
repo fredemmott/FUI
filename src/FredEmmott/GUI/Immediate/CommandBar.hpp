@@ -4,7 +4,7 @@
 
 #include <FredEmmott/GUI/Immediate/Result.hpp>
 #include <FredEmmott/GUI/Widgets/CommandBar.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
 
 #include "ID.hpp"
 
@@ -12,7 +12,10 @@ namespace FredEmmott::GUI::Immediate {
 
 using LabelPosition = Widgets::LabelPosition;
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 struct CommandBarResultMixin {
   template <class Self>
@@ -25,7 +28,8 @@ struct CommandBarResultMixin {
   }
 };
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 void EndCommandBar();
 using CommandBarResult

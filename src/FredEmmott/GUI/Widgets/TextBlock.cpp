@@ -9,7 +9,7 @@
 #include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/assert.hpp>
 #include <FredEmmott/GUI/config.hpp>
-#include <FredEmmott/GUI/detail/renderer_detail.hpp>
+#include <FredEmmott/GUI_detail/renderer_detail.hpp>
 
 #ifdef FUI_ENABLE_DIRECT2D
 #include "FredEmmott/GUI/Direct2DRenderer.hpp"
@@ -26,7 +26,7 @@
 #endif
 
 using namespace FredEmmott::utility;
-using namespace FredEmmott::GUI::renderer_detail;
+using namespace FredEmmott::GUI_detail::renderer_detail;
 
 namespace FredEmmott::GUI::Widgets {
 

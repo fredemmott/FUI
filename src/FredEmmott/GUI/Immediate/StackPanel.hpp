@@ -3,7 +3,7 @@
 #pragma once
 
 #include <FredEmmott/GUI/Widgets/StackPanel.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
 
 #include "Result.hpp"
 

@@ -15,7 +15,8 @@ constexpr LiteralStyleClass NavigationViewItemIconHolderStyleClass {
   "NavigationView/Item/IconHolder"};
 constexpr LiteralStyleClass NavigationViewItemIconStyleClass {
   "NavigationView/Item/Icon"};
-using PillState = ::FredEmmott::GUI::detail::SelectionPill::State;
+using PillState
+  = ::FredEmmott::GUI_detail::selection_pill_detail::SelectionPill::State;
 }// namespace
 
 NavigationViewItem::NavigationViewItem(Window* const window)

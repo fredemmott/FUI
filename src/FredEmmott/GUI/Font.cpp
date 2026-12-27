@@ -5,9 +5,9 @@
 
 #include "Immediate/TextBlock.hpp"
 #include "assert.hpp"
-#include "detail/font_detail.hpp"
-#include "detail/renderer_detail.hpp"
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/font_detail.hpp"
+#include "FredEmmott/GUI_detail/renderer_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
 #ifdef FUI_ENABLE_SKIA
 #include <skia/core/SkFontMgr.h>
@@ -15,11 +15,11 @@
 #endif
 
 #ifdef FUI_ENABLE_DIRECT2D
-#include <FredEmmott/GUI/detail/direct_write_detail/DirectWriteFontProvider.hpp>
+#include <FredEmmott/GUI_detail/direct_write_detail/DirectWriteFontProvider.hpp>
 #endif
 
-using namespace FredEmmott::GUI::font_detail;
-using namespace FredEmmott::GUI::win32_detail;
+using namespace FredEmmott::GUI_detail::font_detail;
+using namespace FredEmmott::GUI_detail::win32_detail;
 
 namespace FredEmmott::GUI {
 
@@ -42,31 +42,6 @@ Font::Font(const DirectWriteFont& font) : mFont(font) {
   }
 
   mMetrics = renderer_detail::GetFontMetricsProvider()->GetFontMetrics(*this);
-}
-
-DirectWriteFont::DirectWriteFont(
-  const std::wstring_view name,
-  const DWRITE_FONT_WEIGHT weight,
-  const float size)
-  : mName(name),
-    mWeight(weight),
-    mSize(size) {
-  FUI_ASSERT(size > std::numeric_limits<float>::epsilon());
-
-  // DirectWriteTextFormat is essentially COM-Wrapped POD; while we might not
-  // need it, it's cheap, and creating it eagerly increases the chances of
-  // `operator==` taking the pointer-comparison fast path
-  CheckHResult(
-    direct_write_detail::DirectWriteFontProvider::Get()
-      ->mDWriteFactory->CreateTextFormat(
-        mName.c_str(),
-        nullptr,
-        mWeight,
-        DWRITE_FONT_STYLE_NORMAL,
-        DWRITE_FONT_STRETCH_NORMAL,
-        mSize,
-        L"",
-        mTextFormat.put()));
 }
 
 #endif
@@ -130,3 +105,34 @@ float Font::MeasureTextWidth(const std::string_view text) const noexcept {
 }
 
 }// namespace FredEmmott::GUI
+
+#ifdef FUI_ENABLE_DIRECT2D
+namespace FredEmmott::GUI_detail::font_detail {
+using namespace FredEmmott::GUI_detail::win32_detail;
+
+DirectWriteFont::DirectWriteFont(
+  const std::wstring_view name,
+  const DWRITE_FONT_WEIGHT weight,
+  const float size)
+  : mName(name),
+    mWeight(weight),
+    mSize(size) {
+  FUI_ASSERT(size > std::numeric_limits<float>::epsilon());
+
+  // DirectWriteTextFormat is essentially COM-Wrapped POD; while we might not
+  // need it, it's cheap, and creating it eagerly increases the chances of
+  // `operator==` taking the pointer-comparison fast path
+  CheckHResult(
+    direct_write_detail::DirectWriteFontProvider::Get()
+      ->mDWriteFactory->CreateTextFormat(
+        mName.c_str(),
+        nullptr,
+        mWeight,
+        DWRITE_FONT_STYLE_NORMAL,
+        DWRITE_FONT_STRETCH_NORMAL,
+        mSize,
+        L"",
+        mTextFormat.put()));
+}
+}// namespace FredEmmott::GUI_detail::font_detail
+#endif

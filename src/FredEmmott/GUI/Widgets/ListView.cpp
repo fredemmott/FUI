@@ -38,7 +38,7 @@ bool ListView::Reorder(
     return false;
   }
 
-  return detail::ReorderItems(
+  return GUI_detail::widget_detail::ReorderItems(
     this,
     this->GetLogicalChildren(),
     dragged,
@@ -64,7 +64,7 @@ void ListView::ApplyItemReordering() {
     mItemsOrder.clear();
     return;
   }
-  detail::ApplyItemOrder(this, mItemsOrder);
+  GUI_detail::widget_detail::ApplyItemOrder(this, mItemsOrder);
 }
 
 ListViewItem::ListViewItem(Window* const window)

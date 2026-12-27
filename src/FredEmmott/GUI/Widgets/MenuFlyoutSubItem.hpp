@@ -6,9 +6,9 @@
 
 #include "MenuFlyoutItem.hpp"
 
-namespace FredEmmott::GUI::Widgets {
-
-namespace menu_flyout_detail {
+namespace FredEmmott::GUI_detail::menu_flyout_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Widgets;
 
 class State final : public Context {
  public:
@@ -32,8 +32,9 @@ class State final : public Context {
   std::optional<Widget::id_type> mActiveSubmenu;
 };
 
-}// namespace menu_flyout_detail
+}// namespace FredEmmott::GUI_detail::menu_flyout_detail
 
+namespace FredEmmott::GUI::Widgets {
 class MenuFlyoutSubItem final : public MenuFlyoutItem {
  public:
   using MenuFlyoutItem::MenuFlyoutItem;

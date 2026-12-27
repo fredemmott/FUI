@@ -4,7 +4,7 @@
 
 #include "Font.hpp"
 #include "SystemFont.hpp"
-#include "detail/font_detail.hpp"
+#include "FredEmmott/GUI_detail/font_detail.hpp"
 
 namespace FredEmmott::GUI::WidgetFont {
 

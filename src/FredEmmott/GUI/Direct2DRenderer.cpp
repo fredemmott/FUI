@@ -16,12 +16,12 @@
 
 #include "CornerRadius.hpp"
 #include "assert.hpp"
-#include "detail/direct_write_detail/DirectWriteFontProvider.hpp"
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/direct_write_detail/DirectWriteFontProvider.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
-using namespace FredEmmott::GUI::direct_write_detail;
-using namespace FredEmmott::GUI::win32_detail;
-using namespace FredEmmott::GUI::font_detail;
+using namespace FredEmmott::GUI_detail::direct_write_detail;
+using namespace FredEmmott::GUI_detail::win32_detail;
+using namespace FredEmmott::GUI_detail::font_detail;
 
 namespace FredEmmott::GUI {
 

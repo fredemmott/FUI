@@ -6,7 +6,7 @@
 #include <skia/core/SkImage.h>
 #include <skia/core/SkRRect.h>
 
-#include <FredEmmott/GUI/detail/renderer_detail.hpp>
+#include <FredEmmott/GUI_detail/renderer_detail.hpp>
 
 #include "SoftwareBitmap.hpp"
 #include "assert.hpp"
@@ -19,7 +19,7 @@
 #include <skia/gpu/ganesh/d3d/GrD3DTypes.h>
 #include <wil/com.h>
 
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 #endif
 
 #include <skia/core/SkPathBuilder.h>

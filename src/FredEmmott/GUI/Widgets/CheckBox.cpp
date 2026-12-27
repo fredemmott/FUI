@@ -6,8 +6,8 @@
 #include <FredEmmott/GUI/StaticTheme/CheckBox.hpp>
 #include <FredEmmott/GUI/Widgets/Label.hpp>
 
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
-#include "FredEmmott/GUI/detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 #include "WidgetList.hpp"
 
 #ifdef FUI_ENABLE_DIRECT2D

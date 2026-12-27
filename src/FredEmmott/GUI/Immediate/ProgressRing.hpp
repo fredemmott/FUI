@@ -3,15 +3,18 @@
 #pragma once
 
 #include <FredEmmott/GUI/Widgets/ProgressRing.hpp>
-#include <FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp>
 
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 #include "Result.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 struct IndeterminateProgressRingResultMixin {
   template <class Self>
@@ -21,7 +24,8 @@ struct IndeterminateProgressRingResultMixin {
   }
 };
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 inline Result<
   nullptr,

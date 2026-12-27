@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <FredEmmott/GUI/detail/immediate/SelectionManager.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/SelectionManager.hpp>
 
 #include "ID.hpp"
 #include "Result.hpp"
@@ -10,7 +10,10 @@
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 struct RadioButtonsWidgets {
   Widgets::Widget* mOuter {};
@@ -18,7 +21,8 @@ struct RadioButtonsWidgets {
 };
 RadioButtonsWidgets BeginRadioButtons(std::string_view, ID);
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 void EndRadioButtons();
 

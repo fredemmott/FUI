@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate_detail.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail.hpp>
 
 #include "ID.hpp"
 #include "Result.hpp"

@@ -7,17 +7,17 @@
 #include <vector>
 
 #include "Focusable.hpp"
-#include "FredEmmott/GUI/detail/AutomationActivityFlag.hpp"
-#include "FredEmmott/GUI/detail/icu.hpp"
+#include "FredEmmott/GUI_detail/automation_activity_detail/AutomationActivityFlag.hpp"
+#include "FredEmmott/GUI_detail/icu_detail/icu.hpp"
 #include "Label.hpp"
 #include "Widget.hpp"
 
 namespace FredEmmott::GUI {
 class Window;
-namespace win32_detail {
+}
+namespace FredEmmott::GUI_detail::win32_detail {
 class TextStoreACP;
 }
-}// namespace FredEmmott::GUI
 namespace FredEmmott::GUI::Widgets {
 
 class TextBox : public Widget, public IFocusable {
@@ -79,7 +79,8 @@ class TextBox : public Widget, public IFocusable {
   // Data needed by accessibility or international input
   struct Automation;
   std::unique_ptr<Automation> mAutomation;
-  FredEmmott::GUI::detail::AutomationActivityFlag mAutomationFlag;
+  FredEmmott::GUI_detail::automation_activity_detail::AutomationActivityFlag
+    mAutomationFlag;
 #ifdef FUI_DEBUG
   std::thread::id mOwnerThread {std::this_thread::get_id()};
   void AssertOwnerThread() const {

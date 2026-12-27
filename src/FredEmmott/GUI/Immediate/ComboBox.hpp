@@ -3,8 +3,8 @@
 #pragma once
 
 #include <FredEmmott/GUI/assert.hpp>
-#include <FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp>
 #include <ranges>
 #include <span>
 #include <string>

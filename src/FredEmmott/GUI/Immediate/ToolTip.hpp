@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <FredEmmott/GUI/detail/immediate/ScopeableResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/WidgetlessResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ScopeableResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/WidgetlessResultMixin.hpp>
 
 #include "ID.hpp"
 #include "Result.hpp"
@@ -22,10 +22,14 @@ using ToolTipResult = Result<
 ToolTipResult BeginToolTipForPreviousWidget(
   ID id = ID {std::source_location::current()});
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 [[nodiscard]]
 ToolTipResult BeginToolTipForWidget(Widgets::Widget*, ID);
 
-}
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 }// namespace FredEmmott::GUI::Immediate

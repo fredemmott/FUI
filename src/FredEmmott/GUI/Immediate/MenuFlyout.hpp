@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <FredEmmott/GUI/detail/immediate_detail.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail.hpp>
 #include <format>
 #include <string_view>
 

@@ -7,7 +7,7 @@
 
 #include <FredEmmott/GUI/StaticTheme/ScrollBar.hpp>
 #include <FredEmmott/GUI/SystemFont.hpp>
-#include <FredEmmott/GUI/detail/Widget/ScrollBar.hpp>
+#include <FredEmmott/GUI_detail/scroll_bar_detail.hpp>
 
 #include "FredEmmott/GUI/Immediate/Button.hpp"
 #include "FredEmmott/utility/almost_equal.hpp"
@@ -18,7 +18,7 @@
 namespace FredEmmott::GUI::Widgets {
 
 using namespace StaticTheme::ScrollBar;
-using namespace ScrollBarDetail;
+using namespace FredEmmott::GUI_detail::scroll_bar_detail;
 
 namespace {
 

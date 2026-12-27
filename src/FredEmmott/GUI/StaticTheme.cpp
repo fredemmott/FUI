@@ -12,9 +12,9 @@
 #include "Color.hpp"
 #include "SystemSettings.hpp"
 #include "SystemTheme.hpp"
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
-using namespace FredEmmott::GUI::win32_detail;
+using namespace FredEmmott::GUI_detail::win32_detail;
 
 namespace FredEmmott::GUI::StaticTheme {
 namespace {
@@ -52,7 +52,10 @@ Theme GetSystemTheme() {
 
 }// namespace
 
-namespace static_theme_detail {
+}
+
+namespace FredEmmott::GUI_detail::static_theme_detail {
+using namespace FredEmmott::GUI::StaticTheme;
 void PushOverride(const std::optional<Theme> theme) {
   gOverrideStack.push(theme);
 }
@@ -61,7 +64,10 @@ void PopOverride() {
   gOverrideStack.pop();
 }
 
-}// namespace static_theme_detail
+}// namespace FredEmmott::GUI_detail::static_theme_detail
+
+namespace FredEmmott::GUI::StaticTheme {
+using namespace ::FredEmmott::GUI_detail;
 
 Theme GetCurrent() {
   const auto configuredTheme

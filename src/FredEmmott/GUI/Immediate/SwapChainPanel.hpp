@@ -4,12 +4,14 @@
 
 #include <FredEmmott/GUI/Widgets/SwapChainPanel.hpp>
 
-#include "FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp"
-#include "FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 #include "Result.hpp"
 
-namespace FredEmmott::GUI::Immediate::immediate_detail {
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 struct SwapChainPanelResultMixin {
   template <class Self>
@@ -43,7 +45,7 @@ struct SwapChainPanelResultMixin {
   }
 };
 
-}// namespace FredEmmott::GUI::Immediate::immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
 
 namespace FredEmmott::GUI::Immediate {
 

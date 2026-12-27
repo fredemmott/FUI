@@ -9,14 +9,14 @@
 #include "FredEmmott/GUI/StaticTheme/TextBox.hpp"
 #include "FredEmmott/GUI/Widgets/Button.hpp"
 #include "FredEmmott/GUI/Widgets/TextBox.hpp"
-#include "FredEmmott/GUI/detail/icu.hpp"
+#include "FredEmmott/GUI_detail/icu_detail/icu.hpp"
 #include "FredEmmott/utility/almost_equal.hpp"
 #include "Label.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
 namespace {
-using detail::uchar_cast;
+using FredEmmott::GUI_detail::icu_detail::uchar_cast;
 using unique_unum = felly::unique_ptr<UNumberFormat, &unum_close>;
 
 constexpr LiteralStyleClass NumberBoxClearButtonStyleClass {
@@ -154,7 +154,10 @@ struct NumberBoxContext : Widgets::Context {
 
 }// namespace
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 void NumberBoxResultMixin::SetValueFormatter(
   Widgets::Widget* w,
   value_formatter_t f) {
@@ -206,7 +209,8 @@ void NumberBoxResultMixin::SetSmallStep(
   ctx->mSmallStep = interval;
   ctx->mIsIntegral = utility::almost_equal(interval, std::round(interval));
 }
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 [[nodiscard]]
 NumberBoxResult NumberBox(float* const value, const ID id) {

@@ -12,9 +12,14 @@ enum class Theme {
 
 Theme GetCurrent();
 
-namespace static_theme_detail {
+}
+
+namespace FredEmmott::GUI_detail::static_theme_detail {
+using namespace FredEmmott::GUI::StaticTheme;
 void PushOverride(std::optional<Theme>);
 void PopOverride();
-}// namespace static_theme_detail
+}// namespace FredEmmott::GUI_detail::static_theme_detail
 
+namespace FredEmmott::GUI::StaticTheme {
+using namespace ::FredEmmott::GUI_detail;
 }// namespace FredEmmott::GUI::StaticTheme

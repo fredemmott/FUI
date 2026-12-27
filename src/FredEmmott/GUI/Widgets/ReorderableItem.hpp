@@ -7,10 +7,12 @@
 #include <vector>
 
 namespace FredEmmott::GUI::Widgets {
-
 class ReorderableItem;
+}
 
-namespace detail {
+namespace FredEmmott::GUI_detail::widget_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Widgets;
 template <class TOnReorder>
 bool ReorderItems(
   Widget*,
@@ -21,6 +23,7 @@ bool ReorderItems(
   TOnReorder&&);
 }
 
+namespace FredEmmott::GUI::Widgets {
 class ReorderableItem : public Widget {
  public:
   explicit ReorderableItem(
@@ -44,7 +47,7 @@ class ReorderableItem : public Widget {
 
  private:
   template <class TOnReorder>
-  friend bool detail::ReorderItems(
+  friend bool GUI_detail::widget_detail::ReorderItems(
     Widget*,
     std::vector<Widget*>,
     ReorderableItem*,

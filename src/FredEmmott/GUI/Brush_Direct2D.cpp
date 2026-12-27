@@ -3,7 +3,7 @@
 #include "Brush.hpp"
 #include "Direct2DRenderer.hpp"
 #include "assert.hpp"
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
 namespace FredEmmott::GUI {
 

@@ -5,7 +5,7 @@
 
 #include "FredEmmott/GUI/StaticTheme/Generic.hpp"
 #include "FredEmmott/GUI/StaticTheme/MenuFlyout.hpp"
-#include "FredEmmott/GUI/StaticTheme/detail/NavigationView.handwritten.hpp"
+#include "FredEmmott/GUI/StaticTheme/NavigationView.handwritten.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 

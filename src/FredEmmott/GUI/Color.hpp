@@ -23,9 +23,7 @@
 #include <d2d1.h>
 #endif
 
-namespace FredEmmott::GUI {
-
-namespace detail {
+namespace FredEmmott::GUI_detail {
 
 template <class T>
 struct is_native_color_t : std::false_type {};
@@ -42,10 +40,12 @@ template <>
 struct is_native_color_t<D2D1_COLOR_F> : std::true_type {};
 #endif
 
-}// namespace detail
+}// namespace FredEmmott::GUI_detail
+
+namespace FredEmmott::GUI {
 
 template <class T>
-concept native_color = detail::is_native_color_t<T>::value;
+concept native_color = GUI_detail::is_native_color_t<T>::value;
 
 class ColorConstant final {
  public:

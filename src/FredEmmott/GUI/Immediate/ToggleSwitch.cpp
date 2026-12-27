@@ -6,17 +6,17 @@
 #include <FredEmmott/GUI/Immediate/Label.hpp>
 #include <FredEmmott/GUI/Widgets/Label.hpp>
 
-namespace FredEmmott::GUI::Immediate {
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
-namespace {
 struct ToggleSwitchContext : Widgets::Context {
   Widgets::Label* mLabel {nullptr};
   std::string mOnText {"On"};
   std::string mOffText {"Off"};
 };
-}// namespace
 
-void immediate_detail::OnOffTextResultMixin::SetOnText(
+void OnOffTextResultMixin::SetOnText(
   Widgets::ToggleSwitch* self,
   const std::string_view text) {
   const auto ctx = self->GetContext<ToggleSwitchContext>();
@@ -26,7 +26,7 @@ void immediate_detail::OnOffTextResultMixin::SetOnText(
   }
 }
 
-void immediate_detail::OnOffTextResultMixin::SetOffText(
+void OnOffTextResultMixin::SetOffText(
   Widgets::ToggleSwitch* self,
   const std::string_view text) {
   const auto ctx = self->GetContext<ToggleSwitchContext>();
@@ -35,6 +35,10 @@ void immediate_detail::OnOffTextResultMixin::SetOffText(
     ctx->mLabel->SetText(text);
   }
 }
+
+}// namespace FredEmmott::GUI_detail::immediate_detail
+
+namespace FredEmmott::GUI::Immediate {
 
 ToggleSwitchResult<&EndToggleSwitch>
 BeginToggleSwitch(bool* pIsChanged, bool* pIsOn, const ID id) {
@@ -72,14 +76,16 @@ LabeledToggleSwitchResult<nullptr, bool> ToggleSwitch(
 
   std::string_view onText = "On";
   std::string_view offText = "Off";
-  if (const auto ctx = toggleWidget->GetContext<ToggleSwitchContext>()) {
+  if (
+    const auto ctx
+    = toggleWidget->GetContext<immediate_detail::ToggleSwitchContext>()) {
     onText = ctx->mOnText;
     offText = ctx->mOffText;
   }
   auto label
     = Label(isOn ? onText : offText, ID {"__GeneratedToggleSwitchLabel"});
   widget_from_result(toggle)->SetContextIfUnset([&label] {
-    auto ret = std::make_unique<ToggleSwitchContext>();
+    auto ret = std::make_unique<immediate_detail::ToggleSwitchContext>();
     ret->mLabel = widget_from_result<Widgets::Label>(label);
     return ret;
   });

@@ -4,7 +4,7 @@
 #include "PushID.hpp"
 
 #include "FredEmmott/GUI/Style.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 namespace {

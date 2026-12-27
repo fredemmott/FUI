@@ -12,9 +12,9 @@
 #include "FredEmmott/GUI/SystemSettings.hpp"
 #include "FredEmmott/GUI/Window.hpp"
 #include "FredEmmott/GUI/assert.hpp"
-#include "FredEmmott/GUI/detail/icu.hpp"
-#include "FredEmmott/GUI/detail/win32_detail.hpp"
-#include "FredEmmott/GUI/detail/win32_detail/TSFTextStore.hpp"
+#include "FredEmmott/GUI_detail/icu_detail/icu.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail/TSFTextStore.hpp"
 #include "FredEmmott/GUI/events/KeyEvent.hpp"
 #include "FredEmmott/GUI/events/MouseEvent.hpp"
 
@@ -23,9 +23,9 @@ using namespace FredEmmott::GUI::StaticTheme;
 
 namespace FredEmmott::GUI::Widgets {
 
-using win32_detail::CheckHResult;
-using win32_detail::TextStoreACP;
-using win32_detail::TSFThreadManager;
+using FredEmmott::GUI_detail::win32_detail::CheckHResult;
+using FredEmmott::GUI_detail::win32_detail::TextStoreACP;
+using FredEmmott::GUI_detail::win32_detail::TSFThreadManager;
 
 struct TextBox::Automation : TSFThreadManager::Document {
   Automation& operator=(const Document& doc) noexcept {

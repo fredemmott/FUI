@@ -4,7 +4,7 @@
 #include "TextBlock.hpp"
 
 #include <FredEmmott/GUI/Widgets/TextBlock.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
 
 #include "Button.hpp"
 

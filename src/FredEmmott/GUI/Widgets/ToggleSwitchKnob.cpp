@@ -7,7 +7,7 @@
 #include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/StaticTheme/ToggleSwitch.hpp>
 
-#include "FredEmmott/GUI/detail/widget_detail.hpp"
+#include "FredEmmott/GUI_detail/widget_detail.hpp"
 #include "WidgetList.hpp"
 
 using namespace FredEmmott::utility;

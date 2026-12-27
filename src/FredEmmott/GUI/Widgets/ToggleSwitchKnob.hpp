@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <FredEmmott/GUI/detail/Widget/transitions.hpp>
+#include <FredEmmott/GUI_detail/widget_detail/transitions.hpp>
 
 #include "Widget.hpp"
 

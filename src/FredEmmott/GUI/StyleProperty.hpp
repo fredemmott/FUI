@@ -5,10 +5,10 @@
 #include <yoga/YGValue.h>
 
 #include <FredEmmott/GUI/config.hpp>
-#include <FredEmmott/GUI/detail/style_detail.hpp>
+#include <FredEmmott/GUI_detail/style_detail.hpp>
 
 #include "StaticTheme/Resource.hpp"
-#include "StaticTheme/detail/ResolveColor.hpp"
+#include "StaticTheme/ResolveColor.hpp"
 #include "StyleTransition.hpp"
 
 namespace FredEmmott::GUI {

@@ -6,14 +6,14 @@
 
 #include <print>
 
-#include "FredEmmott/GUI/detail/direct_write_detail/DirectWriteFontProvider.hpp"
-#include "FredEmmott/GUI/detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/direct_write_detail/DirectWriteFontProvider.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 #include "TextBlock.hpp"
 
 using namespace FredEmmott::utility;
-using namespace FredEmmott::GUI::font_detail;
-using namespace FredEmmott::GUI::win32_detail;
-using namespace FredEmmott::GUI::direct_write_detail;
+using namespace FredEmmott::GUI_detail::font_detail;
+using namespace FredEmmott::GUI_detail::win32_detail;
+using namespace FredEmmott::GUI_detail::direct_write_detail;
 
 namespace FredEmmott::GUI::Widgets {
 YGSize TextBlock::MeasureWithDirectWrite(

@@ -10,7 +10,9 @@
 #include "FredEmmott/GUI/StaticTheme/Slider.hpp"
 #include "PopupWindow.hpp"
 
-namespace FredEmmott::GUI::Immediate::immediate_detail {
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 namespace {
 
 struct SliderImmediateContext : Widgets::Context {
@@ -163,7 +165,7 @@ SliderResult SliderImpl(
     ID {0}, LiteralStyleClass {"Slider/ValueToolTip"}, DefaultToolTipStyle());
 
   // 4. The text :)
-  Label(ctx->FormatValue(w, value), ID {0});
+  FredEmmott::GUI::Immediate::Label(ctx->FormatValue(w, value), ID {0});
 
   EndWidget();
   EndWidget();
@@ -180,7 +182,7 @@ void SliderResultMixin::SetValueFormatter(
   w->GetOrCreateContext<SliderImmediateContext>()->mValueFormatter = fn;
 }
 
-}// namespace FredEmmott::GUI::Immediate::immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
 
 namespace FredEmmott::GUI::Immediate {
 SliderResult

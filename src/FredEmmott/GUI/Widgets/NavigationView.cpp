@@ -120,7 +120,7 @@ bool NavigationView::ReorderItem(
     return false;
   }
 
-  const auto reordered = detail::ReorderItems(
+  const auto reordered = GUI_detail::widget_detail::ReorderItems(
     mItemsRoot,
     mItemsRoot->GetStructuralChildren(),
     dragged,
@@ -142,7 +142,7 @@ void NavigationView::ApplyItemReordering() {
     mItemsOrder.clear();
     return;
   }
-  detail::ApplyItemOrder(mItemsRoot, mItemsOrder);
+  GUI_detail::widget_detail::ApplyItemOrder(mItemsRoot, mItemsOrder);
 }
 
 void NavigationView::IntegrateWithTitleBar() {

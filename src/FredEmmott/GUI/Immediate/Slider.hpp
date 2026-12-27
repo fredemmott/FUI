@@ -3,15 +3,18 @@
 #pragma once
 
 #include <FredEmmott/GUI/Widgets/Slider.hpp>
-#include <FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
 
-#include "FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp"
 #include "Result.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 struct SliderResultMixin {
   using value_formatter_t = std::string (*)(float);
   template <class Self>
@@ -44,7 +47,8 @@ struct SliderResultMixin {
  private:
   static void SetValueFormatter(Widgets::Slider*, value_formatter_t);
 };
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 using SliderResult = Result<
   nullptr,

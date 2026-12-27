@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "Button.hpp"
-#include "FredEmmott/GUI/detail/immediate/WidgetlessResultMixin.hpp"
-#include "FredEmmott/GUI/detail/immediate_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/WidgetlessResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail.hpp"
 #include "ID.hpp"
 #include "Result.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 enum class ContentDialogButton {
   Primary,
@@ -28,7 +31,8 @@ struct ContentDialogButtonResultMixin {
   }
 };
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 void EndContentDialog();
 using ContentDialogResult = Result<

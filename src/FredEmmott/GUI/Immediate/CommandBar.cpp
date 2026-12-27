@@ -17,8 +17,8 @@
 #include <FredEmmott/GUI/Widgets/PopupWindow.hpp>
 #include <FredEmmott/GUI/Widgets/ToggleMenuFlyoutItem.hpp>
 #include <FredEmmott/GUI/assert.hpp>
-#include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
-#include <FredEmmott/GUI/detail/widget_detail.hpp>
+#include <FredEmmott/GUI_detail/widget_detail/CommandBarContext.hpp>
+#include <FredEmmott/GUI_detail/widget_detail.hpp>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -255,7 +255,7 @@ bool HasOpenCommandBar() {
 
 Widgets::Widget* AddOverflowCommand(
   const CommandEntry& entry,
-  Widgets::detail::CommandBarContext& context,
+  GUI_detail::widget_detail::CommandBarContext& context,
   const ID overflowID) {
   const auto button = dynamic_cast<Widgets::AppBarButton*>(entry.mWidget);
   if (entry.mKind == CommandKind::Button) {
@@ -285,7 +285,8 @@ Widgets::Widget* AddOverflowCommand(
     ->SetIsDirectlyDisabled(IsDirectlyOrAncestorDisabled(entry.mWidget));
   if (item.GetValue()) {
     context.mOverflowToggleStates.insert_or_assign(
-      Widgets::detail::GetCommandBarCommandID(entry.mWidget, context.mWidget),
+      GUI_detail::widget_detail::GetCommandBarCommandID(
+        entry.mWidget, context.mWidget),
       isOn);
     context.mOverflowOpen = false;
   }
@@ -298,7 +299,7 @@ CommandBarResult BeginCommandBar(const ID id) {
   FUI_ASSERT(!HasOpenCommandBar(), "CommandBars can not be nested");
   auto* const widget = immediate_detail::BeginWidget<Widgets::CommandBar>(id);
   auto* const context
-    = widget->GetOrCreateContext<Widgets::detail::CommandBarContext>();
+    = widget->GetOrCreateContext<GUI_detail::widget_detail::CommandBarContext>();
   context->mWidget = widget;
   context->mID = id;
   context->mSecondaryItemsRoot = nullptr;
@@ -333,7 +334,7 @@ CommandBarSecondaryItemsResult BeginCommandBarSecondaryItems() {
       MakeInternalID(ID {commandBar->GetID()}, "secondary-items"),
       CommandBarSecondaryItemsRootStyleClass,
       CommandBarSecondaryItemsRootStyle());
-  commandBar->GetContext<Widgets::detail::CommandBarContext>()
+  commandBar->GetContext<GUI_detail::widget_detail::CommandBarContext>()
     ->mSecondaryItemsRoot = secondaryItemsRoot;
   immediate_detail::PushParentOverride(secondaryItemsRoot);
   return {};
@@ -348,7 +349,7 @@ void EndCommandBar() {
     = immediate_detail::GetCurrentParentNode<Widgets::CommandBar>();
   FUI_ASSERT(widget, "EndCommandBar without BeginCommandBar");
   auto* const context
-    = widget->GetContext<Widgets::detail::CommandBarContext>();
+    = widget->GetContext<GUI_detail::widget_detail::CommandBarContext>();
   FUI_ASSERT(context, "CommandBar context is missing");
   auto& frame = immediate_detail::tStack.back();
   const auto declaredChildren = frame.mNewSiblings;
@@ -440,9 +441,9 @@ void EndCommandBar() {
           = AddOverflowCommand(command, *context, overflowID)) {
           context->mOverflowWidgets.emplace(
             overflowWidget->GetID(),
-            Widgets::detail::CommandBarContext::OverflowWidget {
+            GUI_detail::widget_detail::CommandBarContext::OverflowWidget {
               .mWidget = overflowWidget,
-              .mCommandID = Widgets::detail::GetCommandBarCommandID(
+            .mCommandID = GUI_detail::widget_detail::GetCommandBarCommandID(
                 command.mWidget, context->mWidget),
             });
         }

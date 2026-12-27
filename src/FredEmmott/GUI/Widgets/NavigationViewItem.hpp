@@ -3,7 +3,7 @@
 #pragma once
 
 #include "Focusable.hpp"
-#include "FredEmmott/GUI/detail/SelectionPill.hpp"
+#include "FredEmmott/GUI_detail/selection_pill_detail/SelectionPill.hpp"
 #include "Label.hpp"
 #include "ReorderableItem.hpp"
 
@@ -65,8 +65,8 @@ class NavigationViewItem : public ReorderableItem, public ISelectionItem {
   Widget* mIconHolder {};
   Label* mIcon {};
   Label* mText {};
-  ::FredEmmott::GUI::detail::SelectionPill mSelectionPill {
-    ::FredEmmott::GUI::detail::SelectionPill::State::NotSelected};
+  ::FredEmmott::GUI_detail::selection_pill_detail::SelectionPill mSelectionPill {
+    ::FredEmmott::GUI_detail::selection_pill_detail::SelectionPill::State::NotSelected};
 };
 
 }// namespace FredEmmott::GUI::Widgets

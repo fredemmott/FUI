@@ -9,7 +9,9 @@
 #include <unordered_map>
 #include <vector>
 
-namespace FredEmmott::GUI::Widgets::detail {
+namespace FredEmmott::GUI_detail::widget_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Widgets;
 
 template <class TOnReorder>
 bool ReorderItems(
@@ -135,4 +137,4 @@ inline void ApplyItemOrder(
   }
 }
 
-}// namespace FredEmmott::GUI::Widgets::detail
+}// namespace FredEmmott::GUI_detail::widget_detail

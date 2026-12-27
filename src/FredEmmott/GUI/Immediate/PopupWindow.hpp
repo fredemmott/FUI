@@ -11,9 +11,9 @@ namespace FredEmmott::GUI::Widgets {
 class Widget;
 }
 
-namespace FredEmmott::GUI::Immediate {
-
-namespace immediate_detail {
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 void MarkCurrentPopupWindowAsMenuFlyout();
 void CloseMenuFlyoutSubmenus(Widgets::Widget*);
 void CloseMenuFlyoutHierarchy();
@@ -30,7 +30,9 @@ struct BasicPopupWindowResultMixin {
  private:
   static void MakeModal(bool modal);
 };
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+
+namespace FredEmmott::GUI::Immediate {
 
 void EndBasicPopupWindow();
 

@@ -6,7 +6,7 @@
 #include <FredEmmott/GUI/FocusManager.hpp>
 #include <FredEmmott/GUI/Window.hpp>
 #include <FredEmmott/GUI/assert.hpp>
-#include <FredEmmott/GUI/detail/Widget/transitions.hpp>
+#include <FredEmmott/GUI_detail/widget_detail/transitions.hpp>
 #include <felly/overload.hpp>
 
 #include "Widget.hpp"

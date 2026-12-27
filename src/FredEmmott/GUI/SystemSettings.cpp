@@ -6,7 +6,7 @@
 #include <wil/winrt.h>
 #include <windows.ui.viewmanagement.h>
 
-#include "detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 
 namespace FredEmmott::GUI {
 namespace {

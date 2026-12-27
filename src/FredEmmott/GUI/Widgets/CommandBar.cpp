@@ -6,8 +6,8 @@
 #include <FredEmmott/GUI/StaticTheme/Common.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
-#include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
-#include <FredEmmott/GUI/detail/widget_detail.hpp>
+#include <FredEmmott/GUI_detail/widget_detail/CommandBarContext.hpp>
+#include <FredEmmott/GUI_detail/widget_detail.hpp>
 
 namespace FredEmmott::GUI::Widgets {
 
@@ -63,13 +63,13 @@ void CommandBar::SetIsOverflowOpen(const bool value) {
 
 void CommandBar::InvokeAppBarButtonIfOverflowActivated(
   AppBarButton* const widget) {
-  const auto context = GetContext<detail::CommandBarContext>();
+  const auto context = GetContext<GUI_detail::widget_detail::CommandBarContext>();
   if (!context) {
     return;
   }
 
   const auto it = context->mOverflowActivations.find(
-    detail::GetCommandBarCommandID(widget, this));
+    GUI_detail::widget_detail::GetCommandBarCommandID(widget, this));
   if (it == context->mOverflowActivations.end()) {
     return;
   }
@@ -92,13 +92,13 @@ void CommandBar::InvokeAppBarButtonIfOverflowActivated(
 
 std::optional<bool> CommandBar::ConsumeAppBarToggleButtonOverflowState(
   AppBarToggleButton* const widget) {
-  const auto context = GetContext<detail::CommandBarContext>();
+  const auto context = GetContext<GUI_detail::widget_detail::CommandBarContext>();
   if (!context) {
     return std::nullopt;
   }
 
   const auto it = context->mOverflowToggleStates.find(
-    detail::GetCommandBarCommandID(widget, this));
+    GUI_detail::widget_detail::GetCommandBarCommandID(widget, this));
   if (it == context->mOverflowToggleStates.end()) {
     return std::nullopt;
   }

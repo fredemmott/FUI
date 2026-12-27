@@ -9,7 +9,7 @@
 #include <FredEmmott/GUI/Widgets/Focusable.hpp>
 #include <FredEmmott/GUI/Window.hpp>
 #include <FredEmmott/GUI/assert.hpp>
-#include <FredEmmott/GUI/detail/Widget/transitions.hpp>
+#include <FredEmmott/GUI_detail/widget_detail/transitions.hpp>
 #include <FredEmmott/GUI/events/HitTestEvent.hpp>
 #include <FredEmmott/GUI/events/KeyEvent.hpp>
 #include <FredEmmott/utility/almost_equal.hpp>

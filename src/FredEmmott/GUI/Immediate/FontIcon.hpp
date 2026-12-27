@@ -5,7 +5,7 @@
 #include <FredEmmott/GUI/Style.hpp>
 #include <FredEmmott/GUI/SystemFont.hpp>
 
-#include "FredEmmott/GUI/detail/immediate/CaptionResultMixin.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp"
 #include "ID.hpp"
 #include "Result.hpp"
 

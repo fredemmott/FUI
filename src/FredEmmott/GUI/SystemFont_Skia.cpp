@@ -6,10 +6,10 @@
 
 #include "Font.hpp"
 #include "SystemFont.hpp"
-#include "detail/font_detail.hpp"
-#include "detail/system_font_detail.hpp"
+#include "FredEmmott/GUI_detail/font_detail.hpp"
+#include "FredEmmott/GUI_detail/system_font_detail.hpp"
 
-using namespace FredEmmott::GUI::font_detail;
+using namespace FredEmmott::GUI_detail::font_detail;
 using namespace FredEmmott::GUI::SystemFont;
 
 namespace FredEmmott::GUI::SystemFont {

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <FredEmmott/GUI/detail/immediate/TextBlockStylesResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate_detail.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/TextBlockStylesResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail.hpp>
 #include <format>
 
 #include "ID.hpp"

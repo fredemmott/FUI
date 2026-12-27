@@ -8,8 +8,8 @@
 #include "FredEmmott/GUI/Widgets/Label.hpp"
 #include "FredEmmott/GUI/Widgets/PopupWindow.hpp"
 #include "FredEmmott/GUI/assert.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
-#include "FredEmmott/GUI/detail/immediate/widget_from_result.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/widget_from_result.hpp"
 #include "PopupWindow.hpp"
 #include "PushID.hpp"
 #include "StackPanel.hpp"
@@ -403,9 +403,15 @@ ContentDialogButtonResult<ContentDialogButton::Close> ContentDialogCloseButton(
   return ContentDialogButtonImpl<ContentDialogButton::Close>(label);
 }
 
-void immediate_detail::ContentDialogButton_AddAccent(
-  const ContentDialogButton button) {
+static void ContentDialogButton_AddAccentImpl(
+  const immediate_detail::ContentDialogButton button) {
   GetButton(button).mFlags |= ButtonsContext::AccentFlag;
 }
 
 }// namespace FredEmmott::GUI::Immediate
+
+namespace FredEmmott::GUI_detail::immediate_detail {
+void ContentDialogButton_AddAccent(const ContentDialogButton button) {
+  FredEmmott::GUI::Immediate::ContentDialogButton_AddAccentImpl(button);
+}
+}// namespace FredEmmott::GUI_detail::immediate_detail

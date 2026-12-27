@@ -12,13 +12,14 @@ consteval bool is_bitflag_enum(std::type_identity<T>) {
 }
 }// namespace FredEmmott::utility::adl
 
-namespace FredEmmott::utility::detail {
+namespace FredEmmott::utility_detail {
+using namespace FredEmmott::utility;
 template <concepts::scoped_enum T>
 consteval bool is_bitflag_enum_helper() {
   using namespace adl;
   return is_bitflag_enum(std::type_identity<T> {});
 }
-}// namespace FredEmmott::utility::detail
+}// namespace FredEmmott::utility_detail
 
 namespace FredEmmott::utility {
 
@@ -32,7 +33,7 @@ namespace FredEmmott::utility {
 //
 // ...to the enclosing namespace
 template <class T>
-concept bitflag_enum = detail::is_bitflag_enum_helper<T>();
+concept bitflag_enum = utility_detail::is_bitflag_enum_helper<T>();
 
 inline namespace bitflag_enums {
 template <bitflag_enum T>

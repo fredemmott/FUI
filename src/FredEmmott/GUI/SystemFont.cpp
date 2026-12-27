@@ -5,8 +5,8 @@
 
 #include <FredEmmott/GUI/Font.hpp>
 #include <FredEmmott/GUI/config.hpp>
-#include <FredEmmott/GUI/detail/renderer_detail.hpp>
-#include <FredEmmott/GUI/detail/system_font_detail.hpp>
+#include <FredEmmott/GUI_detail/renderer_detail.hpp>
+#include <FredEmmott/GUI_detail/system_font_detail.hpp>
 #include <stdexcept>
 
 namespace FredEmmott::GUI::SystemFont {

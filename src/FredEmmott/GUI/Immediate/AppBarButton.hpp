@@ -6,21 +6,25 @@
 #include <FredEmmott/GUI/Immediate/Result.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/CommandBar.hpp>
-#include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
-#include <FredEmmott/GUI/detail/widget_detail.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
+#include <FredEmmott/GUI_detail/widget_detail.hpp>
 
 #include "ID.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 struct AppBarButtonFlyoutContext : Widgets::Context {
   bool mIsOpen {false};
 };
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 using AppBarButtonResult = Result<
   nullptr,
@@ -32,7 +36,10 @@ using AppBarButtonFlyoutResult = Result<
   bool,
   immediate_detail::ConditionallyScopeableResultMixin>;
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 inline AppBarButtonFlyoutResult BeginAppBarFlyoutButtonWithOpenFlag(
   Widgets::AppBarButton* const widget,
@@ -87,7 +94,8 @@ inline AppBarButtonFlyoutResult BeginAppBarFlyoutButtonWithContext(
   return {widget, flyout.GetValue()};
 }
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 [[nodiscard]]
 inline AppBarButtonResult AppBarButton(

@@ -4,7 +4,7 @@
 
 #include "Button.hpp"
 #include "Focusable.hpp"
-#include "FredEmmott/GUI/detail/SelectionPill.hpp"
+#include "FredEmmott/GUI_detail/selection_pill_detail/SelectionPill.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
@@ -49,7 +49,8 @@ class ComboBoxItem : public Button, public ISelectionItem {
   FrameRateRequirement GetFrameRateRequirement() const noexcept override;
 
  private:
-  using SelectionPill = ::FredEmmott::GUI::detail::SelectionPill;
+  using SelectionPill
+    = ::FredEmmott::GUI_detail::selection_pill_detail::SelectionPill;
   mutable ISelectionContainer* mSelectionContainer {};
   SelectionPill mSelectionPill {SelectionPill::State::NotSelected};
 };

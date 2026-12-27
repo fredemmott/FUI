@@ -8,7 +8,10 @@
 #include <source_location>
 #include <string>
 
+namespace FredEmmott::GUI_detail::immediate_detail {}
+
 namespace FredEmmott::GUI::Immediate {
+using namespace ::FredEmmott::GUI_detail;
 
 template <class T>
 concept hashable = requires(T v) {

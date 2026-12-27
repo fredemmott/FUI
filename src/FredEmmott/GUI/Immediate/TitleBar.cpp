@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 #include "TitleBar.hpp"
 
-#include "FredEmmott/GUI/detail/immediate_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 

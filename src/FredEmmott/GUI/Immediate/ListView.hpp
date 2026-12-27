@@ -4,8 +4,8 @@
 
 #include <FredEmmott/GUI/Immediate/Result.hpp>
 #include <FredEmmott/GUI/Widgets/ListView.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
-#include <FredEmmott/GUI/detail/immediate/widget_from_result.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/widget_from_result.hpp>
 #include <algorithm>
 #include <concepts>
 #include <functional>
@@ -16,7 +16,10 @@
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 template <class TKey>
 struct ListViewContext : Widgets::Context {
@@ -93,7 +96,8 @@ struct ListViewResultMixin {
   }
 };
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 template <class TKey>
 using ListViewResultFor

@@ -4,7 +4,7 @@
 
 #include <FredEmmott/GUI/Immediate/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
-#include <FredEmmott/GUI/detail/immediate/Widget.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
 
 namespace FredEmmott::GUI::Immediate {
 

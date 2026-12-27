@@ -10,10 +10,10 @@
 #include <FredEmmott/GUI/Direct2DRenderer.hpp>
 #include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/SystemSettings.hpp>
-#include <FredEmmott/GUI/detail/direct_write_detail/DirectWriteFontProvider.hpp>
-#include <FredEmmott/GUI/detail/immediate_detail.hpp>
-#include <FredEmmott/GUI/detail/win32_detail.hpp>
-#include <FredEmmott/GUI/detail/win32_detail/CopySoftwareBitmap.hpp>
+#include <FredEmmott/GUI_detail/direct_write_detail/DirectWriteFontProvider.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail.hpp>
+#include <FredEmmott/GUI_detail/win32_detail.hpp>
+#include <FredEmmott/GUI_detail/win32_detail/CopySoftwareBitmap.hpp>
 #include <felly/numeric_cast.hpp>
 #include <format>
 

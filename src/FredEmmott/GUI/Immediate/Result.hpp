@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <FredEmmott/GUI/Immediate/ID.hpp>
 #include <FredEmmott/GUI/Style.hpp>
 #include <FredEmmott/GUI/Widgets/Widget.hpp>
-#include <FredEmmott/GUI/detail/immediate/EnableDisableResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/ScopeableResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/StyledResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/InternalWidgetResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/ValueResultMixin.hpp>
-#include <FredEmmott/GUI/detail/immediate/widget_from_result.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/EnableDisableResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ScopeableResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/StyledResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/InternalWidgetResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ValueResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/widget_from_result.hpp>
 
 namespace FredEmmott::GUI::Immediate {
 template <void (*TEndWidget)() = nullptr, class TValue = void, class... TMixins>

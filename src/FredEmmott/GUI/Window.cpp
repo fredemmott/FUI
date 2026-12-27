@@ -9,7 +9,7 @@
 #include "Immediate/ContentDialog.hpp"
 #include "SystemSettings.hpp"
 #include "assert.hpp"
-#include "detail/immediate_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail.hpp"
 
 namespace FredEmmott::GUI {
 

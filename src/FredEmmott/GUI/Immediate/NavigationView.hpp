@@ -5,8 +5,8 @@
 #include <FredEmmott/GUI/Widgets/NavigationView.hpp>
 #include <FredEmmott/GUI/Widgets/NavigationViewBackButton.hpp>
 #include <FredEmmott/GUI/Widgets/NavigationViewItem.hpp>
-#include <FredEmmott/GUI/detail/immediate/SelectionManager.hpp>
-#include <FredEmmott/GUI/detail/immediate/ToolTipResultMixin.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/SelectionManager.hpp>
+#include <FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp>
 #include <concepts>
 #include <cstddef>
 #include <stack>
@@ -15,13 +15,16 @@
 #include <vector>
 
 #include "FredEmmott/GUI/Widgets/NavigationViewSettingsItem.hpp"
-#include "FredEmmott/GUI/detail/immediate/Widget.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 #include "Result.hpp"
 #include "selectable_key.hpp"
 
 namespace FredEmmott::GUI::Immediate {
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 template <selectable_key_storage TKey>
 struct NavigationViewContext : Widgets::Context {
@@ -104,7 +107,8 @@ template <class... Ts>
 struct totally_ordered_msvc_workaround_t<std::variant<Ts...>>
   : std::bool_constant<(std::totally_ordered<Ts> && ...)> {};
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 inline void EndNavigationView() {
   immediate_detail::PopParentOverride();
@@ -206,7 +210,10 @@ using NavigationViewItemResult = Result<
   immediate_detail::ToolTipResultMixin,
   immediate_detail::ConditionallyScopeableResultMixin>;
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 
 template <selectable_key T>
 NavigationViewItemResult BeginNavigationViewItemImpl(
@@ -244,7 +251,8 @@ NavigationViewItemResult BeginNavigationViewItemImpl(
   return {w, true};
 }
 
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 
 template <selectable_key T>
 NavigationViewItemResult BeginNavigationViewItem(

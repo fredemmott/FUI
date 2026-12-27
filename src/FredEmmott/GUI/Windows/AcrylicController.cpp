@@ -19,7 +19,7 @@
 
 #include "FredEmmott/GUI/Brush.hpp"
 #include "FredEmmott/GUI/SystemSettings.hpp"
-#include "FredEmmott/GUI/detail/win32_detail.hpp"
+#include "FredEmmott/GUI_detail/win32_detail.hpp"
 #include "FredEmmott/utility/almost_equal.hpp"
 
 namespace FredEmmott::GUI {

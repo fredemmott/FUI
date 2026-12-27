@@ -10,7 +10,7 @@
 #include "FredEmmott/GUI/StaticTheme/ToolTip.hpp"
 #include "FredEmmott/GUI/Widgets/PopupWindow.hpp"
 #include "FredEmmott/GUI/Windows/Win32Window.hpp"
-#include "FredEmmott/GUI/detail/immediate_detail.hpp"
+#include "FredEmmott/GUI_detail/immediate_detail.hpp"
 #include "PopupWindow.hpp"
 namespace FredEmmott::GUI::Immediate {
 namespace {
@@ -56,7 +56,10 @@ ToolTipResult BeginToolTipForPreviousWidget(const ID id) {
   return BeginToolTipForWidget(GetCurrentNode(), id);
 }
 
-namespace immediate_detail {
+}// namespace FredEmmott::GUI::Immediate
+namespace FredEmmott::GUI_detail::immediate_detail {
+using namespace FredEmmott::GUI;
+using namespace FredEmmott::GUI::Immediate;
 [[nodiscard]]
 ToolTipResult BeginToolTipForWidget(Widgets::Widget* w, const ID id) {
   if (!w) [[unlikely]] {
@@ -100,5 +103,6 @@ ToolTipResult BeginToolTipForWidget(Widgets::Widget* w, const ID id) {
   }
   return true;
 }
-}// namespace immediate_detail
+}// namespace FredEmmott::GUI_detail::immediate_detail
+namespace FredEmmott::GUI::Immediate {
 }// namespace FredEmmott::GUI::Immediate
