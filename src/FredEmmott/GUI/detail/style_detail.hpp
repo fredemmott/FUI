@@ -21,6 +21,7 @@ class StyleProperty;
   X(GUI::FlexDirection, FlexDirection) \
   X(GUI::Font, Font) \
   X(GUI::Justify, Justify) \
+  X(GUI::Length, Length) \
   X(GUI::Overflow, Overflow) \
   X(GUI::PointerEvents, PointerEvents) \
   X(GUI::PositionType, PositionType) \
@@ -97,8 +98,8 @@ class StyleProperty;
   X(Top, float, Self) \
   X(TransformOriginX, float, Self) \
   X(TransformOriginY, float, Self) \
-  X(TranslateX, float, Self) \
-  X(TranslateY, float, Self) \
+  X(TranslateX, Length, Self) \
+  X(TranslateY, Length, Self) \
   X(Width, float, Self) \
   X(WindowBackdrop, GUI::WindowBackdrop, Self) \
   X(WindowTheme, GUI::StaticTheme::Theme, Self) \

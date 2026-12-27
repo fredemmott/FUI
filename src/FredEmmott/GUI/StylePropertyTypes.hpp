@@ -3,6 +3,48 @@
 #pragma once
 
 namespace FredEmmott::GUI {
+
+enum class Unit {
+  Undefined,
+  DIP,
+  Percent,
+  Auto,
+};
+
+struct Length {
+  Length() : Length(std::numeric_limits<float>::quiet_NaN(), Unit::Undefined) {}
+
+  /* implicit */ constexpr Length(const float value) noexcept
+    : Length(value, Unit::DIP) {}
+
+  static constexpr Length Percent(const float value) noexcept {
+    return {value, Unit::Percent};
+  }
+
+  static constexpr Length Auto() noexcept {
+    return {std::numeric_limits<float>::quiet_NaN(), Unit::Auto};
+  }
+
+  [[nodiscard]]
+  constexpr Unit GetUnit() const noexcept {
+    return mUnit;
+  }
+
+  [[nodiscard]]
+  constexpr float GetValue() const noexcept {
+    return mValue;
+  }
+
+  constexpr bool operator==(const Length&) const noexcept = default;
+
+ private:
+  constexpr Length(const float value, const Unit unit) noexcept
+    : mUnit(unit),
+      mValue(value) {}
+  Unit mUnit {Unit::DIP};
+  float mValue {};
+};
+
 enum class PointerEvents {
   Auto,
   None,

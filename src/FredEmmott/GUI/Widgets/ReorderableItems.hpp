@@ -35,8 +35,14 @@ bool ReorderItems(
     }));
   const auto to = std::min(insertion, children.size() - 1);
   if (from == to) {
-    const auto baseY = dragged->GetTopLeftCanvasPoint().mY
-      - dragged->GetComputedStyle().TranslateY().value_or(0);
+    const auto translateY
+      = dragged->GetComputedStyle()
+          .TranslateY()
+          .and_then([dragged](const Length& l) {
+            return dragged->ResolveHeight(l);
+          })
+          .value_or(0.f);
+    const auto baseY = dragged->GetTopLeftCanvasPoint().mY - translateY;
     dragged->SetDragOffset(pointerY - pointerOffsetY - baseY);
     return false;
   }
@@ -47,23 +53,35 @@ bool ReorderItems(
     oldPositions.emplace(child, child->GetTopLeftCanvasPoint(container).mY);
   }
   const auto first = children.front();
-  const auto firstBaseY = oldPositions.at(first)
-    - first->GetComputedStyle().TranslateY().value_or(0);
+  const auto firstTranslateY
+    = first->GetComputedStyle()
+        .TranslateY()
+        .and_then([first](const Length& l) { return first->ResolveHeight(l); })
+        .value_or(0.f);
+  const auto firstBaseY = oldPositions.at(first) - firstTranslateY;
   auto gap = 0.0f;
   if (children.size() > 1) {
     const auto second = children[1];
-    const auto secondBaseY = oldPositions.at(second)
-      - second->GetComputedStyle().TranslateY().value_or(0);
+    const auto secondTranslateY
+      = second->GetComputedStyle()
+          .TranslateY()
+          .and_then([second](const Length& l) {
+            return second->ResolveHeight(l);
+          })
+          .value_or(0.f);
+    const auto secondBaseY = oldPositions.at(second) - secondTranslateY;
     gap = secondBaseY - firstBaseY - first->GetSize().mHeight;
   }
 
   if (from < to) {
     std::ranges::rotate(
-      children.begin() + from, children.begin() + from + 1,
+      children.begin() + from,
+      children.begin() + from + 1,
       children.begin() + to + 1);
   } else {
     std::ranges::rotate(
-      children.begin() + to, children.begin() + from,
+      children.begin() + to,
+      children.begin() + from,
       children.begin() + from + 1);
   }
   std::invoke(onReorder, from, to, children);
@@ -73,8 +91,7 @@ bool ReorderItems(
   auto nextY = firstBaseY;
   for (auto* const child: children) {
     if (child == dragged) {
-      dragged->SetDragOffset(
-        pointerY - pointerOffsetY - containerTopY - nextY);
+      dragged->SetDragOffset(pointerY - pointerOffsetY - containerTopY - nextY);
     } else {
       static_cast<ReorderableItem*>(child)->AnimateShift(
         oldPositions.at(child) - nextY);

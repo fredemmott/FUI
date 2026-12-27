@@ -253,7 +253,21 @@ class Widget {
     return this;
   }
 
+  [[nodiscard]]
+  auto ResolveWidth(const Length& l) const {
+    return ResolveLength(l, Dimension::Width);
+  }
+
+  [[nodiscard]]
+  auto ResolveHeight(const Length& l) const {
+    return ResolveLength(l, Dimension::Height);
+  }
+
  protected:
+  enum class Dimension {
+    Width,
+    Height,
+  };
   enum class StateFlags {
     Default = 0,
     None = 0,
@@ -431,6 +445,9 @@ class Widget {
 
   [[nodiscard]]
   bool IsMouseButtonSink() const noexcept;
+
+  [[nodiscard]]
+  std::optional<float> ResolveLength(const Length&, Dimension) const noexcept;
 };
 
 consteval bool is_bitflag_enum(std::type_identity<Widget::StateFlags>) {

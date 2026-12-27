@@ -91,6 +91,14 @@ class StyleProperty {
     return std::nullopt;
   }
 
+  template <class F>
+  constexpr std::invoke_result_t<F, const T&> and_then(F&& f) const {
+    if (has_value()) {
+      return std::invoke(std::forward<F>(f), value());
+    }
+    return std::nullopt;
+  }
+
   template <class U>
   StyleProperty(
     U&& u,

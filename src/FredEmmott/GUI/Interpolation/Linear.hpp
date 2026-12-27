@@ -7,7 +7,8 @@
 
 namespace FredEmmott::GUI {
 class Font;
-}
+struct Length;
+}// namespace FredEmmott::GUI
 
 namespace FredEmmott::GUI::Interpolation {
 
@@ -26,10 +27,12 @@ concept trivially_lerpable = requires(T a, T b) {
  * ratio.
  */
 template <trivially_lerpable T>
+[[nodiscard]]
 constexpr T Linear(T start, T end, float ratio) noexcept {
   return start + ((end - start) * ratio);
 }
 
+[[nodiscard]]
 constexpr Color
 Linear(const Color& startRef, const Color& endRef, const float ratio) noexcept {
   constexpr auto& f = Linear<float>;
@@ -44,13 +47,20 @@ Linear(const Color& startRef, const Color& endRef, const float ratio) noexcept {
  * The brushes must both be `SolidColor` brushes; otherwise, it will return
  * the start brush if ratio is < 0.5, and the end brush otherwise
  */
+[[nodiscard]]
 Brush Linear(const Brush& startRef, const Brush& endRef, float ratio);
 
 // Linear interpolation between two `Font`s
+[[nodiscard]]
 Font Linear(const Font& startRef, const Font& endRef, float ratio);
 
+[[nodiscard]]
 CornerRadius
 Linear(const CornerRadius& startRef, const CornerRadius& endRef, float ratio);
+
+[[nodiscard]]
+Length
+Linear(const Length& startRef, const Length& endRef, float ratio) noexcept;
 
 /// A type where we are able to linearly interpolate between two values.
 template <class T>

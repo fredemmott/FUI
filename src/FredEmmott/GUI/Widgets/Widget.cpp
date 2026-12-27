@@ -215,6 +215,25 @@ inline bool Widget::IsMouseButtonSink() const noexcept {
   return (mDirectStateFlags & TestBits) != StateFlags::None;
 }
 
+std::optional<float> Widget::ResolveLength(const Length& l, const Dimension d)
+  const noexcept {
+  switch (l.GetUnit()) {
+    case Unit::Auto:
+    case Unit::Undefined:
+      return std::nullopt;
+    case Unit::DIP:
+      return l.GetValue();
+    case Unit::Percent:
+      switch (d) {
+        case Dimension::Width:
+          return l.GetValue() * YGNodeLayoutGetWidth(mYoga.get()) / 100.f;
+        case Dimension::Height:
+          return l.GetValue() * YGNodeLayoutGetHeight(mYoga.get()) / 100.f;
+      }
+  }
+  std::unreachable();
+}
+
 Widget::Widget(
   Window* const ownerWindow,
   const StyleClass primaryClass,
@@ -427,13 +446,28 @@ void Widget::Paint(Renderer* renderer) const {
   const auto layer = renderer->ScopedLayer(opacity);
   const auto yoga = this->GetLayoutNode();
 
+  const auto translateX
+    = style.TranslateX()
+        .and_then([this](const Length& l) {
+          return this->ResolveLength(l, Dimension::Width);
+        })
+        .value_or(0.f);
+  const auto translateY
+    = style.TranslateY()
+        .and_then([this](const Length& l) {
+          return this->ResolveLength(l, Dimension::Height);
+        })
+        .value_or(0.f);
+
   renderer->Translate(
-    YGNodeLayoutGetLeft(yoga) + style.TranslateX().value_or(0),
-    YGNodeLayoutGetTop(yoga) + style.TranslateY().value_or(0));
+    YGNodeLayoutGetLeft(yoga) + translateX,
+    YGNodeLayoutGetTop(yoga) + translateY);
+
   const Rect rect {Size {
     YGNodeLayoutGetWidth(yoga),
     YGNodeLayoutGetHeight(yoga),
   }};
+
   if (
     style.HasRotate() && !utility::almost_equal(style.Rotate().value(), 0.f)) {
     renderer->Rotate(
@@ -617,8 +651,16 @@ Widget::MouseEventResult Widget::DispatchMouseEvent(
     result.mTarget = this;
     mDirectStateFlags |= StateFlags::Hovered;
     event = event.WithOffset({
-      -mComputedStyle.TranslateX().value_or(0),
-      -mComputedStyle.TranslateY().value_or(0),
+      -mComputedStyle.TranslateX()
+         .and_then([this](const Length& l) {
+           return ResolveLength(l, Dimension::Width);
+         })
+         .value_or(0),
+      -mComputedStyle.TranslateY()
+         .and_then([this](const Length& l) {
+           return ResolveLength(l, Dimension::Height);
+         })
+         .value_or(0),
     });
   }
   const bool isHovered
@@ -827,8 +869,16 @@ Point Widget::GetTopLeftCanvasPoint(const Widget* const relativeTo) const {
     position.mY += YGNodeLayoutGetTop(yoga);
 
     const auto& style = widget->GetComputedStyle();
-    position.mX += style.TranslateX().value_or(0);
-    position.mY += style.TranslateY().value_or(0);
+    position.mX += style.TranslateX()
+                     .and_then([this](const Length& l) {
+                       return ResolveLength(l, Dimension::Width);
+                     })
+                     .value_or(0);
+    position.mY += style.TranslateY()
+                     .and_then([this](const Length& l) {
+                       return ResolveLength(l, Dimension::Height);
+                     })
+                     .value_or(0);
   }
   return position;
 }
