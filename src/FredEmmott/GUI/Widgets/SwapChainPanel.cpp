@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 #include "FredEmmott/GUI/SwapChain_Resources.hpp"
 #include "FredEmmott/GUI/Window.hpp"
@@ -67,10 +68,14 @@ void SwapChainPanel::PaintOwnContent(
       = !entry.mCompletionFlag || entry.mCompletionFlag->IsComplete();
     return producerComplete && rendererComplete;
   });
-  if (!lock->mContent) {
+  if (!lock->mPendingTextureIndex.empty()) {
+    lock->mFrontTextureIndex = std::exchange(
+      lock->mPendingTextureIndex, SwapChainIndex {});
+  }
+  if (lock->mFrontTextureIndex.empty()) {
     return;
   }
-  auto& slot = lock->mTextures[lock->mContent->mTextureIndex];
+  auto& slot = lock->mTextures[lock->mFrontTextureIndex];
   if (!slot.mImportedTexture) {
     slot.mImportedTexture = renderer->ImportTexture(
       ImportedTexture::HandleKind::NTHandle,

@@ -27,9 +27,6 @@ class SwapChainPanel final : public Widget {
  private:
   friend class ::FredEmmott::GUI::SwapChain;
   using Resources = SwapChain::Resources;
-  struct Submission {
-    size_t mTextureIndex {};
-  };
 
   std::shared_ptr<Resources> mResources;
   FrameCallback mFrameCallback;

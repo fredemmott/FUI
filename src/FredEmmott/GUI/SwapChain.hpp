@@ -48,7 +48,8 @@ class SwapChain final {
   ~SwapChain();
 
   /// Begin a frame with the desired texture size in physical pixels.
-  /// Returns no frame for an empty size or an unavailable swapchain.
+  /// Returns no frame for an empty size, an unavailable swapchain, or when no
+  /// writable texture is available.
   [[nodiscard]]
   std::optional<BeginFrameInfo> BeginFrame(BasicSize<uint16_t> size);
   void EndFrame(const BeginFrameInfo&, const EndFrameInfo&);

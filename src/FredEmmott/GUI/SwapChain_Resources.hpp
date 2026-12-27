@@ -5,17 +5,38 @@
 #include <FredEmmott/GUI/config.hpp>
 #include <array>
 #include <atomic>
+#include <cstdint>
 #include <felly/guarded_data.hpp>
+#include <optional>
 #include <vector>
 #include <wil/resource.h>
 
 #include "SwapChain.hpp"
-#include "Widgets/SwapChainPanel.hpp"
 
 namespace FredEmmott::GUI {
-struct SwapChain::Resources final {
-  using SwapChainPanel = Widgets::SwapChainPanel;
+class Window;
 
+struct SwapChainIndex final {
+  static constexpr uint8_t EmptyValue = 0xFF;
+
+  uint8_t mValue {EmptyValue};
+
+  constexpr SwapChainIndex() = default;
+  constexpr SwapChainIndex(uint8_t value) : mValue(value) {}
+
+  [[nodiscard]] constexpr bool empty() const noexcept {
+    return mValue == EmptyValue;
+  }
+
+  operator uint8_t() const noexcept {
+    FUI_ASSERT(!this->empty());
+    return mValue;
+  }
+
+  constexpr bool operator==(const SwapChainIndex&) const = default;
+};
+
+struct SwapChain::Resources final {
   struct TextureSlot {
     BasicSize<uint16_t> mSize {};
     std::unique_ptr<ImportedTexture> mTexture;
@@ -25,6 +46,8 @@ struct SwapChain::Resources final {
     std::unique_ptr<ImportedFence> mDrawFence;
     uint64_t mFenceValue {};
     std::shared_ptr<GPUCompletionFlag> mCompletionFlag;
+    std::optional<uint64_t> mLastSubmittedFrame;
+    uint64_t mInUseSequenceNumber {};
     bool mInUse {};
   };
 
@@ -38,9 +61,11 @@ struct SwapChain::Resources final {
   };
 
   struct GuardedData {
-    std::optional<SwapChainPanel::Submission> mContent;
     Window* mOwnerWindow {};
     std::array<TextureSlot, SwapChainLength> mTextures;
+    SwapChainIndex mFrontTextureIndex;
+    SwapChainIndex mPendingTextureIndex;
+    uint64_t mNextProducerSequenceNumber {};
     std::vector<TreadmillEntry> mTreadmill;
     std::shared_ptr<ImportedTextureFactory> mTextureFactory;
   };
@@ -52,7 +77,6 @@ struct SwapChain::Resources final {
   felly::guarded_data<GuardedData> mGuarded;
 
   std::atomic_flag mReady;
-  std::atomic<uint64_t> mNextFrameNumber {};
 };
 
 }// namespace FredEmmott::GUI

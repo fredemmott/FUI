@@ -3,10 +3,12 @@
 
 #include "SwapChain.hpp"
 
-#include "SwapChain_Resources.hpp"
-#include "Widgets/SwapChainPanel.hpp"
-#include "Window.hpp"
+#include <cstddef>
+#include <utility>
+
 #include "FredEmmott/GUI_detail/win32_detail.hpp"
+#include "SwapChain_Resources.hpp"
+#include "Window.hpp"
 
 namespace FredEmmott::GUI {
 
@@ -24,7 +26,7 @@ std::optional<SwapChain::BeginFrameInfo> SwapChain::BeginFrame(
   }
 
   mStrong->mReady.wait(false);
-  bool hasOwner {};
+  bool hasOwner;
   {
     auto guarded = mStrong->mGuarded.lock();
     hasOwner = guarded->mOwnerWindow != nullptr;
@@ -33,26 +35,51 @@ std::optional<SwapChain::BeginFrameInfo> SwapChain::BeginFrame(
     mStrong.reset();
     return {};
   }
-  const auto frameNumber = mStrong->mNextFrameNumber++;
-  const auto idx = frameNumber % SwapChainLength;
+  SwapChainIndex idx {};
+  uint64_t frameNumber {};
   std::shared_ptr<ImportedFence> fence;
   std::shared_ptr<GPUCompletionFlag> completion;
   uint64_t fenceValue {};
   bool resize {};
+  bool available {};
   {
     auto guarded = mStrong->mGuarded.lock();
-    auto& slot = guarded->mTextures[idx];
-    FUI_ALWAYS_ASSERT(!slot.mInUse);
-    slot.mInUse = true;
-    if (guarded->mContent && guarded->mContent->mTextureIndex == idx) {
-      guarded->mContent.reset();
+    const auto firstSequenceNumber = guarded->mNextProducerSequenceNumber;
+    for (std::size_t offset = 0;
+         offset < static_cast<std::size_t>(SwapChainLength);
+         ++offset) {
+      const auto candidateFrameNumber = firstSequenceNumber + offset;
+      const SwapChainIndex candidate {
+        static_cast<uint8_t>(candidateFrameNumber % SwapChainLength)};
+      const auto& candidateSlot = guarded->mTextures[candidate];
+      if (candidateSlot.mInUse || candidate == guarded->mFrontTextureIndex) {
+        continue;
+      }
+      idx = candidate;
+      frameNumber = candidateFrameNumber;
+      break;
     }
-    resize = slot.mSize != size;
-    fence = slot.mFence;
-    fenceValue = slot.mFenceValue;
-    completion = slot.mCompletionFlag;
+    if (!idx.empty()) {
+      auto& slot = guarded->mTextures[idx];
+      if (idx == guarded->mPendingTextureIndex) {
+        guarded->mPendingTextureIndex = {};
+      }
+      slot.mInUse = true;
+      slot.mInUseSequenceNumber = frameNumber;
+      slot.mLastSubmittedFrame.reset();
+      guarded->mNextProducerSequenceNumber = frameNumber + 1;
+      resize = slot.mSize != size;
+      fence = slot.mFence;
+      fenceValue = slot.mFenceValue;
+      completion = slot.mCompletionFlag;
+      available = true;
+    }
   }
-  if (resize && fence) {
+  if (!available) {
+    mStrong.reset();
+    return {};
+  }
+  if (fence) {
     fence->Wait(fenceValue);
   }
   if (completion) {
@@ -89,7 +116,8 @@ std::optional<SwapChain::BeginFrameInfo> SwapChain::BeginFrame(
 void SwapChain::EndFrame(const BeginFrameInfo& begin, const EndFrameInfo& end) {
   FUI_ASSERT(mStrong);
 
-  const auto idx = begin.mSequenceNumber % SwapChainLength;
+  const SwapChainIndex idx {
+    static_cast<uint8_t>(begin.mSequenceNumber % SwapChainLength)};
   FUI_ALWAYS_ASSERT(end.mFence);
   wil::unique_handle handle;
   if (!DuplicateHandle(
@@ -113,7 +141,8 @@ void SwapChain::EndFrame(const BeginFrameInfo& begin, const EndFrameInfo& end) {
     auto guarded = mStrong->mGuarded.lock();
     auto& slot = guarded->mTextures[idx];
     FUI_ALWAYS_ASSERT(
-      slot.mInUse && slot.mTexture->GetSharedHandle() == begin.mTexture);
+      slot.mInUse && slot.mInUseSequenceNumber == begin.mSequenceNumber
+      && slot.mTexture->GetSharedHandle() == begin.mTexture);
     if (slot.mDrawFence) {
       guarded->mTreadmill.push_back({
         .mDrawFence = std::move(slot.mDrawFence),
@@ -126,8 +155,30 @@ void SwapChain::EndFrame(const BeginFrameInfo& begin, const EndFrameInfo& end) {
     slot.mFence = std::move(fence);
     slot.mFenceValue = end.mFenceValue;
     slot.mInUse = false;
+    slot.mLastSubmittedFrame = begin.mSequenceNumber;
+    slot.mInUseSequenceNumber = 0;
+
+    const auto isNewerThanFront = [&] {
+      if (guarded->mFrontTextureIndex.empty()) {
+        return true;
+      }
+      const auto& frontSlot = guarded->mTextures[guarded->mFrontTextureIndex];
+      FUI_ALWAYS_ASSERT(frontSlot.mLastSubmittedFrame);
+      return begin.mSequenceNumber > *frontSlot.mLastSubmittedFrame;
+    }();
+    const auto isNewerThanPending = [&] {
+      if (guarded->mPendingTextureIndex.empty()) {
+        return true;
+      }
+      const auto& pendingSlot
+        = guarded->mTextures[guarded->mPendingTextureIndex];
+      FUI_ALWAYS_ASSERT(pendingSlot.mLastSubmittedFrame);
+      return begin.mSequenceNumber > *pendingSlot.mLastSubmittedFrame;
+    }();
+    if (isNewerThanFront && isNewerThanPending) {
+      guarded->mPendingTextureIndex = idx;
+    }
     if (guarded->mOwnerWindow) {
-      guarded->mContent = Widgets::SwapChainPanel::Submission {idx};
       guarded->mOwnerWindow->RequestImmediateFrame();
     }
   }
