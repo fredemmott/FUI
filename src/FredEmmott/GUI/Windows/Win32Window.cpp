@@ -23,14 +23,14 @@
 #include <FredEmmott/GUI/Widgets/Widget.hpp>
 #include <FredEmmott/GUI/assert.hpp>
 #include <FredEmmott/GUI/config.hpp>
-#include <FredEmmott/GUI_detail/win32_detail.hpp>
-#include <FredEmmott/GUI_detail/win32_detail/TSFTextStore.hpp>
-#include <FredEmmott/GUI_detail/win32_detail/UIANode.hpp>
-#include <FredEmmott/GUI_detail/win32_detail/UIARoot.hpp>
 #include <FredEmmott/GUI/events/HitTestEvent.hpp>
 #include <FredEmmott/GUI/events/KeyEvent.hpp>
 #include <FredEmmott/GUI/events/MouseEvent.hpp>
 #include <FredEmmott/GUI/events/TextInputEvent.hpp>
+#include <FredEmmott/GUI_detail/win32_detail.hpp>
+#include <FredEmmott/GUI_detail/win32_detail/TSFTextStore.hpp>
+#include <FredEmmott/GUI_detail/win32_detail/UIANode.hpp>
+#include <FredEmmott/GUI_detail/win32_detail/UIARoot.hpp>
 #include <boost/container/static_vector.hpp>
 #include <felly/numeric_cast.hpp>
 #include <filesystem>
@@ -241,30 +241,9 @@ Win32Window::Win32Window(
     mInitialPlacement = *options.mInitialPlacement;
   }
 
-  switch (options.mInitialShowState) {
-    case Options::InitialShowState::UseSystemDefault:
-      break;
-    case Options::InitialShowState::Normal:
-      mShowCommand = SW_SHOWNORMAL;
-      break;
-    case Options::InitialShowState::Minimized:
-      mShowCommand = SW_SHOWMINIMIZED;
-      break;
-    case Options::InitialShowState::Maximized:
-      mShowCommand = SW_SHOWMAXIMIZED;
-      break;
-  }
-
   if (
     const auto* placement = std::get_if<WINDOWPLACEMENT>(&mInitialPlacement)) {
-    const auto hasNonNormalOptionShowCommand
-      = options.mInitialShowState == Options::InitialShowState::Minimized
-      || options.mInitialShowState == Options::InitialShowState::Maximized;
-    if (!hasNonNormalOptionShowCommand) {
-      mShowCommand = (nCmdShow == SW_SHOWNORMAL)
-        ? static_cast<int>(placement->showCmd)
-        : nCmdShow;
-    }
+    mShowCommand = static_cast<int>(placement->showCmd);
   }
 
   if (options.mDXGIFactory) {
