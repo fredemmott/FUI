@@ -170,9 +170,7 @@ void demo_buttons() {
 
     if (
       const auto flyout
-      = fuii::BeginAppBarFlyoutButton(
-          fuii::AppBarButton("\ue712", "More").Compact(isCompact))
-          .Scoped()) {
+      = fuii::BeginAppBarFlyoutButton("\ue712", "More").Scoped()) {
       std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi");
       std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
       fuii::MenuFlyoutSeparator();

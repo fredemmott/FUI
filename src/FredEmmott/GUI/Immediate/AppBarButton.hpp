@@ -23,44 +23,10 @@ struct AppBarButtonFlyoutContext : Widgets::Context {
 struct AppBarButtonResultMixin {
   template <class Self>
   decltype(auto) Compact(this Self&& self, const bool compact = true) {
-    const auto w = immediate_detail::GetCurrentNode<Widgets::AppBarButton>();
+    const auto w
+      = immediate_detail::widget_from_result<Widgets::AppBarButton>(self);
     w->SetIsCompact(compact);
     return std::forward<Self>(self);
-  }
-
-  template <class Self>
-  decltype(auto) Flyout(this Self&& self, bool* open) {
-    const auto w = immediate_detail::GetCurrentNode<Widgets::AppBarButton>();
-    if (open && self.GetValue()) {
-      *open = true;
-    }
-    w->SetHasFlyout(open != nullptr);
-    w->SetIsFlyoutOpen(open && *open);
-    return std::forward<Self>(self);
-  }
-
-  template <class Self>
-  auto Flyout(this Self&& self) {
-    const auto w = immediate_detail::GetCurrentNode<Widgets::AppBarButton>();
-    const auto context
-      = w->GetOrCreateContext<immediate_detail::AppBarButtonFlyoutContext>();
-    const auto anchorContext
-      = w->GetContext<Widgets::widget_detail::PopupAnchorContext>();
-    const bool closeRequested
-      = anchorContext && anchorContext->mCloseRequests
-      && (anchorContext->mCloseRequests->mCloseParentPopupRequested
-          || anchorContext->mCloseRequests->mCloseAttachedPopupRequested);
-    if (closeRequested) {
-      context->mIsOpen = false;
-    } else if (self.GetValue()) {
-      context->mIsOpen = true;
-    }
-    w->SetHasFlyout(true);
-    w->SetIsFlyoutOpen(context->mIsOpen);
-    auto flyout = BeginMenuFlyout(
-      &context->mIsOpen, ID {"AppBarButtonFlyout"}.Mixin(ID {w->GetID()}));
-    w->SetIsFlyoutOpen(context->mIsOpen);
-    return flyout;
   }
 };
 
@@ -72,18 +38,26 @@ using AppBarButtonResult = Result<
   immediate_detail::ToolTipResultMixin,
   immediate_detail::AppBarButtonResultMixin>;
 
+using AppBarButtonFlyoutResult = Result<
+  &EndMenuFlyout,
+  bool,
+  immediate_detail::ConditionallyScopeableResultMixin,
+  immediate_detail::AppBarButtonResultMixin>;
+
 namespace immediate_detail {
 
-template <class TButtonResult>
-MenuFlyoutResult BeginAppBarFlyoutButtonWithOpenFlag(
-  TButtonResult&& button,
+inline AppBarButtonFlyoutResult BeginAppBarFlyoutButtonWithOpenFlag(
+  Widgets::AppBarButton* const widget,
+  const bool wasActivated,
   bool* const open) {
-  const auto widget = GetCurrentNode<Widgets::AppBarButton>();
-  button.Flyout(open);
-  if (!open) {
-    return false;
+  if (open && wasActivated) {
+    *open = true;
   }
-
+  widget->SetHasFlyout(open != nullptr);
+  widget->SetIsFlyoutOpen(open && *open);
+  if (!open) {
+    return {widget, false};
+  }
   const auto anchorContext
     = widget->GetContext<Widgets::widget_detail::PopupAnchorContext>();
   if (
@@ -92,13 +66,37 @@ MenuFlyoutResult BeginAppBarFlyoutButtonWithOpenFlag(
         || anchorContext->mCloseRequests->mCloseAttachedPopupRequested)) {
     *open = false;
     widget->SetIsFlyoutOpen(false);
-    return false;
+    return {widget, false};
   }
 
   const auto flyout = BeginMenuFlyout(
     open, ID {"AppBarButtonFlyout"}.Mixin(ID {widget->GetID()}));
   widget->SetIsFlyoutOpen(*open);
-  return flyout;
+  return {widget, static_cast<bool>(flyout)};
+}
+
+inline AppBarButtonFlyoutResult BeginAppBarFlyoutButtonWithContext(
+  Widgets::AppBarButton* const widget,
+  const bool wasActivated) {
+  const auto context
+    = widget->GetOrCreateContext<AppBarButtonFlyoutContext>();
+  const auto anchorContext
+    = widget->GetContext<Widgets::widget_detail::PopupAnchorContext>();
+  const bool closeRequested
+    = anchorContext && anchorContext->mCloseRequests
+    && (anchorContext->mCloseRequests->mCloseParentPopupRequested
+        || anchorContext->mCloseRequests->mCloseAttachedPopupRequested);
+  if (closeRequested) {
+    context->mIsOpen = false;
+  } else if (wasActivated) {
+    context->mIsOpen = true;
+  }
+  widget->SetHasFlyout(true);
+  widget->SetIsFlyoutOpen(context->mIsOpen);
+  auto flyout = BeginMenuFlyout(
+    &context->mIsOpen, ID {"AppBarButtonFlyout"}.Mixin(ID {widget->GetID()}));
+  widget->SetIsFlyoutOpen(context->mIsOpen);
+  return {widget, flyout.GetValue()};
 }
 
 }// namespace immediate_detail
@@ -125,32 +123,28 @@ inline AppBarButtonResult AppBarButton(
 }
 
 [[nodiscard]]
-inline MenuFlyoutResult BeginAppBarFlyoutButton(AppBarButtonResult button) {
-  return button.Flyout();
-}
-
-[[nodiscard]]
-inline MenuFlyoutResult BeginAppBarFlyoutButton(
-  AppBarButtonResult button,
-  bool* open) {
-  return immediate_detail::BeginAppBarFlyoutButtonWithOpenFlag(button, open);
-}
-
-[[nodiscard]]
-inline MenuFlyoutResult BeginAppBarFlyoutButton(
+inline AppBarButtonFlyoutResult BeginAppBarFlyoutButton(
   const std::string_view glyph,
   const std::string_view label,
   const ID id = ID {std::source_location::current()}) {
-  return BeginAppBarFlyoutButton(AppBarButton(glyph, label, id));
+  const auto button = AppBarButton(glyph, label, id);
+  const auto widget
+    = immediate_detail::widget_from_result<Widgets::AppBarButton>(button);
+  return immediate_detail::BeginAppBarFlyoutButtonWithContext(
+    widget, button.GetValue());
 }
 
 [[nodiscard]]
-inline MenuFlyoutResult BeginAppBarFlyoutButton(
+inline AppBarButtonFlyoutResult BeginAppBarFlyoutButton(
   bool* open,
   const std::string_view glyph,
   const std::string_view label,
   const ID id = ID {std::source_location::current()}) {
-  return BeginAppBarFlyoutButton(AppBarButton(glyph, label, id), open);
+  const auto button = AppBarButton(glyph, label, id);
+  const auto widget
+    = immediate_detail::widget_from_result<Widgets::AppBarButton>(button);
+  return immediate_detail::BeginAppBarFlyoutButtonWithOpenFlag(
+    widget, button.GetValue(), open);
 }
 
 }// namespace FredEmmott::GUI::Immediate
