@@ -124,6 +124,11 @@ Widget::ComputedStyleFlags TextBlock::OnComputedStyleChange(
     dirtyFlags |= DirtyFlags::Font;
     mFont = style.Font().value();
   }
+  const auto textAlign = style.TextAlign().value_or(TextAlign::Left);
+  if (mTextAlign != textAlign) {
+    dirtyFlags |= DirtyFlags::TextAlign;
+    mTextAlign = textAlign;
+  }
 
 #ifdef FUI_ENABLE_SKIA
   if (mSkiaParagraph && mSkiaColor != style.Color().value()) {

@@ -52,6 +52,19 @@ void TextBlock::UpdateDirectWriteTextLayout() {
     std::numeric_limits<FLOAT>::infinity(),
     std::numeric_limits<FLOAT>::infinity(),
     mDirectWriteTextLayout.put()));
+  auto alignment = DWRITE_TEXT_ALIGNMENT_LEADING;
+  switch (mTextAlign) {
+    case TextAlign::Left:
+      alignment = DWRITE_TEXT_ALIGNMENT_LEADING;
+      break;
+    case TextAlign::Center:
+      alignment = DWRITE_TEXT_ALIGNMENT_CENTER;
+      break;
+    case TextAlign::Right:
+      alignment = DWRITE_TEXT_ALIGNMENT_TRAILING;
+      break;
+  }
+  CheckHResult(mDirectWriteTextLayout->SetTextAlignment(alignment));
   YGNodeMarkDirty(this->GetLayoutNode());
 }
 

@@ -61,6 +61,17 @@ void TextBlock::UpdateSkiaParagraph() {
   textStyle.setFontSize(font.getSize());
   ParagraphStyle paragraphStyle;
   paragraphStyle.setTextStyle(textStyle);
+  switch (mTextAlign) {
+    case TextAlign::Left:
+      paragraphStyle.setTextAlign(skia::textlayout::TextAlign::kLeft);
+      break;
+    case TextAlign::Center:
+      paragraphStyle.setTextAlign(skia::textlayout::TextAlign::kCenter);
+      break;
+    case TextAlign::Right:
+      paragraphStyle.setTextAlign(skia::textlayout::TextAlign::kRight);
+      break;
+  }
   auto builder = skia::textlayout::ParagraphBuilder::make(
     paragraphStyle, FontCollection, SkiaICU);
   builder->addText(mText.data(), mText.size());

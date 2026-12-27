@@ -33,8 +33,9 @@ class TextBlock final : public Widget {
     None = 0,
     Text = 1 << 0,
     Font = 1 << 1,
+    TextAlign = 1 << 2,
     // https://issues.skia.org/issues/389111535
-    Skia_Color = 1 << 2,
+    Skia_Color = 1 << 3,
   };
   friend consteval bool is_bitflag_enum(std::type_identity<DirtyFlags>);
 #ifdef FUI_ENABLE_SKIA
@@ -45,6 +46,7 @@ class TextBlock final : public Widget {
 #endif
   std::string mText;
   Font mFont;
+  TextAlign mTextAlign {TextAlign::Left};
   float mMeasuredHeight {};
 
   void UpdateTextLayout(DirtyFlags);
