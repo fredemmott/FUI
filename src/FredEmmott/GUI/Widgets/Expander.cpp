@@ -64,6 +64,7 @@ const ImmutableStyle& ExpanderStyle() {
   static const ImmutableStyle ret {
     Style()
       .FlexDirection(FlexDirection::Column)
+      .MinWidth(96.f)
       .Color(ExpanderHeaderForeground),
   };
   return ret;
@@ -85,8 +86,6 @@ const ImmutableStyle& ExpanderHeaderStyle() {
       .Color(ExpanderHeaderForeground)
       .MinHeight(ExpanderMinHeight)
       .Padding(ExpanderHeaderPadding)
-      .PaddingTop(4)
-      .PaddingBottom(4)
       .And(
         Hover,
         Style()
@@ -178,6 +177,7 @@ const ImmutableStyle& ExpanderContentInnerStyle() {
       .FlexDirection(FlexDirection::Column)
       .AlignSelf(Align::Stretch)
       .FlexShrink(0.0f)
+      .MinHeight(ExpanderMinHeight)
       .PointerEvents(PointerEvents::None)
       .TranslateY(Length::Percent(-100.0f), ContentCollapseAnimation)
       .BackgroundColor(ExpanderContentBackground)
