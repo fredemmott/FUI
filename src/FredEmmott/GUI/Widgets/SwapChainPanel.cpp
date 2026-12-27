@@ -84,11 +84,24 @@ void SwapChainPanel::PaintOwnContent(
   if (!slot.mDrawFence) {
     slot.mDrawFence = renderer->ImportFence(slot.mFenceHandle.get());
   }
+  auto destinationRect = rect;
+  const auto sourceWidth = static_cast<float>(slot.mSize.mWidth);
+  const auto sourceHeight = static_cast<float>(slot.mSize.mHeight);
+  if (rect.GetWidth() > 0 && rect.GetHeight() > 0 && sourceWidth > 0
+      && sourceHeight > 0) {
+    const auto scale = std::min(
+      rect.GetWidth() / sourceWidth, rect.GetHeight() / sourceHeight);
+    const Size destinationSize {sourceWidth * scale, sourceHeight * scale};
+    destinationRect = Rect::FromCenterAndSize(rect.GetCenter(), destinationSize);
+  }
   renderer->DrawTexture(
     Rect {Size {
-      static_cast<float>(slot.mSize.mWidth),
-      static_cast<float>(slot.mSize.mHeight)}},
-    rect, slot.mImportedTexture.get(), slot.mDrawFence.get(), slot.mFenceValue);
+      sourceWidth,
+      sourceHeight}},
+    destinationRect,
+    slot.mImportedTexture.get(),
+    slot.mDrawFence.get(),
+    slot.mFenceValue);
   slot.mCompletionFlag = renderer->GetGPUCompletionFlagForCurrentFrame();
 }
 
