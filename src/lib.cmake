@@ -136,6 +136,7 @@ add_library(
   FredEmmott/GUI/Widgets/HyperlinkButton.cpp FredEmmott/GUI/Widgets/HyperlinkButton.hpp
   FredEmmott/GUI/Widgets/Label.cpp
   FredEmmott/GUI/Widgets/Label.hpp
+  FredEmmott/GUI/Widgets/LabelPosition.hpp
   FredEmmott/GUI/Widgets/MenuFlyoutItem.cpp
   FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp
   FredEmmott/GUI/Widgets/MenuFlyoutSubItem.hpp
