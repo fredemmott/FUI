@@ -61,11 +61,13 @@ inline AppBarButtonFlyoutResult BeginAppBarFlyoutButtonWithOpenFlag(
         || anchorContext->mCloseRequests->mCloseAttachedPopupRequested)) {
     *open = false;
     widget->SetIsFlyoutOpen(false);
-    return {widget, false};
   }
 
-  const auto flyout = BeginMenuFlyout(
-    open, ID {"AppBarButtonFlyout"}.Mixin(ID {widget->GetID()}));
+  const auto flyout = BeginAppBarButtonMenuFlyout(
+    widget,
+    open,
+    wasActivated,
+    ID {"AppBarButtonFlyout"}.Mixin(ID {widget->GetID()}));
   widget->SetIsFlyoutOpen(*open);
   return {widget, static_cast<bool>(flyout)};
 }
@@ -86,10 +88,14 @@ inline AppBarButtonFlyoutResult BeginAppBarFlyoutButtonWithContext(
   } else if (wasActivated) {
     context->mIsOpen = true;
   }
+
   widget->SetHasFlyout(true);
   widget->SetIsFlyoutOpen(context->mIsOpen);
-  auto flyout = BeginMenuFlyout(
-    &context->mIsOpen, ID {"AppBarButtonFlyout"}.Mixin(ID {widget->GetID()}));
+  auto flyout = BeginAppBarButtonMenuFlyout(
+    widget,
+    &context->mIsOpen,
+    wasActivated,
+    ID {"AppBarButtonFlyout"}.Mixin(ID {widget->GetID()}));
   widget->SetIsFlyoutOpen(context->mIsOpen);
   return {widget, flyout.GetValue()};
 }

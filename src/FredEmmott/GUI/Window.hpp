@@ -82,6 +82,10 @@ class Window {
    * frame as soon as the current one is done */
   virtual void RequestImmediateFrame() = 0;
 
+  void Hide() {
+    this->HideWindow();
+  }
+
   void RequestStop(int exitCode = EXIT_SUCCESS) {
     mExitCode = exitCode;
     this->RequestImmediateFrame();

@@ -97,3 +97,15 @@ MenuFlyoutItemResult MenuFlyoutItem(
 void MenuFlyoutSeparator(ID = ID {std::source_location::current()});
 
 }// namespace FredEmmott::GUI::Immediate
+
+namespace FredEmmott::GUI::Widgets {
+class AppBarButton;
+}
+
+namespace FredEmmott::GUI::Immediate {
+MenuFlyoutResult BeginAppBarButtonMenuFlyout(
+  Widgets::AppBarButton*,
+  bool* open,
+  bool wasActivated,
+  ID);
+}

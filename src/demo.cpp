@@ -271,6 +271,12 @@ void demo_buttons() {
         std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi").Disabled();
         std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
       }
+      if (
+        const auto flyout
+        = fuii::BeginAppBarFlyoutButton("\ue712", "Second flyout").Scoped()) {
+        std::ignore = fuii::MenuFlyoutItem({}, "Foo");
+        std::ignore = fuii::MenuFlyoutItem({}, "Bar");
+      }
       if (fuii::AppBarToggleButton(&isSyncEnabled, "\ue895", "Sync")) {
         std::println(stderr, "CommandBar Sync toggled to {}", isSyncEnabled);
       }
@@ -535,11 +541,9 @@ static void demo_popups() {
       }
       if (
         const auto submenu
-        = fuii::BeginMenuFlyoutSubItem({}, "Disabled submenu")
-            .Disabled()
-            .Scoped()) {
-        std::println(stderr, "Somehow triggered a disabled submenu");
-        __debugbreak();
+        = fuii::BeginMenuFlyoutSubItem({}, "Additional submenu").Scoped()) {
+        std::ignore = fuii::MenuFlyoutItem("Foo");
+        std::ignore = fuii::MenuFlyoutItem("Boo");
       }
       fuii::MenuFlyoutSeparator();
       std::ignore = fuii::MenuFlyoutItem("\ue705", "VPN");

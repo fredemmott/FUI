@@ -16,6 +16,10 @@ class State final : public Context {
     mActiveSubmenu = id;
   }
   [[nodiscard]]
+  std::optional<Widget::id_type> GetActiveSubmenu() const noexcept {
+    return mActiveSubmenu;
+  }
+  [[nodiscard]]
   bool IsActiveSubmenu(const Widget::id_type id) const noexcept {
     return mActiveSubmenu == id;
   }
