@@ -89,6 +89,11 @@ struct NavigationViewResultMixin {
   [[nodiscard]] bool IsCollapsed(this const auto& self) {
     return !self.IsExpanded();
   }
+
+  [[nodiscard]] bool WasReordered(this const auto& self) {
+    return widget_from_result<const Widgets::NavigationView>(self)
+      ->HasOrderChanged();
+  }
 };
 
 // Workaround for https://github.com/microsoft/STL/issues/6171

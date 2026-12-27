@@ -59,16 +59,20 @@ static void demo_display() {
       std::pair {3, "The source range is reordered"},
     };
     static std::vector<int> savedListOrder;
-    fuii::ListView(
-      items,
-      [](const auto& item) { return item.first; },
-      [](const auto& item) {
-        const auto row
-          = fuii::BeginCard().Styled(fui::Style().Padding(8)).Scoped();
-        fuii::Label(item.second);
-      })
-      .Styled(fui::Style().Gap(8))
-      .Reorderable(&savedListOrder);
+    const auto lv
+      = fuii::ListView(
+          items,
+          [](const auto& item) { return item.first; },
+          [](const auto& item) {
+            const auto row
+              = fuii::BeginCard().Styled(fui::Style().Padding(8)).Scoped();
+            fuii::Label(item.second);
+          })
+          .Styled(fui::Style().Gap(8))
+          .Reorderable(&savedListOrder);
+    if (lv.WasReordered()) {
+      std::println(stderr, "ListView reordered");
+    }
   }
 
   {
@@ -86,6 +90,10 @@ static void demo_display() {
     {
       const auto item = fuii::BeginListViewItem(fuii::ID {3}).Scoped();
       fuii::Label("Order is retained by item ID");
+    }
+
+    if (list.WasReordered()) {
+      std::println(stderr, "Procedural ListView reordered");
     }
   }
 
@@ -535,6 +543,10 @@ static void AppTick(fui::Window&) {
                      .Reorderable(&savedNavigationOrder)
                      .IntegrateWithTitleBar()
                      .Scoped();
+
+  if (nav.WasReordered()) {
+    std::println(stderr, "Navigation reordered");
+  }
 
   {
     const auto header = fuii::BeginNavigationViewHeaderItems().Scoped();

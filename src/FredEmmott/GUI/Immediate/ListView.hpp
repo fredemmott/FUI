@@ -26,10 +26,12 @@ struct ListViewContext : Widgets::Context {
   std::vector<TKey>* mReorderResult {};
   bool mOrderNeedsApplying {};
   bool mItemsReordered {};
+  bool mWasReordered {};
   bool mReadyToWriteOrder {};
 
   void BeginComposition() {
     mReorderResult = nullptr;
+    mWasReordered = std::exchange(mItemsReordered, false);
     mReadyToWriteOrder = false;
   }
 
@@ -37,7 +39,7 @@ struct ListViewContext : Widgets::Context {
     if (!mReadyToWriteOrder) {
       return;
     }
-    if (mItemsReordered && mReorderResult) {
+    if (mWasReordered && mReorderResult) {
       *mReorderResult = mKeys;
       mItemsReordered = false;
     }
@@ -82,6 +84,13 @@ struct ListViewResultMixin {
     context->WriteOrder();
     return std::forward<Self>(self);
   }
+
+  [[nodiscard]] bool WasReordered(this const auto& self) {
+    const auto widget = widget_from_result<const Widgets::ListView>(self);
+    const auto context
+      = widget->template GetContext<ListViewContext<TKey>>();
+    return context && context->mWasReordered;
+  }
 };
 
 }// namespace immediate_detail
@@ -99,7 +108,7 @@ inline void EndListView() {
   const auto context
     = list->GetOrCreateContext<immediate_detail::ListViewContext<TKey>>();
   const bool restoreReorderability
-    = context->mItemsReordered && !list->AreItemsReorderable();
+    = context->mWasReordered && !list->AreItemsReorderable();
   if (restoreReorderability) {
     list->SetItemsReorderable(true);
   }
@@ -135,6 +144,7 @@ inline BeginListViewResult BeginListView(
     FUI_ASSERT(context);
     immediate_detail::MoveItem(context->mKeys, from, to);
     context->mItemsReordered = true;
+    context->mWasReordered = true;
     context->mReadyToWriteOrder = false;
   });
   return {list};
@@ -223,6 +233,7 @@ auto ListView(
     MoveItem(context->mKeys, from, to);
     context->mOrderNeedsApplying = true;
     context->mItemsReordered = true;
+    context->mWasReordered = true;
     context->mReadyToWriteOrder = false;
   });
 

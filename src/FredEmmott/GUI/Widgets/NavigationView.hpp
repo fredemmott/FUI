@@ -63,6 +63,9 @@ class NavigationView final : public Widget, public ISelectionContainer {
       mReorderResultWriter(orderChanged);
     }
   }
+  [[nodiscard]] bool HasOrderChanged() const noexcept {
+    return mOrderChanged;
+  }
   [[nodiscard]]
   bool ConsumeOrderChanged() noexcept {
     const auto ret = mOrderChanged;
