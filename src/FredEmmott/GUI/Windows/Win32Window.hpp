@@ -15,6 +15,7 @@
 #include <chrono>
 #include <expected>
 #include <optional>
+#include <variant>
 
 namespace FredEmmott::GUI::Widgets {
 class Widget;
@@ -39,7 +40,7 @@ struct WindowOptions {
   Window::ResizeMode mHorizontalResizeMode = Window::ResizeMode::AllowGrow;
   Window::ResizeMode mVerticalResizeMode = Window::ResizeMode::Fixed;
 
-  NativePoint mInitialPosition {CW_USEDEFAULT, CW_USEDEFAULT};
+  std::optional<WINDOWPLACEMENT> mInitialPlacement;
   InitialShowState mInitialShowState {InitialShowState::UseSystemDefault};
 
   std::string mClass;
@@ -322,6 +323,7 @@ class Win32Window : public Window {
   HINSTANCE mInstanceHandle {nullptr};
   int mShowCommand {SW_SHOW};
   Options mOptions {};
+  std::variant<std::monostate, NativePoint, WINDOWPLACEMENT> mInitialPlacement;
 
   wil::unique_event mFrameIntervalTimer;
   wil::unique_event mWaitFrameInterruptEvent;
@@ -373,6 +375,7 @@ class Win32Window : public Window {
   void ResizeSwapchain();
   void AdjustToWindowsTheme();
   void CreateNativeWindow();
+  void InitializeWindowPosition();
   void InitializeDirectComposition();
   [[nodiscard]]
   SIZE GetInitialWindowSize() const;

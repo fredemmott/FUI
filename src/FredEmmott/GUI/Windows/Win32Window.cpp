@@ -163,7 +163,8 @@ void Win32Window::InitializeWindow() {
   this->AdjustToWindowsTheme();
 
   if (
-    (mOptions.mWindowExStyle & WS_EX_NOACTIVATE) == WS_EX_NOACTIVATE
+    !std::holds_alternative<WINDOWPLACEMENT>(mInitialPlacement)
+    && (mOptions.mWindowExStyle & WS_EX_NOACTIVATE) == WS_EX_NOACTIVATE
     && mShowCommand == SW_SHOWDEFAULT) {
     mShowCommand = SW_SHOWNOACTIVATE;
   }
@@ -236,6 +237,10 @@ Win32Window::Win32Window(
       /* manual reset = */ FALSE,
       /* initial state = */ FALSE,
       nullptr)) {
+  if (options.mInitialPlacement) {
+    mInitialPlacement = *options.mInitialPlacement;
+  }
+
   switch (options.mInitialShowState) {
     case Options::InitialShowState::UseSystemDefault:
       break;
@@ -248,6 +253,18 @@ Win32Window::Win32Window(
     case Options::InitialShowState::Maximized:
       mShowCommand = SW_SHOWMAXIMIZED;
       break;
+  }
+
+  if (
+    const auto* placement = std::get_if<WINDOWPLACEMENT>(&mInitialPlacement)) {
+    const auto hasNonNormalOptionShowCommand
+      = options.mInitialShowState == Options::InitialShowState::Minimized
+      || options.mInitialShowState == Options::InitialShowState::Maximized;
+    if (!hasNonNormalOptionShowCommand) {
+      mShowCommand = (nCmdShow == SW_SHOWNORMAL)
+        ? static_cast<int>(placement->showCmd)
+        : nCmdShow;
+    }
   }
 
   if (options.mDXGIFactory) {
@@ -423,14 +440,25 @@ void Win32Window::CreateNativeWindow() {
 
   const std::wstring title
     = mOptions.mTitle.empty() ? L"FUI Window" : Utf8ToWide(mOptions.mTitle);
+  const auto initialPosition = std::visit(
+    felly::overload {
+      [](const std::monostate&) {
+        return NativePoint {CW_USEDEFAULT, CW_USEDEFAULT};
+      },
+      [](const NativePoint& point) { return point; },
+      [](const WINDOWPLACEMENT&) {
+        return NativePoint {CW_USEDEFAULT, CW_USEDEFAULT};
+      },
+    },
+    mInitialPlacement);
   gInstanceCreatingWindow = this;
   mHwnd.reset(CreateWindowExW(
     mOptions.mWindowExStyle,
     className.c_str(),
     title.c_str(),
     mOptions.mWindowStyle,
-    mOptions.mInitialPosition.mX,
-    mOptions.mInitialPosition.mY,
+    initialPosition.mX,
+    initialPosition.mY,
     0,
     0,
     mParentHwnd,
@@ -461,6 +489,24 @@ void Win32Window::CreateNativeWindow() {
     SetLayeredWindowAttributes(mHwnd.get(), 0, 255, LWA_ALPHA);
   }
 
+  std::visit(
+    felly::overload {
+      [this](const std::monostate&) { InitializeWindowPosition(); },
+      [this](const NativePoint&) { InitializeWindowPosition(); },
+      [this](WINDOWPLACEMENT& placement) {
+        auto hiddenPlacement = placement;
+        hiddenPlacement.length = sizeof(hiddenPlacement);
+        hiddenPlacement.showCmd = SW_HIDE;
+        if (!SetWindowPlacement(mHwnd.get(), &hiddenPlacement)) {
+          CheckHResult(HRESULT_FROM_WIN32(GetLastError()));
+        }
+        this->UpdateGeometry();
+      },
+    },
+    mInitialPlacement);
+}
+
+void Win32Window::InitializeWindowPosition() {
   this->UpdateGeometry();
 
   auto windowRect = mGeometry->mWindowRect;
@@ -771,11 +817,18 @@ void Win32Window::OffsetPositionToDescendant(Widgets::Widget* child) {
   if (mHwnd) {
     return;
   }
+  const auto* initialPosition = std::get_if<NativePoint>(&mInitialPlacement);
   FUI_ASSERT(
-    mOptions.mInitialPosition.mX != CW_USEDEFAULT,
+    initialPosition,
+    "Can't align a child element without a point-based initial position");
+  if (!initialPosition) {
+    return;
+  }
+  FUI_ASSERT(
+    initialPosition->mX != CW_USEDEFAULT,
     "Can't align a child element if an initial position is not specified");
   FUI_ASSERT(
-    mOptions.mInitialPosition.mY != CW_USEDEFAULT,
+    initialPosition->mY != CW_USEDEFAULT,
     "Can't align a child element if an initial position is not specified");
   mOffsetToChild = child;
 }
@@ -873,7 +926,7 @@ void Win32Window::SetParent(NativeHandle value) {
 
 void Win32Window::SetInitialPositionInNativeCoords(const NativePoint& native) {
   FUI_ASSERT(!mHwnd, "Initial position must be set before window is created");
-  mOptions.mInitialPosition = native;
+  mInitialPlacement = native;
 }
 
 NativePoint Win32Window::CanvasPointToNativePoint(const Point& canvas) const {
