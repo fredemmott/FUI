@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <string>
+
 #include "Button.hpp"
 #include "LabelPosition.hpp"
 
@@ -39,6 +41,7 @@ class AppBarButton : public Button {
  private:
   bool mIsOutline {false};
   bool mHasFlyout {false};
+  std::string mLabelText;
 
   /* To reproduce WinUI3 accurately, we annoyingly have 3 layers of containers:
    * - this widget (hit-test target for clicks)

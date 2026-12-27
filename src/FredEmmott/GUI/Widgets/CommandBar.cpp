@@ -3,6 +3,7 @@
 #include "CommandBar.hpp"
 
 #include <FredEmmott/GUI/StaticTheme/CommandBar.hpp>
+#include <FredEmmott/GUI/StaticTheme/Common.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
 #include <FredEmmott/GUI/detail/Widget/CommandBarContext.hpp>
@@ -16,6 +17,7 @@ constexpr LiteralStyleClass CommandBarOverflowOpenStyleClass {
   "CommandBar/OverflowOpen"};
 
 const ImmutableStyle& DefaultCommandBarStyle() {
+  using namespace StaticTheme::Common;
   using namespace StaticTheme::CommandBar;
   static const ImmutableStyle ret {
     Style()
@@ -24,12 +26,15 @@ const ImmutableStyle& DefaultCommandBarStyle() {
       .BackgroundColor(CommandBarBackground)
       .Color(CommandBarForeground)
       .FlexDirection(FlexDirection::Row)
-      .MaxHeight(AppBarThemeMinHeight)
       .MinHeight(AppBarThemeCompactHeight)
       .PaddingLeft(4)
       .And(
         CommandBarOverflowOpenStyleClass,
-        Style().BackgroundColor(CommandBarBackgroundOpen)),
+        Style()
+          .BackgroundColor(CommandBarBackgroundOpen)
+          .BorderColor(CommandBarBorderBrushOpen)
+          .BorderRadius(ControlCornerRadius)
+          .BorderWidth(CommandBarBorderThicknessOpen)),
   };
   return ret;
 }

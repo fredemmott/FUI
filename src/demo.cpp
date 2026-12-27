@@ -243,7 +243,7 @@ void demo_buttons() {
           .Styled(style)
           .Scoped();
 
-    if (fuii::AppBarButton("\ue8a7", "New")) {
+    if (fuii::AppBarButton("\ue8a7", "New spam spam spam")) {
       std::println(stderr, "CommandBar New clicked");
     }
     if (fuii::AppBarButton("\ue8e5", "Open")) {

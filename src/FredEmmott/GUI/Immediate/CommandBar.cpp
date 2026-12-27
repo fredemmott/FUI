@@ -8,6 +8,7 @@
 #include <FredEmmott/GUI/Immediate/MenuFlyout.hpp>
 #include <FredEmmott/GUI/Immediate/PopupWindow.hpp>
 #include <FredEmmott/GUI/StaticTheme/CommandBar.hpp>
+#include <FredEmmott/GUI/StaticTheme/Generic.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarSeparator.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
@@ -35,6 +36,8 @@ enum class CommandKind : uint8_t {
 };
 
 constexpr float AppBarButtonWidth {68};
+constexpr float CommandBarOverflowButtonWidth {
+  StaticTheme::Generic::AppBarExpandButtonThemeWidth};
 constexpr LiteralStyleClass CommandBarSecondaryItemsRootStyleClass {
   "CommandBar/SecondaryItems"};
 
@@ -370,7 +373,7 @@ void EndCommandBar() {
   auto primaryGroupCount = SelectPrimaryGroupCount(
     groups,
     GetAvailableWidth(context->mWidget),
-    AppBarButtonWidth,
+    CommandBarOverflowButtonWidth,
     !secondaryGroups.empty());
   const bool hasOverflow
     = primaryGroupCount < groups.size() || !secondaryGroups.empty();
@@ -385,6 +388,8 @@ void EndCommandBar() {
       MakeInternalID(context->mID, "overflow-button"));
     overflowButton->SetGlyph("\ue712");
     overflowButton->SetLabel({});
+    overflowButton->SetMutableStyles(
+      Style().Width(CommandBarOverflowButtonWidth));
     overflowButton->SetHasFlyout(true);
     if (overflowButton->ConsumeWasActivated()) {
       context->mOverflowOpen = !context->mOverflowOpen;

@@ -45,18 +45,8 @@ const auto& AppBarButtonStyle() {
       .AlignSelf(Align::FlexStart)
       .FlexDirection(FlexDirection::Column)
       .FlexGrow(0)
-      .And(
-        !*AppBarButtonLabelRightStyleClass,
-        // Hardcoded in the XAML source
-        Style().Width(68))
-      .And(
-        AppBarButtonFlyoutOpenStyleClass,
-        Style().Descendants(
-          AppBarButtonBorderContainerStyleClass,
-          Style()
-            .BackgroundColor(AppBarButtonBackgroundSubMenuOpened)
-            .BorderColor(AppBarButtonBorderBrushSubMenuOpened)
-            .Color(AppBarButtonForegroundSubMenuOpened))),
+      // Value hardcoded in the XAML source
+      .MinWidth(68),
   };
   return ret;
 }
@@ -74,13 +64,12 @@ const auto& AppBarButtonLabelStyle() {
   static const ImmutableStyle ret {
     Style()
       .Font(SystemFont::Resolve(12))
+      .TextAlign(TextAlign::Center)
+      .FlexShrink(1)
       .Margin(AppBarButtonTextLabelMargin)
+      .And(AppBarButtonLabelCollapsedStyleClass, Style().Display(Display::None))
       .And(
-        AppBarButtonLabelCollapsedStyleClass,
-        Style().Display(Display::None))
-      .And(
-        AppBarButtonLabelBottomClosedStyleClass,
-        Style().Display(Display::None))
+        AppBarButtonLabelBottomClosedStyleClass, Style().Display(Display::None))
       .And(
         AppBarButtonToggleStyleClass,
         Style().Margin(AppBarToggleButtonTextLabelMargin))};
@@ -183,9 +172,7 @@ const auto& AppBarButtonBorderStyle() {
           .BackgroundColor(AppBarButtonBackgroundDisabled)
           .BorderColor(AppBarButtonBorderBrushDisabled)
           .Color(AppBarButtonForegroundDisabled))
-      .And(
-        AppBarButtonToggleStyleClass,
-        AppBarToggleButtonBorderStyle()),
+      .And(AppBarButtonToggleStyleClass, AppBarToggleButtonBorderStyle()),
   };
   return ret;
 }
@@ -226,8 +213,7 @@ const auto& AppBarButtonContentContainerStyle() {
               .Margin(AppBarButtonTextLabelOnRightMargin)
               .And(
                 AppBarButtonToggleStyleClass,
-                Style().Margin(AppBarToggleButtonTextLabelOnRightMargin))))
-  };
+                Style().Margin(AppBarToggleButtonTextLabelOnRightMargin))))};
   return ret;
 }
 
@@ -248,9 +234,10 @@ AppBarButton::AppBarButton(Window* const window)
   mContentContainer->SetStructuralChildren({
     mGlyph
     = new Label(window, AppBarButtonGlyphStyleClass, AppBarButtonGlyphStyle()),
-    mLabel
-    = new Label(window, AppBarButtonLabelStyleClass, AppBarButtonLabelStyle()),
+    mLabel = new Label(window),
   });
+  mLabel->AddStyleClass(AppBarButtonLabelStyleClass);
+  mLabel->SetMutableStyles(AppBarButtonLabelStyle());
 }
 
 AppBarButton::~AppBarButton() = default;
@@ -261,6 +248,7 @@ void AppBarButton::SetIsToggleButton() {
 }
 
 void AppBarButton::SetLabel(const std::string_view label) {
+  mLabelText = label;
   mLabel->SetText(label);
 }
 
@@ -269,7 +257,7 @@ void AppBarButton::SetGlyph(const std::string_view glyph) {
 }
 
 std::string_view AppBarButton::GetLabel() const noexcept {
-  return mLabel->GetText();
+  return mLabelText;
 }
 
 std::string_view AppBarButton::GetGlyph() const noexcept {
@@ -277,9 +265,9 @@ std::string_view AppBarButton::GetGlyph() const noexcept {
 }
 
 void AppBarButton::SetLabelPosition(
-  const LabelPosition value, const bool commandBarOpen) {
-  const bool labelVisible
-    = value == LabelPosition::Right
+  const LabelPosition value,
+  const bool commandBarOpen) {
+  const bool labelVisible = value == LabelPosition::Right
     || (value == LabelPosition::Bottom && commandBarOpen);
   this->ToggleStyleClass(
     AppBarButtonLabelRightStyleClass, value == LabelPosition::Right);
