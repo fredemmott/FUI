@@ -42,9 +42,23 @@ constexpr LiteralStyleClass ExpanderContentExpandedStyleClass {
 constexpr auto ChevronRotationAnimation = CubicBezierStyleTransition(
   StaticTheme::Common::ControlFastAnimationDuration,
   StaticTheme::Common::ControlFastOutSlowInKeySpline);
-constexpr auto ContentSlideAnimation = CubicBezierStyleTransition(
-  StaticTheme::Common::ControlFastAnimationDuration,
-  StaticTheme::Common::ControlFastOutSlowInKeySpline);
+
+constexpr auto ExpanderCornerRadius = StaticTheme::Common::ControlCornerRadius;
+
+// Animations taken from Expander.xaml in WinUI3 v1.4.3; not in the
+// themeresource
+constexpr auto ContentExpandAnimation = CubicBezierStyleTransition(
+  std::chrono::milliseconds(333),
+  0.0f,
+  0.0f,
+  0.0f,
+  1.0f);
+constexpr auto ContentCollapseAnimation = CubicBezierStyleTransition(
+  std::chrono::milliseconds(167),
+  1.0f,
+  1.0f,
+  0.0f,
+  1.0f);
 
 const ImmutableStyle& ExpanderStyle() {
   static const ImmutableStyle ret {
@@ -66,7 +80,9 @@ const ImmutableStyle& ExpanderHeaderStyle() {
       .BackgroundColor(ExpanderHeaderBackground)
       .BorderColor(ExpanderHeaderBorderBrush)
       .BorderWidth(StyleProperty<float> {ExpanderHeaderBorderThickness})
-      .BorderRadius(StaticTheme::Common::OverlayCornerRadius)
+      .BorderRadius(ExpanderCornerRadius)
+      .BorderBottomLeftRadius(ExpanderCornerRadius, ContentCollapseAnimation)
+      .BorderBottomRightRadius(ExpanderCornerRadius, ContentCollapseAnimation)
       .Color(ExpanderHeaderForeground)
       .MinHeight(ExpanderMinHeight)
       .Padding(ExpanderHeaderPadding)
@@ -84,7 +100,9 @@ const ImmutableStyle& ExpanderHeaderStyle() {
           .Color(ExpanderHeaderForegroundPressed))
       .And(
         ExpanderHeaderExpandedStyleClass,
-        Style().BorderBottomLeftRadius(0).BorderBottomRightRadius(0)),
+        Style()
+          .BorderBottomLeftRadius(0.0f, ContentExpandAnimation)
+          .BorderBottomRightRadius(0.0f, ContentExpandAnimation)),
   };
   return ret;
 }
@@ -151,18 +169,18 @@ const ImmutableStyle& ExpanderContentInnerStyle() {
       .AlignSelf(Align::Stretch)
       .FlexShrink(0.0f)
       .PointerEvents(PointerEvents::None)
-      .TranslateY(Length::Percent(-100.0f), ContentSlideAnimation)
+      .TranslateY(Length::Percent(-100.0f), ContentCollapseAnimation)
       .BackgroundColor(ExpanderContentBackground)
       .BorderColor(ExpanderContentBorderBrush)
       .BorderWidth(ExpanderContentDownBorderThickness)
-      .BorderBottomLeftRadius(StaticTheme::Common::OverlayCornerRadius)
-      .BorderBottomRightRadius(StaticTheme::Common::OverlayCornerRadius)
+      .BorderBottomLeftRadius(ExpanderCornerRadius)
+      .BorderBottomRightRadius(ExpanderCornerRadius)
       .Padding(ExpanderContentPadding)
       .And(
         ExpanderContentExpandedStyleClass,
         Style()
           .PointerEvents(PointerEvents::Auto)
-          .TranslateY(Length::Percent(0.0f), ContentSlideAnimation)),
+          .TranslateY(Length::Percent(0.0f), ContentExpandAnimation)),
   };
   return ret;
 }
@@ -255,8 +273,8 @@ class ExpanderContentRoot final : public Widget {
       this->RemoveStyleClass(ExpanderContentHiddenStyleClass);
       mHideAt = {};
     } else if ((!mFirstFrame) && SystemSettings::Get().GetAnimationsEnabled()) {
-      mHideAt = std::chrono::steady_clock::now() + ContentSlideAnimation.mDelay
-        + ContentSlideAnimation.mDuration;
+      mHideAt = std::chrono::steady_clock::now()
+        + ContentCollapseAnimation.mDelay + ContentCollapseAnimation.mDuration;
     } else {
       this->AddStyleClass(ExpanderContentHiddenStyleClass);
     }
