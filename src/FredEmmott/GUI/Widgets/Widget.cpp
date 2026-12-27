@@ -297,6 +297,15 @@ void Widget::AddStyleClass(const StyleClass klass) {
   mClassList.emplace(klass);
 }
 
+void Widget::RemoveStyleClass(const StyleClass klass) {
+  if (!mClassList.contains(klass)) {
+    return;
+  }
+  mClassList.erase(klass);
+  mStylesCacheKey.clear();
+  mStylesDirty = true;
+}
+
 void Widget::ToggleStyleClass(const StyleClass klass, const bool value) {
   if (klass == mPrimaryClass && !value) {
     throw std::logic_error("Can't remove the primary class");
@@ -305,13 +314,7 @@ void Widget::ToggleStyleClass(const StyleClass klass, const bool value) {
     this->AddStyleClass(klass);
     return;
   }
-
-  if (!mClassList.contains(klass)) {
-    return;
-  }
-  mClassList.erase(klass);
-  mStylesCacheKey.clear();
-  mStylesDirty = true;
+  this->RemoveStyleClass(klass);
 }
 
 bool Widget::IsDisabled() const {

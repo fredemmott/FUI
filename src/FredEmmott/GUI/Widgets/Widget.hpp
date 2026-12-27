@@ -62,6 +62,7 @@ class Widget {
   std::optional<MouseEvent> mWasStationaryHovered;
 
   void AddStyleClass(StyleClass);
+  void RemoveStyleClass(StyleClass);
   void ToggleStyleClass(StyleClass, bool value);
 
   // Can return nullptr
