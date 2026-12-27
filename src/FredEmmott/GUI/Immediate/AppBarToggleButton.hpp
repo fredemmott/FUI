@@ -8,11 +8,7 @@
 
 namespace FredEmmott::GUI::Immediate {
 
-using AppBarToggleButtonResult = Result<
-  nullptr,
-  bool,
-  immediate_detail::ToolTipResultMixin,
-  immediate_detail::AppBarButtonResultMixin>;
+using AppBarToggleButtonResult = AppBarButtonResult;
 
 [[nodiscard]]
 AppBarToggleButtonResult AppBarToggleButton(

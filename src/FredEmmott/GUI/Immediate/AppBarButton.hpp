@@ -20,29 +20,17 @@ struct AppBarButtonFlyoutContext : Widgets::Context {
   bool mIsOpen {false};
 };
 
-struct AppBarButtonResultMixin {
-  template <class Self>
-  decltype(auto) Compact(this Self&& self, const bool compact = true) {
-    const auto w
-      = immediate_detail::widget_from_result<Widgets::AppBarButton>(self);
-    w->SetIsCompact(compact);
-    return std::forward<Self>(self);
-  }
-};
-
 }// namespace immediate_detail
 
 using AppBarButtonResult = Result<
   nullptr,
   bool,
-  immediate_detail::ToolTipResultMixin,
-  immediate_detail::AppBarButtonResultMixin>;
+  immediate_detail::ToolTipResultMixin>;
 
 using AppBarButtonFlyoutResult = Result<
   &EndMenuFlyout,
   bool,
-  immediate_detail::ConditionallyScopeableResultMixin,
-  immediate_detail::AppBarButtonResultMixin>;
+  immediate_detail::ConditionallyScopeableResultMixin>;
 
 namespace immediate_detail {
 

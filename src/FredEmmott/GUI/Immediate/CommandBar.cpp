@@ -35,7 +35,6 @@ enum class CommandKind : uint8_t {
 };
 
 constexpr float AppBarButtonWidth {68};
-constexpr float AppBarButtonCompactWidth {40};
 constexpr LiteralStyleClass CommandBarSecondaryItemsRootStyleClass {
   "CommandBar/SecondaryItems"};
 
@@ -158,9 +157,6 @@ std::vector<CommandGroup> MakeGroups(
 
 float MeasurePrimaryWidget(const Widgets::Widget* widget) {
   const auto button = dynamic_cast<const Widgets::AppBarButton*>(widget);
-  if (button && button->IsCompact()) {
-    return AppBarButtonCompactWidth;
-  }
   if (
     const auto width = widget->GetSize().mWidth;
     std::isfinite(width) && width > 1) {
@@ -181,19 +177,6 @@ bool IsDirectlyOrAncestorDisabled(const Widgets::Widget* widget) {
     widget = widget->GetLogicalParentOrNull();
   }
   return false;
-}
-
-bool IsOverflowButtonCompact(const std::vector<CommandGroup>& groups) {
-  for (const auto& group: groups) {
-    for (const auto& command: group.mCommands) {
-      const auto button
-        = dynamic_cast<const Widgets::AppBarButton*>(command.mWidget);
-      if (button && !button->IsCompact()) {
-        return false;
-      }
-    }
-  }
-  return true;
 }
 
 float MeasureGroup(const CommandGroup& group, const bool includeSeparator) {
@@ -384,24 +367,10 @@ void EndCommandBar() {
   const auto secondaryGroups = secondaryItemsRoot
     ? MakeGroups(secondaryItemsRoot->GetLogicalChildren())
     : std::vector<CommandGroup> {};
-  const auto setCompactForGroups = [widget](const auto& commandGroups) {
-    for (const auto& group: commandGroups) {
-      for (const auto& command: group.mCommands) {
-        if (
-          const auto button
-          = dynamic_cast<Widgets::AppBarButton*>(command.mWidget)) {
-          button->SetIsCompact(widget->IsCompact());
-        }
-      }
-    }
-  };
-  setCompactForGroups(groups);
-  setCompactForGroups(secondaryGroups);
-  const auto overflowButtonCompact = IsOverflowButtonCompact(groups);
   auto primaryGroupCount = SelectPrimaryGroupCount(
     groups,
     GetAvailableWidth(context->mWidget),
-    overflowButtonCompact ? AppBarButtonCompactWidth : AppBarButtonWidth,
+    AppBarButtonWidth,
     !secondaryGroups.empty());
   const bool hasOverflow
     = primaryGroupCount < groups.size() || !secondaryGroups.empty();
@@ -416,7 +385,6 @@ void EndCommandBar() {
       MakeInternalID(context->mID, "overflow-button"));
     overflowButton->SetGlyph("\ue712");
     overflowButton->SetLabel({});
-    overflowButton->SetIsCompact(overflowButtonCompact);
     overflowButton->SetHasFlyout(true);
     if (overflowButton->ConsumeWasActivated()) {
       context->mOverflowOpen = !context->mOverflowOpen;
@@ -509,6 +477,28 @@ void EndCommandBar() {
   }
   context->mPopupCloseRequests->mCloseParentPopupRequested = false;
   context->mWidget->SetIsOverflowOpen(context->mOverflowOpen);
+  if (overflowButton) {
+    const auto overflowButtonLabelPosition
+      = widget->GetLabelPosition() == LabelPosition::Right
+      ? LabelPosition::Collapsed
+      : widget->GetLabelPosition();
+    overflowButton->SetLabelPosition(
+      overflowButtonLabelPosition, context->mOverflowOpen);
+  }
+  const auto setLabelPositionForGroups = [widget, context](const auto& groups) {
+    for (const auto& group: groups) {
+      for (const auto& command: group.mCommands) {
+        if (
+          const auto button
+          = dynamic_cast<Widgets::AppBarButton*>(command.mWidget)) {
+          button->SetLabelPosition(
+            widget->GetLabelPosition(), context->mOverflowOpen);
+        }
+      }
+    }
+  };
+  setLabelPositionForGroups(groups);
+  setLabelPositionForGroups(secondaryGroups);
 
   std::unordered_set<Widgets::Widget*> retainedChildren;
   for (std::size_t i = 0; i < primaryGroupCount; ++i) {

@@ -4,6 +4,8 @@
 
 #include "Widget.hpp"
 
+#include "LabelPosition.hpp"
+
 #include <optional>
 
 namespace FredEmmott::GUI::Widgets {
@@ -17,10 +19,10 @@ class CommandBar final : public Widget {
   ~CommandBar() override;
 
   std::optional<float> GetMaxWidthOverride() const;
-  void SetIsCompact(bool value);
+  void SetLabelPosition(LabelPosition);
   [[nodiscard]]
-  bool IsCompact() const noexcept {
-    return mIsCompact;
+  LabelPosition GetLabelPosition() const noexcept {
+    return mLabelPosition;
   }
   void SetIsOverflowOpen(bool);
   void InvokeAppBarButtonIfOverflowActivated(AppBarButton*);
@@ -28,7 +30,7 @@ class CommandBar final : public Widget {
     AppBarToggleButton*);
 
  private:
-  bool mIsCompact {false};
+  LabelPosition mLabelPosition {LabelPosition::Bottom};
 };
 
 }// namespace FredEmmott::GUI::Widgets

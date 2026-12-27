@@ -3,18 +3,13 @@
 #pragma once
 
 #include "Button.hpp"
+#include "LabelPosition.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 class Label;
 
 class AppBarButton : public Button {
  public:
-  enum class LabelPosition {
-    Bottom,
-    Right,
-    Collapsed,
-  };
-
   explicit AppBarButton(Window*);
   ~AppBarButton() override;
 
@@ -24,12 +19,7 @@ class AppBarButton : public Button {
   std::string_view GetLabel() const noexcept;
   [[nodiscard]]
   std::string_view GetGlyph() const noexcept;
-  void SetIsCompact(bool);
-  [[nodiscard]]
-  bool IsCompact() const noexcept {
-    return mIsCompact;
-  }
-  void SetLabelPosition(LabelPosition);
+  void SetLabelPosition(LabelPosition, bool commandBarOpen);
   void SetIsOutline(bool);
   void SetHasFlyout(bool);
   [[nodiscard]]
@@ -43,9 +33,10 @@ class AppBarButton : public Button {
     return mBorderContainer;
   }
 
+ protected:
+  void SetIsToggleButton();
+
  private:
-  LabelPosition mLabelPosition {LabelPosition::Bottom};
-  bool mIsCompact {false};
   bool mIsOutline {false};
   bool mHasFlyout {false};
 

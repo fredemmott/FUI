@@ -4,6 +4,8 @@
 #include "AppBarButton.hpp"
 
 #include "FredEmmott/GUI/StaticTheme/AppBarButton.hpp"
+#include "FredEmmott/GUI/StaticTheme/AppBarToggleButton.hpp"
+#include "FredEmmott/GUI/StaticTheme/CommandBar.hpp"
 #include "Label.hpp"
 
 namespace FredEmmott::GUI::Widgets {
@@ -12,16 +14,20 @@ namespace {
 constexpr LiteralStyleClass AppBarButtonStyleClass {"AppBarButton"};
 constexpr LiteralStyleClass AppBarButtonOutlineStyleClass {
   "AppBarButton/Outline"};
-constexpr LiteralStyleClass AppBarButtonCompactStyleClass {
-  "AppBarButton/Compact"};
 constexpr LiteralStyleClass AppBarButtonLabelRightStyleClass {
   "AppBarButton/LabelRight"};
+constexpr LiteralStyleClass AppBarButtonLabelHiddenStyleClass {
+  "AppBarButton/LabelHidden"};
 constexpr LiteralStyleClass AppBarButtonLabelCollapsedStyleClass {
   "AppBarButton/LabelCollapsed"};
+constexpr LiteralStyleClass AppBarButtonLabelBottomClosedStyleClass {
+  "AppBarButton/LabelBottomClosed"};
 constexpr LiteralStyleClass AppBarButtonHasFlyoutStyleClass {
   "AppBarButton/HasFlyout"};
 constexpr LiteralStyleClass AppBarButtonFlyoutOpenStyleClass {
   "AppBarButton/FlyoutOpen"};
+constexpr LiteralStyleClass AppBarButtonToggleStyleClass {
+  "AppBarButton/Toggle"};
 
 constexpr LiteralStyleClass AppBarButtonBorderContainerStyleClass {
   "AppBarButton/Border"};
@@ -29,10 +35,6 @@ constexpr LiteralStyleClass AppBarButtonContentContainerStyleClass {
   "AppBarButton/Content"};
 constexpr LiteralStyleClass AppBarButtonGlyphStyleClass {"AppBarButton/Glyph"};
 constexpr LiteralStyleClass AppBarButtonLabelStyleClass {"AppBarButton/Label"};
-
-constexpr float AppBarButtonContentMinHeight {56};
-constexpr float AppBarButtonCompactContentMinHeight {40};
-constexpr float AppBarButtonCompactWidth {40};
 
 const auto& AppBarButtonStyle() {
   using namespace PseudoClasses;
@@ -43,24 +45,10 @@ const auto& AppBarButtonStyle() {
       .AlignSelf(Align::FlexStart)
       .FlexDirection(FlexDirection::Column)
       .FlexGrow(0)
-      // Hardcoded in the XAML source
-      .Width(68)
       .And(
-        AppBarButtonCompactStyleClass,
-        Style()
-          .Width(AppBarButtonCompactWidth)
-          .Descendants(
-            AppBarButtonGlyphStyleClass,
-            Style().Margin(
-              StaticTheme::Generic::AppBarButtonContentViewboxCompactMargin))
-          .Descendants(
-            AppBarButtonBorderContainerStyleClass,
-            Style().Margin(AppBarButtonInnerBorderCompactMargin))
-          .Descendants(
-            AppBarButtonContentContainerStyleClass,
-            Style().Margin(-AppBarButtonInnerBorderCompactMargin))
-          .Descendants(
-            AppBarButtonLabelStyleClass, Style().Display(Display::None)))
+        !*AppBarButtonLabelRightStyleClass,
+        // Hardcoded in the XAML source
+        Style().Width(68))
       .And(
         AppBarButtonFlyoutOpenStyleClass,
         Style().Descendants(
@@ -82,8 +70,76 @@ const auto& AppBarButtonGlyphStyle() {
 
 const auto& AppBarButtonLabelStyle() {
   using namespace StaticTheme::AppBarButton;
+  using namespace StaticTheme::AppBarToggleButton;
   static const ImmutableStyle ret {
-    Style().Font(SystemFont::Resolve(12)).Margin(AppBarButtonTextLabelMargin)};
+    Style()
+      .Font(SystemFont::Resolve(12))
+      .Margin(AppBarButtonTextLabelMargin)
+      .And(
+        AppBarButtonLabelCollapsedStyleClass,
+        Style().Display(Display::None))
+      .And(
+        AppBarButtonLabelBottomClosedStyleClass,
+        Style().Display(Display::None))
+      .And(
+        AppBarButtonToggleStyleClass,
+        Style().Margin(AppBarToggleButtonTextLabelMargin))};
+  return ret;
+}
+
+const auto& AppBarToggleButtonBorderStyle() {
+  using namespace PseudoClasses;
+  using namespace StaticTheme::AppBarToggleButton;
+
+  static const ImmutableStyle ret {
+    Style()
+      .BackgroundColor(AppBarToggleButtonBackground)
+      .BorderColor(AppBarToggleButtonBorderBrush)
+      .BorderWidth(AppBarToggleButtonBorderThemeThickness)
+      .Color(AppBarToggleButtonForeground)
+      .And(
+        Hover,
+        Style()
+          .BackgroundColor(AppBarToggleButtonBackgroundPointerOver)
+          .BorderColor(AppBarToggleButtonBorderBrushPointerOver)
+          .Color(AppBarToggleButtonForegroundPointerOver))
+      .And(
+        Active,
+        Style()
+          .BackgroundColor(AppBarToggleButtonBackgroundPressed)
+          .BorderColor(AppBarToggleButtonBorderBrushPressed)
+          .Color(AppBarToggleButtonForegroundPressed))
+      .And(
+        Disabled,
+        Style()
+          .BackgroundColor(AppBarToggleButtonBackgroundDisabled)
+          .BorderColor(AppBarToggleButtonBorderBrushDisabled)
+          .Color(AppBarToggleButtonForegroundDisabled))
+      .And(
+        Checked,
+        Style()
+          .BackgroundColor(AppBarToggleButtonBackgroundChecked)
+          .BorderColor(AppBarToggleButtonBorderBrushChecked)
+          .Color(AppBarToggleButtonForegroundChecked)
+          .And(
+            Hover,
+            Style()
+              .BackgroundColor(AppBarToggleButtonBackgroundCheckedPointerOver)
+              .BorderColor(AppBarToggleButtonBorderBrushCheckedPointerOver)
+              .Color(AppBarToggleButtonForegroundCheckedPointerOver))
+          .And(
+            Active,
+            Style()
+              .BackgroundColor(AppBarToggleButtonBackgroundCheckedPressed)
+              .BorderColor(AppBarToggleButtonBorderBrushCheckedPressed)
+              .Color(AppBarToggleButtonForegroundCheckedPressed))
+          .And(
+            Disabled,
+            Style()
+              .BackgroundColor(AppBarToggleButtonBackgroundCheckedDisabled)
+              .BorderColor(AppBarToggleButtonBorderBrushCheckedDisabled)
+              .Color(AppBarToggleButtonForegroundCheckedDisabled))),
+  };
   return ret;
 }
 
@@ -101,10 +157,12 @@ const auto& AppBarButtonBorderStyle() {
       .FlexDirection(FlexDirection::Column)
       .And(
         Checked,
-        Style()
-          .BackgroundColor(AppBarButtonBackgroundSubMenuOpened)
-          .BorderColor(AppBarButtonBorderBrushSubMenuOpened)
-          .Color(AppBarButtonForegroundSubMenuOpened))
+        Style().And(
+          !*AppBarButtonToggleStyleClass,
+          Style()
+            .BackgroundColor(AppBarButtonBackgroundSubMenuOpened)
+            .BorderColor(AppBarButtonBorderBrushSubMenuOpened)
+            .Color(AppBarButtonForegroundSubMenuOpened)))
       // TODO: overflow margin
       .Margin(AppBarButtonInnerBorderMargin)
       .And(
@@ -124,46 +182,52 @@ const auto& AppBarButtonBorderStyle() {
         Style()
           .BackgroundColor(AppBarButtonBackgroundDisabled)
           .BorderColor(AppBarButtonBorderBrushDisabled)
-          .Color(AppBarButtonForegroundDisabled)),
+          .Color(AppBarButtonForegroundDisabled))
+      .And(
+        AppBarButtonToggleStyleClass,
+        AppBarToggleButtonBorderStyle()),
   };
   return ret;
 }
 
 const auto& AppBarButtonContentContainerStyle() {
   using namespace StaticTheme::AppBarButton;
+  using namespace StaticTheme::AppBarToggleButton;
+  using namespace StaticTheme::CommandBar;
   static const ImmutableStyle ret {
     Style()
       .AlignItems(Align::Center)
       .FlexDirection(FlexDirection::Column)
       .FlexGrow(0)
-      .MinHeight(AppBarButtonContentMinHeight)
+      .MinHeight(AppBarThemeMinHeight)
       // In the XAML, the content is not a child of the border - it's a z-order
       // overlap. We don't currently support that, so we have to use a child,
       // and undo the spacing.
       .Margin(-AppBarButtonInnerBorderMargin)
       .Descendants(
         AppBarButtonGlyphStyleClass,
-        Style()
-          .Margin(AppBarButtonContentViewboxMargin)
-          // XAML uses a grid where the behavior of margins between rows is
-          // different to the behavior of margins between flexbox items
-          .MarginBottom(0)
-          // The XAML uses fixed-width + offsets to center; we just center it
-          // instead.
-          .MarginLeft(0))
+        Style().Margin(AppBarButtonContentViewboxCollapsedMargin))
+      .And(
+        AppBarButtonLabelHiddenStyleClass,
+        Style().MinHeight(AppBarThemeCompactHeight))
       .And(
         AppBarButtonLabelRightStyleClass,
         Style()
-          .MinHeight(AppBarButtonCompactContentMinHeight)
+          .AlignItems(Align::FlexStart)
+          .MinHeight(AppBarThemeCompactHeight)
           .FlexDirection(FlexDirection::Row)
+          .JustifyContent(Justify::Center)
+          .Descendants(
+            AppBarButtonGlyphStyleClass,
+            Style().Margin(AppBarButtonContentViewboxMargin))
           .Descendants(
             AppBarButtonLabelStyleClass,
-            Style().Margin(AppBarButtonTextLabelOnRightMargin)))
-      .And(
-        AppBarButtonLabelCollapsedStyleClass,
-        Style()
-          .MinHeight(AppBarButtonCompactContentMinHeight)
-          .Display(Display::None))};
+            Style()
+              .Margin(AppBarButtonTextLabelOnRightMargin)
+              .And(
+                AppBarButtonToggleStyleClass,
+                Style().Margin(AppBarToggleButtonTextLabelOnRightMargin))))
+  };
   return ret;
 }
 
@@ -191,6 +255,11 @@ AppBarButton::AppBarButton(Window* const window)
 
 AppBarButton::~AppBarButton() = default;
 
+void AppBarButton::SetIsToggleButton() {
+  mBorderContainer->AddStyleClass(AppBarButtonToggleStyleClass);
+  mLabel->AddStyleClass(AppBarButtonToggleStyleClass);
+}
+
 void AppBarButton::SetLabel(const std::string_view label) {
   mLabel->SetText(label);
 }
@@ -207,24 +276,22 @@ std::string_view AppBarButton::GetGlyph() const noexcept {
   return mGlyph->GetText();
 }
 
-void AppBarButton::SetIsCompact(const bool value) {
-  if (mIsCompact == value) {
-    return;
-  }
-  mIsCompact = value;
-  this->ToggleStyleClass(AppBarButtonCompactStyleClass, mIsCompact);
-}
-
-void AppBarButton::SetLabelPosition(const LabelPosition value) {
-  if (mLabelPosition == value) {
-    return;
-  }
-
+void AppBarButton::SetLabelPosition(
+  const LabelPosition value, const bool commandBarOpen) {
+  const bool labelVisible
+    = value == LabelPosition::Right
+    || (value == LabelPosition::Bottom && commandBarOpen);
+  this->ToggleStyleClass(
+    AppBarButtonLabelRightStyleClass, value == LabelPosition::Right);
   mContentContainer->ToggleStyleClass(
     AppBarButtonLabelRightStyleClass, value == LabelPosition::Right);
   mContentContainer->ToggleStyleClass(
+    AppBarButtonLabelHiddenStyleClass, !labelVisible);
+  mLabel->ToggleStyleClass(
     AppBarButtonLabelCollapsedStyleClass, value == LabelPosition::Collapsed);
-  mLabelPosition = value;
+  mLabel->ToggleStyleClass(
+    AppBarButtonLabelBottomClosedStyleClass,
+    value == LabelPosition::Bottom && !commandBarOpen);
 }
 
 void AppBarButton::SetIsOutline(const bool value) {

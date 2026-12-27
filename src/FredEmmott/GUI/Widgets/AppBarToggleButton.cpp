@@ -5,7 +5,9 @@
 namespace FredEmmott::GUI::Widgets {
 
 AppBarToggleButton::AppBarToggleButton(Window* const window)
-  : AppBarButton(window), IToggleable(this) {}
+  : AppBarButton(window), IToggleable(this) {
+  this->SetIsToggleButton();
+}
 
 AppBarToggleButton::~AppBarToggleButton() = default;
 

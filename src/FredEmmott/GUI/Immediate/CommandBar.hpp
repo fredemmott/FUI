@@ -10,14 +10,17 @@
 
 namespace FredEmmott::GUI::Immediate {
 
+using LabelPosition = Widgets::LabelPosition;
+
 namespace immediate_detail {
 
 struct CommandBarResultMixin {
   template <class Self>
-  decltype(auto) Compact(this Self&& self, const bool compact = true) {
+  decltype(auto) LabelPosition(
+    this Self&& self, const Widgets::LabelPosition labelPosition) {
     const auto w
       = immediate_detail::GetCurrentParentNode<Widgets::CommandBar>();
-    w->SetIsCompact(compact);
+    w->SetLabelPosition(labelPosition);
     return std::forward<Self>(self);
   }
 };

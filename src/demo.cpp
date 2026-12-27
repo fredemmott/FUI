@@ -203,9 +203,7 @@ void demo_buttons() {
     .Caption()
     .Styled(fui::Style().MarginBottom(-4));
   {
-    static bool isCompact = false;
-    fuii::ToggleSwitch(&isCompact).Caption("Compact");
-    if (fuii::AppBarButton("\ue701", "Label").Compact(isCompact)) {
+    if (fuii::AppBarButton("\ue701", "Label")) {
       std::println(stderr, "AppBarButton clicked");
     }
 
@@ -222,18 +220,28 @@ void demo_buttons() {
   fuii::TextBlock("CommandBar").Caption().Styled(fui::Style().MarginBottom(-4));
   {
     static bool forceOverflow {false};
-    static bool isCompact {false};
     static bool isPinned {false};
     static bool isSyncEnabled {false};
     static bool isSecondaryFlyoutOpen {false};
+    static int selectedLabelPosition {1};
     fuii::ToggleSwitch(&forceOverflow).Caption("Force overflow");
-    fuii::ToggleSwitch(&isCompact).Caption("Compact");
-    auto style = fui::Style().AlignSelf(fui::Align::Stretch);
+    constexpr auto labelPositionOptions
+      = std::array {"Bottom", "Right", "Collapsed"};
+    fuii::ComboBox(&selectedLabelPosition, labelPositionOptions)
+      .Caption("Label position");
+    auto style = fui::Style()
+                   .AlignSelf(fui::Align::Stretch)
+                   .BorderColor(fui::Colors::Red)
+                   .BorderWidth(1.f);
     if (forceOverflow) {
       style = std::move(style).MaxWidth(300);
     }
     const auto commandBar
-      = fuii::BeginCommandBar().Compact(isCompact).Styled(style).Scoped();
+      = fuii::BeginCommandBar()
+          .LabelPosition(
+            static_cast<fuii::LabelPosition>(selectedLabelPosition))
+          .Styled(style)
+          .Scoped();
 
     if (fuii::AppBarButton("\ue8a7", "New")) {
       std::println(stderr, "CommandBar New clicked");
