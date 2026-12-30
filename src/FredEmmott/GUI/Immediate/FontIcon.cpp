@@ -101,3 +101,18 @@ FontIconResult FontIcon(
 }
 
 }// namespace FredEmmott::GUI::Immediate
+
+void FredEmmott::GUI_detail::immediate_detail::FontIconResultMixin::SetSize(
+  Widget* const w,
+  const SystemFont::Usage size) {
+  using namespace FredEmmott::GUI::Immediate;
+  using enum SystemFont::Usage;
+
+  w->ToggleStyleClass(CaptionTextBlockClass, size == Caption);
+  w->ToggleStyleClass(BodyTextBlockClass, size == Body);
+  w->ToggleStyleClass(BodyStrongTextBlockClass, size == BodyStrong);
+  w->ToggleStyleClass(SubtitleTextBlockClass, size == Subtitle);
+  w->ToggleStyleClass(TitleTextBlockClass, size == Title);
+  w->ToggleStyleClass(TitleLargeTextBlockClass, size == TitleLarge);
+  w->ToggleStyleClass(DisplayTextBlockClass, size == Display);
+}

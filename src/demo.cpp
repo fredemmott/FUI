@@ -110,6 +110,7 @@ static void demo_display() {
                      {"\ueb51"},
                    })
       .Caption("FontIcon({HeartFill, Heart})");
+    fuii::FontIcon("\ueb51").Display().Caption("FontIcon(Heart).Display()");
   }
 
   {
