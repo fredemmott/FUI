@@ -24,11 +24,11 @@ struct EnableDisableResultMixin {
   auto Enabled(this Self&& self, const bool enabled = true)
     requires std::is_rvalue_reference_v<decltype(self)>
   {
-    if constexpr (std::derived_from<
-                    std::decay_t<Self>, InternalWidgetResultMixin>) {
+    if constexpr (
+      std::derived_from<std::decay_t<Self>, InternalWidgetResultMixin>) {
       self.mWidget->SetIsDirectlyDisabled(!enabled);
     } else {
-      GetCurrentNode()->SetIsDirectlyDisabled(!enabled);
+      widget_from_result(self)->SetIsDirectlyDisabled(!enabled);
     }
     return typename Self::template extended_type<EnabledDisabledResultMixin> {
       std::forward<Self>(self)};
@@ -38,11 +38,11 @@ struct EnableDisableResultMixin {
   auto Disabled(this Self&& self, const bool disabled = true)
     requires std::is_rvalue_reference_v<decltype(self)>
   {
-    if constexpr (std::derived_from<
-                    std::decay_t<Self>, InternalWidgetResultMixin>) {
+    if constexpr (
+      std::derived_from<std::decay_t<Self>, InternalWidgetResultMixin>) {
       self.mWidget->SetIsDirectlyDisabled(disabled);
     } else {
-      GetCurrentNode()->SetIsDirectlyDisabled(disabled);
+      widget_from_result(self)->SetIsDirectlyDisabled(disabled);
     }
     return typename Self::template extended_type<EnabledDisabledResultMixin> {
       std::forward<Self>(self)};
