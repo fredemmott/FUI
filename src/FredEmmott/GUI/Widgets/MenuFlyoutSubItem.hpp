@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include "IPopupAnchor.hpp"
 #include "MenuFlyoutItem.hpp"
-#include "PopupAnchor.hpp"
 
 namespace FredEmmott::GUI::Widgets {
-class MenuFlyoutSubItem final : public MenuFlyoutItem, public PopupAnchor {
+class MenuFlyoutSubItem final : public MenuFlyoutItem, public IPopupAnchor {
  public:
   using MenuFlyoutItem::MenuFlyoutItem;
 

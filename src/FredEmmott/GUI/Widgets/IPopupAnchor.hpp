@@ -4,9 +4,9 @@
 
 namespace FredEmmott::GUI::Widgets {
 
-class PopupAnchor {
+class IPopupAnchor {
  public:
-  virtual ~PopupAnchor() = default;
+  virtual ~IPopupAnchor() = default;
 
   virtual void OnPopupClosed() {}
 };

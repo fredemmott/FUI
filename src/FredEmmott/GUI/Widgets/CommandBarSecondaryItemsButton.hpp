@@ -3,11 +3,11 @@
 #pragma once
 
 #include "AppBarButton.hpp"
-#include "PopupAnchor.hpp"
+#include "IPopupAnchor.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
-class CommandBarSecondaryItemsButton final : public AppBarButton, public PopupAnchor {
+class CommandBarSecondaryItemsButton final : public AppBarButton, public IPopupAnchor {
  public:
   explicit CommandBarSecondaryItemsButton(Window*);
   ~CommandBarSecondaryItemsButton() override;

@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "PopupAnchor.hpp"
+#include "IPopupAnchor.hpp"
 #include "WidgetList.hpp"
 
 namespace FredEmmott::GUI::Widgets {
@@ -71,7 +71,7 @@ void PopupWindow::OnWindowClosing(Window* const window) {
   }
 
   popup->mHasNotifiedClosed = true;
-  if (auto* const anchor = dynamic_cast<PopupAnchor*>(popup->mPopupAnchor)) {
+  if (auto* const anchor = dynamic_cast<IPopupAnchor*>(popup->mPopupAnchor)) {
     anchor->OnPopupClosed();
   }
 }
