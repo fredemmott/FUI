@@ -126,7 +126,7 @@ add_library(
   FredEmmott/GUI/Widgets/AppBarToggleButton.cpp FredEmmott/GUI/Widgets/AppBarToggleButton.hpp
   FredEmmott/GUI/Widgets/Button.cpp FredEmmott/GUI/Widgets/Button.hpp
   FredEmmott/GUI/Widgets/Card.cpp FredEmmott/GUI/Widgets/Card.hpp
-  FredEmmott/GUI/Widgets/PopupAnchor.hpp
+  FredEmmott/GUI/Widgets/CommandBarLabelPosition.hpp
   FredEmmott/GUI/Widgets/Expander.cpp FredEmmott/GUI/Widgets/Expander.hpp
   FredEmmott/GUI/Widgets/CheckBox.cpp FredEmmott/GUI/Widgets/CheckBox.hpp
   FredEmmott/GUI/Widgets/ComboBoxItem.cpp
@@ -138,9 +138,9 @@ add_library(
   FredEmmott/GUI/Widgets/GPUTexture.cpp
   FredEmmott/GUI/Widgets/GPUTexture.hpp
   FredEmmott/GUI/Widgets/HyperlinkButton.cpp FredEmmott/GUI/Widgets/HyperlinkButton.hpp
+  FredEmmott/GUI/Widgets/IPopupAnchor.hpp
   FredEmmott/GUI/Widgets/Label.cpp
   FredEmmott/GUI/Widgets/Label.hpp
-  FredEmmott/GUI/Widgets/LabelPosition.hpp
   FredEmmott/GUI/Widgets/MenuFlyout.cpp
   FredEmmott/GUI/Widgets/MenuFlyout.hpp
   FredEmmott/GUI/Widgets/MenuFlyoutItem.cpp
