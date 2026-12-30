@@ -6,7 +6,7 @@
 
 namespace FredEmmott::GUI::Widgets {
 
-enum class LabelPosition {
+enum class CommandBarLabelPosition {
   Bottom = 0,
   Right = 1,
   Collapsed = 2,
