@@ -11,15 +11,15 @@
 
 namespace FredEmmott::GUI::Immediate {
 inline void EndCheckBox() {
-  immediate_detail::EndWidget<Widgets::CheckBox>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::CheckBox>();
 }
 
 template <void (*TEndWidget)(), class TValue>
 using CheckBoxResult = Result<
   TEndWidget,
   TValue,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 CheckBoxResult<&EndCheckBox, void> BeginCheckBox(
   bool* isChanged,
@@ -35,7 +35,8 @@ template <class... Args>
 CheckBoxResult<nullptr, bool>
 CheckBox(bool* isChecked, std::format_string<Args...> format, Args&&... args) {
   const auto [id, text]
-    = immediate_detail::ParsedID(format, std::forward<Args>(args)...);
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      format, std::forward<Args>(args)...);
   return CheckBox(isChecked, text, id);
 }
 

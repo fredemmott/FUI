@@ -13,6 +13,7 @@
 #include "FredEmmott/GUI/Window.hpp"
 #include "FredEmmott/GUI/assert.hpp"
 #include "FredEmmott/GUI_detail/icu_detail/icu.hpp"
+#include "FredEmmott/GUI_detail/widget_detail.hpp"
 #include "FredEmmott/GUI_detail/win32_detail.hpp"
 #include "FredEmmott/GUI_detail/win32_detail/TSFTextStore.hpp"
 #include "FredEmmott/GUI/events/KeyEvent.hpp"
@@ -22,6 +23,8 @@ using namespace FredEmmott::utility;
 using namespace FredEmmott::GUI::StaticTheme;
 
 namespace FredEmmott::GUI::Widgets {
+namespace widget_detail = ::FredEmmott::GUI_detail::widget_detail;
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
 
 using FredEmmott::GUI_detail::win32_detail::CheckHResult;
 using FredEmmott::GUI_detail::win32_detail::TextStoreACP;

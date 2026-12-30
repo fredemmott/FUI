@@ -4,6 +4,7 @@
 
 #include "FredEmmott/GUI_detail/immediate_detail/CaptionResultMixin.hpp"
 #include "FredEmmott/GUI_detail/immediate_detail/ToolTipResultMixin.hpp"
+#include "Button.hpp"
 #include "Result.hpp"
 
 namespace FredEmmott::GUI::Immediate {
@@ -12,8 +13,8 @@ template <class TValue>
 using HyperlinkButtonResult = Result<
   nullptr,
   TValue,
-  immediate_detail::TextBlockStylesResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::TextBlockStylesResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 HyperlinkButtonResult<void> HyperlinkButton(
   bool* clicked,
@@ -31,7 +32,8 @@ template <class... Args>
 HyperlinkButtonResult<bool> HyperlinkButton(
   std::format_string<Args...> format,
   Args&&... args) {
-  const auto [id, text] = ParsedID(format, std::forward<Args>(args)...);
+  const auto [id, text] = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+    format, std::forward<Args>(args)...);
   return Button(text, id);
 }
 

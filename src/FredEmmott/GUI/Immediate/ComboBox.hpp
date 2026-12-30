@@ -20,8 +20,8 @@ template <class TValue = void>
 using ComboBoxResult = Result<
   nullptr,
   TValue,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 ComboBoxResult<bool> ComboBox(
   std::size_t* selectedIndex,

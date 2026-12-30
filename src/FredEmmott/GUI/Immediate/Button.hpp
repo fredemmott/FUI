@@ -47,15 +47,15 @@ struct ButtonResultMixin : CaptionResultMixin {
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndButton() {
-  immediate_detail::EndWidget<Widgets::Button>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::Button>();
 }
 
 template <void (*TEndWidget)() = nullptr, class TValue = void, class... TMixins>
 using ButtonResult = Result<
   TEndWidget,
   TValue,
-  immediate_detail::ButtonResultMixin,
-  immediate_detail::ToolTipResultMixin,
+  GUI_detail::immediate_detail::ButtonResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin,
   TMixins...>;
 
 /** Start a button containing a child widget; for multiple widgets, use
@@ -92,7 +92,8 @@ template <class... Args>
 [[nodiscard]] ButtonResult<nullptr, bool> Button(
   std::format_string<Args...> format,
   Args&&... args) {
-  const auto [id, text] = ParsedID(format, std::forward<Args>(args)...);
+  const auto [id, text] = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+    format, std::forward<Args>(args)...);
   return Button(text, id);
 }
 

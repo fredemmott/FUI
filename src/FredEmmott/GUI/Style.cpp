@@ -10,6 +10,7 @@
 #include "StaticTheme.hpp"
 
 namespace FredEmmott::GUI {
+namespace style_detail = ::FredEmmott::GUI_detail::style_detail;
 
 Style& Style::operator+=(const Style& other) {
   /* Set the lhs to the rhs, if the rhs is set.

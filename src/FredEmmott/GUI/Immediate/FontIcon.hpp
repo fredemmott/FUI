@@ -67,7 +67,10 @@ namespace FredEmmott::GUI::Immediate {
 using FontIconSize = SystemFont::Usage;
 
 using FontIconResult
-  = Result<nullptr, void, immediate_detail::FontIconResultMixin>;
+  = Result<
+    nullptr,
+    void,
+    GUI_detail::immediate_detail::FontIconResultMixin>;
 
 FontIconResult FontIcon(
   std::string_view glyph,

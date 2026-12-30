@@ -43,7 +43,10 @@ BasicPopupWindowResult BeginBasicPopupWindowImpl(
   const ID id) {
   auto anchor = GetCurrentNode();
   const auto anchorContext
-    = anchor ? anchor->GetContext<PopupAnchorContext>() : nullptr;
+    = anchor
+    ? anchor->GetContext<
+      ::FredEmmott::GUI_detail::widget_detail::PopupAnchorContext>()
+    : nullptr;
 
   auto* const popupWidget = BeginWidget<TPopupWidget>(id, anchor);
   auto window = popupWidget->GetWindow();
@@ -90,6 +93,7 @@ void BasicPopupWindowResultMixin::MakeModal(const bool modal) {
 }// namespace FredEmmott::GUI_detail::immediate_detail
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 using Widgets::PopupWindow;
 using namespace immediate_detail;
 

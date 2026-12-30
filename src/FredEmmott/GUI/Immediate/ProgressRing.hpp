@@ -30,12 +30,12 @@ namespace FredEmmott::GUI::Immediate {
 inline Result<
   nullptr,
   void,
-  immediate_detail::IndeterminateProgressRingResultMixin,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>
+  GUI_detail::immediate_detail::IndeterminateProgressRingResultMixin,
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>
 ProgressRing(const ID id = ID {std::source_location::current()}) {
   return {
-    immediate_detail::ChildlessWidget<Widgets::ProgressRing>(
+    GUI_detail::immediate_detail::ChildlessWidget<Widgets::ProgressRing>(
       id, Widgets::ProgressRing::Kind::Indeterminate),
   };
 }
@@ -43,14 +43,14 @@ ProgressRing(const ID id = ID {std::source_location::current()}) {
 inline Result<
   nullptr,
   void,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>
 ProgressRing(
   const float value,
   const float minimum = 0.0f,
   const float maximum = 100.0f,
   const ID id = ID {std::source_location::current()}) {
-  const auto w = immediate_detail::ChildlessWidget<Widgets::ProgressRing>(
+  const auto w = GUI_detail::immediate_detail::ChildlessWidget<Widgets::ProgressRing>(
     id, Widgets::ProgressRing::Kind::Determinate);
   w->SetRange(minimum, maximum);
   w->SetValue(value);

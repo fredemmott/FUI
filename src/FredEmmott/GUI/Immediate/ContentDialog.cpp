@@ -15,6 +15,7 @@
 #include "StackPanel.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 using namespace immediate_detail;
 using namespace StaticTheme::Common;
 using namespace StaticTheme::ContentDialog;

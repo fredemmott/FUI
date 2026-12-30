@@ -5,6 +5,7 @@
 #include <FredEmmott/GUI_detail/immediate_detail.hpp>
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 void ResizeToFit() {
   immediate_detail::tResizeNextFrame = true;

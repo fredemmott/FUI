@@ -7,13 +7,14 @@
 #include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 namespace {
 
 constexpr LiteralStyleClass MyStyleClass {"id-scope"};
 const ImmutableStyle MyStyle {Style().Display(Display::Contents)};
 
 struct PushIDWidget : public Widgets::Widget,
-                      Widgets::widget_detail::IMetaContainer {
+                      ::FredEmmott::GUI_detail::widget_detail::IMetaContainer {
   explicit PushIDWidget(Window* w)
     : Widgets::Widget(w, MyStyleClass, MyStyle) {}
 };

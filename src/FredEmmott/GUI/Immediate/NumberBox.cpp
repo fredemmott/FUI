@@ -14,6 +14,7 @@
 #include "Label.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 namespace {
 using FredEmmott::GUI_detail::icu_detail::uchar_cast;

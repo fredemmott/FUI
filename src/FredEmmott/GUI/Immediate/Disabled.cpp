@@ -6,13 +6,14 @@
 #include "FredEmmott/GUI_detail/immediate_detail.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 namespace {
 constexpr LiteralStyleClass MyStyleClass {"disabled-enabled-scope"};
 const ImmutableStyle MyStyle {Style().Display(Display::Contents)};
 
 struct DisabledScopeWidget : Widgets::Widget,
-                             Widgets::widget_detail::IMetaContainer {
+                             ::FredEmmott::GUI_detail::widget_detail::IMetaContainer {
   explicit DisabledScopeWidget(Window* w)
     : Widgets::Widget(w, MyStyleClass, MyStyle) {}
 };

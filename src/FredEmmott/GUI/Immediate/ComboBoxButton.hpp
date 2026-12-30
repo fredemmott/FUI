@@ -16,8 +16,8 @@ template <void (*TEndWidget)() = nullptr, class TValue = void>
 using ComboBoxButtonResult = Result<
   TEndWidget,
   TValue,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 void EndComboBoxButton();
 
@@ -46,7 +46,8 @@ template <class... Args>
   std::format_string<Args...> format,
   Args&&... args) {
   const auto [id, text]
-    = immediate_detail::ParsedID(format, std::forward<Args>(args)...);
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      format, std::forward<Args>(args)...);
   return ComboBoxButton(text, id);
 }
 

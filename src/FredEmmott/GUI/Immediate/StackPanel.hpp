@@ -10,7 +10,7 @@
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndStackPanel() {
-  immediate_detail::EndWidget<Widgets::StackPanel>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::StackPanel>();
 }
 
 inline void EndVStackPanel() {
@@ -26,14 +26,16 @@ inline HStackPanelResult BeginHStackPanel(
   ID id = ID {std::source_location::current()}) {
   using Widgets::StackPanel;
   return {
-    immediate_detail::BeginWidget<StackPanel>(id, Orientation::Horizontal)};
+    GUI_detail::immediate_detail::BeginWidget<StackPanel>(
+      id, Orientation::Horizontal)};
 }
 
 using VStackPanelResult = Result<&EndVStackPanel>;
 inline VStackPanelResult BeginVStackPanel(
   ID id = ID {std::source_location::current()}) {
   using Widgets::StackPanel;
-  return {immediate_detail::BeginWidget<StackPanel>(id, Orientation::Vertical)};
+  return {GUI_detail::immediate_detail::BeginWidget<StackPanel>(
+    id, Orientation::Vertical)};
 }
 
 }// namespace FredEmmott::GUI::Immediate

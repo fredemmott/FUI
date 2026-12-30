@@ -57,7 +57,7 @@ namespace FredEmmott::GUI {
  * - `direct2d_renderer_cast()`
  */
 inline std::string_view GetBackendDescription() {
-  return renderer_detail::GetRenderAPIDetails();
+  return GUI_detail::renderer_detail::GetRenderAPIDetails();
 }
 
 }// namespace FredEmmott::GUI

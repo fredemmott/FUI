@@ -21,6 +21,8 @@
 #endif
 
 namespace FredEmmott::GUI::Widgets {
+namespace style_detail = ::FredEmmott::GUI_detail::style_detail;
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
 
 namespace {
 constexpr LiteralStyleClass CheckBoxStyleClass {"CheckBox"};

@@ -12,21 +12,24 @@ namespace FredEmmott::GUI::Immediate {
 inline void EndExpander() {}
 
 inline void EndExpanderHeader() {
-  immediate_detail::PopParentOverride();
+  GUI_detail::immediate_detail::PopParentOverride();
 }
 
 inline void EndExpanderContent() {
-  immediate_detail::PopParentOverride();
+  GUI_detail::immediate_detail::PopParentOverride();
 }
 
 using ExpanderResult = Result<&EndExpander>;
 using ExpanderHeaderResult
-  = Result<&EndExpanderHeader, void, immediate_detail::WidgetlessResultMixin>;
+  = Result<
+    &EndExpanderHeader,
+    void,
+    GUI_detail::immediate_detail::WidgetlessResultMixin>;
 using ExpanderContentResult = Result<
   &EndExpanderContent,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin>;
 
 }// namespace FredEmmott::GUI::Immediate
 namespace FredEmmott::GUI_detail::immediate_detail {
@@ -47,7 +50,7 @@ inline Widgets::Expander* GetCurrentExpander() {
 namespace FredEmmott::GUI::Immediate {
 
 inline ExpanderHeaderResult BeginExpanderHeader() {
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto expander = GetCurrentExpander();
   FUI_ASSERT(expander);
   PushParentOverride(expander->GetHeaderRoot());
@@ -55,7 +58,7 @@ inline ExpanderHeaderResult BeginExpanderHeader() {
 }
 
 inline ExpanderContentResult BeginExpanderContent() {
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto expander = GetCurrentExpander();
   FUI_ASSERT(expander);
   if (!expander->IsExpanded()) {
@@ -68,7 +71,7 @@ inline ExpanderContentResult BeginExpanderContent() {
 inline ExpanderResult BeginExpander(
   bool* isExpanded = nullptr,
   const ID id = ID {std::source_location::current()}) {
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto expander = ChildlessWidget<Widgets::Expander>(id);
 
   const bool wasActivated = expander->GetHeader()->ConsumeWasActivated();

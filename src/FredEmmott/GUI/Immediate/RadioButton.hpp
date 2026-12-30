@@ -17,12 +17,12 @@
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndRadioButton() {
-  immediate_detail::EndWidget<Widgets::RadioButton>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::RadioButton>();
 }
 
 template <void (*TEndWidget)(), class TValue>
 using RadioButtonResult
-  = Result<TEndWidget, TValue, immediate_detail::ToolTipResultMixin>;
+  = Result<TEndWidget, TValue, GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 template <selectable_key T>
 RadioButtonResult<&EndRadioButton, void> BeginRadioButton(
@@ -30,7 +30,7 @@ RadioButtonResult<&EndRadioButton, void> BeginRadioButton(
   const T key,
   const ID id = ID {std::source_location::current()}) {
   FUI_ASSERT(clicked);
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto widget = BeginWidget<Widgets::RadioButton>(id);
   using TS = selectable_key_storage_t<std::decay_t<T>>;
   *clicked = SelectionManager<TS>::BeginItem(key, widget);
@@ -54,7 +54,8 @@ template <selectable_key T, class... Args>
 RadioButtonResult<nullptr, bool>
 RadioButton(const T key, std::format_string<Args...> format, Args&&... args) {
   const auto [id, text]
-    = immediate_detail::ParsedID(format, std::forward<Args>(args)...);
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      format, std::forward<Args>(args)...);
   return RadioButton<T>(key, std::string_view {text}, id);
 }
 

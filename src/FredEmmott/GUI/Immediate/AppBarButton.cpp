@@ -7,6 +7,7 @@
 #include <FredEmmott/GUI_detail/immediate_detail/Widget.hpp>
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 MenuFlyoutResult BeginAppBarFlyoutButton(
   const std::string_view glyph,

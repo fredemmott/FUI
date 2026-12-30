@@ -22,8 +22,6 @@ class Widget;
 
 namespace FredEmmott::GUI {
 
-using style_detail::StylePropertyKey;
-
 struct Style final {
   static const Style& Empty();
   struct PropertyTypes {
@@ -34,7 +32,7 @@ struct Style final {
 #undef FUI_DECLARE_STYLE_PROPERTY_TYPE
   };
   utility::unordered_map<
-    StylePropertyKey,
+    GUI_detail::style_detail::StylePropertyKey,
     utility::drop_last_t<
       std::variant,
 #define FUI_DECLARE_STYLE_PROPERTY_STORAGE(TYPE, NAME) StyleProperty<TYPE>,
@@ -44,7 +42,8 @@ struct Style final {
     mStorage;
 
   template <class T>
-  constexpr const auto& GetProperty(const StylePropertyKey P) const noexcept {
+  constexpr const auto& GetProperty(
+    const GUI_detail::style_detail::StylePropertyKey P) const noexcept {
     static constexpr StyleProperty<T> Empty {};
     return mStorage.contains(P)
       ? std::get<StyleProperty<T>>(mStorage[P])
@@ -52,7 +51,8 @@ struct Style final {
   }
 
   template <class T>
-  constexpr auto& GetProperty(const StylePropertyKey P) noexcept {
+  constexpr auto& GetProperty(
+    const GUI_detail::style_detail::StylePropertyKey P) noexcept {
     if (!mStorage.contains(P)) {
       mStorage.emplace(P, StyleProperty<T> {});
     }
@@ -61,12 +61,12 @@ struct Style final {
 
 #define FUI_DECLARE_PROPERTY_GETTER(NAME, TYPE, ...) \
   [[nodiscard]] constexpr decltype(auto) NAME(this auto&& self) noexcept { \
-    constexpr auto key = StylePropertyKey::NAME; \
+    constexpr auto key = GUI_detail::style_detail::StylePropertyKey::NAME; \
     /* Can be const- or non-const- reference */ \
     return self.template GetProperty<TYPE>(key); \
   } \
   [[nodiscard]] constexpr bool Has##NAME() const noexcept { \
-    constexpr auto key = StylePropertyKey::NAME; \
+    constexpr auto key = GUI_detail::style_detail::StylePropertyKey::NAME; \
     return mStorage.contains(key); \
   }
 #define FUI_DECLARE_PROPERTY_SETTER(NAME, TYPE) \
@@ -74,7 +74,7 @@ struct Style final {
     requires(sizeof...(Args) > 0) \
   [[nodiscard]] \
   Style NAME(this Style&& self, Args&&... args) noexcept { \
-    constexpr auto key = StylePropertyKey::NAME; \
+    constexpr auto key = GUI_detail::style_detail::StylePropertyKey::NAME; \
     self.mStorage.insert_or_assign( \
       key, StyleProperty<TYPE>(std::forward<Args>(args)...)); \
     return std::move(self); \
@@ -82,7 +82,7 @@ struct Style final {
 #define FUI_DECLARE_PROPERTY_SETTERS(NAME, TYPE, SCOPE) \
   FUI_DECLARE_PROPERTY_SETTER(NAME, TYPE); \
   void Unset##NAME() noexcept { \
-    mStorage.erase(StylePropertyKey::NAME); \
+      mStorage.erase(GUI_detail::style_detail::StylePropertyKey::NAME); \
   }
   FUI_ENUM_STYLE_PROPERTIES(FUI_DECLARE_PROPERTY_GETTER)
   FUI_ENUM_STYLE_PROPERTIES(FUI_DECLARE_PROPERTY_SETTERS)
@@ -221,7 +221,7 @@ class ImmutableStyle final {
   explicit ImmutableStyle(Style&& style)
     : mSharedData {std::make_shared<SharedData>(std::move(style))} {
     for (auto&& [key, value]: mSharedData->mStyle.mStorage) {
-      style_detail::VisitStyleProperty(
+      GUI_detail::style_detail::VisitStyleProperty(
         key,
         [](auto& prop) { prop.mPriority = StylePropertyPriority::UserAgent; },
         value);

@@ -44,7 +44,3 @@ inline std::size_t Utf8ToWideIndex(
     CP_UTF8, MB_ERR_INVALID_CHARS, u8.data(), u8Index, nullptr, 0);
 }
 }// namespace FredEmmott::GUI_detail::win32_detail
-
-namespace FredEmmott::GUI {
-using namespace ::FredEmmott::GUI_detail;
-}

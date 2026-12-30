@@ -119,7 +119,3 @@ struct DirectWriteFont {
 #endif
 
 }// namespace FredEmmott::GUI_detail::font_detail
-
-namespace FredEmmott::GUI {
-using namespace ::FredEmmott::GUI_detail;
-}

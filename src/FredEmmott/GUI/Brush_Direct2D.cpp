@@ -6,6 +6,7 @@
 #include "FredEmmott/GUI_detail/win32_detail.hpp"
 
 namespace FredEmmott::GUI {
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
 
 using namespace win32_detail;
 

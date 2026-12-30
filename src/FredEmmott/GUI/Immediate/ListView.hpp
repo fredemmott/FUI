@@ -101,16 +101,20 @@ namespace FredEmmott::GUI::Immediate {
 
 template <class TKey>
 using ListViewResultFor
-  = Result<nullptr, void, immediate_detail::ListViewResultMixin<TKey>>;
+  = Result<
+    nullptr,
+    void,
+    GUI_detail::immediate_detail::ListViewResultMixin<TKey>>;
 
 inline void EndListView() {
   auto* const list
-    = immediate_detail::GetCurrentParentNode<Widgets::ListView>();
-  immediate_detail::EndWidget<Widgets::ListView>();
+    = GUI_detail::immediate_detail::GetCurrentParentNode<Widgets::ListView>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::ListView>();
 
   using TKey = Widgets::Widget::id_type;
   const auto context
-    = list->GetOrCreateContext<immediate_detail::ListViewContext<TKey>>();
+    = list->GetOrCreateContext<
+      GUI_detail::immediate_detail::ListViewContext<TKey>>();
   const bool restoreReorderability
     = context->mWasReordered && !list->AreItemsReorderable();
   if (restoreReorderability) {
@@ -131,22 +135,24 @@ inline void EndListView() {
 using BeginListViewResult = Result<
   &EndListView,
   void,
-  immediate_detail::ListViewResultMixin<Widgets::Widget::id_type>>;
+  GUI_detail::immediate_detail::ListViewResultMixin<Widgets::Widget::id_type>>;
 
 inline BeginListViewResult BeginListView(
   const ID id = ID {std::source_location::current()}) {
-  auto* const list = immediate_detail::BeginWidget<Widgets::ListView>(id);
+  auto* const list
+    = GUI_detail::immediate_detail::BeginWidget<Widgets::ListView>(id);
   list->SetItemsReorderable(false);
   using TKey = Widgets::Widget::id_type;
   const auto context
-    = list->GetOrCreateContext<immediate_detail::ListViewContext<TKey>>();
+    = list->GetOrCreateContext<
+      GUI_detail::immediate_detail::ListViewContext<TKey>>();
   context->BeginComposition();
   context->mKeys.clear();
   list->SetMoveCallback([list](const size_t from, const size_t to) {
     const auto context
-      = list->GetContext<immediate_detail::ListViewContext<TKey>>();
+      = list->GetContext<GUI_detail::immediate_detail::ListViewContext<TKey>>();
     FUI_ASSERT(context);
-    immediate_detail::MoveItem(context->mKeys, from, to);
+    GUI_detail::immediate_detail::MoveItem(context->mKeys, from, to);
     context->mItemsReordered = true;
     context->mWasReordered = true;
     context->mReadyToWriteOrder = false;
@@ -155,7 +161,7 @@ inline BeginListViewResult BeginListView(
 }
 
 inline void EndListViewItem() {
-  immediate_detail::EndWidget<Widgets::ListViewItem>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::ListViewItem>();
 }
 
 using ListViewItemResult = Result<&EndListViewItem>;
@@ -163,10 +169,11 @@ using ListViewItemResult = Result<&EndListViewItem>;
 inline ListViewItemResult BeginListViewItem(
   const ID id = ID {std::source_location::current()}) {
   auto* const list
-    = immediate_detail::GetCurrentParentNode<Widgets::ListView>();
-  auto* const item = immediate_detail::BeginWidget<Widgets::ListViewItem>(id);
+    = GUI_detail::immediate_detail::GetCurrentParentNode<Widgets::ListView>();
+  auto* const item
+    = GUI_detail::immediate_detail::BeginWidget<Widgets::ListViewItem>(id);
   const auto context = list->GetOrCreateContext<
-    immediate_detail::ListViewContext<Widgets::Widget::id_type>>();
+    GUI_detail::immediate_detail::ListViewContext<Widgets::Widget::id_type>>();
   context->mKeys.push_back(item->GetID());
   return {item};
 }
@@ -201,7 +208,7 @@ auto ListView(
   const ID id = ID {std::source_location::current()})
   -> ListViewResultFor<std::remove_cvref_t<
     std::invoke_result_t<TGetID&, std::ranges::range_reference_t<TItems>>>> {
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   using TKey = std::remove_cvref_t<
     std::invoke_result_t<TGetID&, std::ranges::range_reference_t<TItems>>>;
 

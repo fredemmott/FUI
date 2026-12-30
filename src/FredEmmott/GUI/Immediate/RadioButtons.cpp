@@ -11,6 +11,7 @@
 #include "StackPanel.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 namespace {
 
 auto& InnerStyle() {

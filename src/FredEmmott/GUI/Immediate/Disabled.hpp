@@ -10,19 +10,19 @@
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndDisabled() {
-  immediate_detail::EndWidget<Widgets::Widget>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::Widget>();
 }
 
 inline void EndEnabled() {
   EndDisabled();
 }
 
-Result<&EndDisabled, void, immediate_detail::WidgetlessResultMixin>
+Result<&EndDisabled, void, GUI_detail::immediate_detail::WidgetlessResultMixin>
 BeginDisabled(
   bool isDisabled = true,
   ID id = ID {std::source_location::current()});
 
-inline Result<&EndEnabled, void, immediate_detail::WidgetlessResultMixin>
+inline Result<&EndEnabled, void, GUI_detail::immediate_detail::WidgetlessResultMixin>
 BeginEnabled(
   const bool isEnabled = true,
   const ID id = ID {std::source_location::current()}) {

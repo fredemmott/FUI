@@ -14,6 +14,7 @@
 #include "FredEmmott/utility/almost_equal.hpp"
 
 namespace FredEmmott::GUI::Widgets {
+namespace widget_detail = ::FredEmmott::GUI_detail::widget_detail;
 
 using namespace widget_detail;
 

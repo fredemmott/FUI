@@ -74,7 +74,3 @@ class PopupAnchorContext final : public Context {
 static_assert(context<PopupAnchorContext>);
 
 }// namespace FredEmmott::GUI_detail::widget_detail
-
-namespace FredEmmott::GUI::Widgets {
-using namespace ::FredEmmott::GUI_detail;
-}

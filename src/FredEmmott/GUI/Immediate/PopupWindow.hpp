@@ -35,9 +35,9 @@ void EndBasicPopupWindow();
 using BasicPopupWindowResult = Result<
   &EndBasicPopupWindow,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin,
-  immediate_detail::BasicPopupWindowResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin,
+  GUI_detail::immediate_detail::BasicPopupWindowResultMixin>;
 
 /** Start a popup window.
  *
@@ -82,8 +82,8 @@ void EndPopup();
 using PopupResult = Result<
   &EndPopup,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin>;
 
 [[nodiscard]]
 PopupResult BeginPopup(ID id = ID {std::source_location::current()});

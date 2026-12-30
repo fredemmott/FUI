@@ -10,6 +10,7 @@
 #include "FontIcon.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 using namespace immediate_detail;
 
 namespace {
@@ -79,7 +80,9 @@ ComboBoxButtonResult<&EndComboBoxButton, void> BeginComboBoxButton(
   };
   BeginWidget<Widget>(
     ID {"container"}, LiteralStyleClass {"ComboBox/Button/Outer"}, OuterStyles);
-  button->SetContextIfUnset<PopupAnchorContext>(GetCurrentParentNode());
+  button->SetContextIfUnset<
+    ::FredEmmott::GUI_detail::widget_detail::PopupAnchorContext>(
+    GetCurrentParentNode());
   BeginWidget<Widget>(
     ID {0}, LiteralStyleClass {"ComboBox/Button/Inner"}, InnerStyles);
   return {button};

@@ -10,6 +10,7 @@
 #include <stdexcept>
 
 namespace FredEmmott::GUI::SystemFont {
+namespace renderer_detail = ::FredEmmott::GUI_detail::renderer_detail;
 
 using namespace renderer_detail;
 

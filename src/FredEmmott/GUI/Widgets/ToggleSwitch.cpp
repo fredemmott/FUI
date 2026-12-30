@@ -13,6 +13,7 @@
 using namespace FredEmmott::utility;
 
 namespace FredEmmott::GUI::Widgets {
+namespace widget_detail = ::FredEmmott::GUI_detail::widget_detail;
 
 namespace {
 constexpr LiteralStyleClass ToggleSwitchStyleClass("ToggleSwitch");

@@ -12,6 +12,7 @@
 #include "StackPanel.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 ComboBoxItemResult<&EndComboBoxItem, void>
 BeginComboBoxItem(bool* clicked, bool initiallySelected, const ID id) {

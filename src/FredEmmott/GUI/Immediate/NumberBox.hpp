@@ -56,11 +56,11 @@ struct NumberBoxResultMixin {
 namespace FredEmmott::GUI::Immediate {
 
 using NumberBoxResult = Result<
-  &immediate_detail::EndWidget<Widgets::TextBox>,
+  &GUI_detail::immediate_detail::EndWidget<Widgets::TextBox>,
   bool,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin,
-  immediate_detail::NumberBoxResultMixin>;
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin,
+  GUI_detail::immediate_detail::NumberBoxResultMixin>;
 
 NumberBoxResult NumberBox(
   float* value,

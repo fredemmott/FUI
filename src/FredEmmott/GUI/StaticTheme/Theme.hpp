@@ -21,5 +21,4 @@ void PopOverride();
 }// namespace FredEmmott::GUI_detail::static_theme_detail
 
 namespace FredEmmott::GUI::StaticTheme {
-using namespace ::FredEmmott::GUI_detail;
-}// namespace FredEmmott::GUI::StaticTheme
+}

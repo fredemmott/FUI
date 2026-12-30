@@ -91,14 +91,14 @@ struct Widget::StyleTransitions {
     std::chrono::steady_clock::time_point now,
     const Style& oldStyle,
     Style* newStyle,
-    style_detail::StylePropertyKey);
+    ::FredEmmott::GUI_detail::style_detail::StylePropertyKey);
 
   utility::unordered_map<
-    style_detail::StylePropertyKey,
+    ::FredEmmott::GUI_detail::style_detail::StylePropertyKey,
     utility::drop_last_t<
       std::variant,
 #define DECLARE_TRANSITION_DATA(TYPE, NAME) \
-  widget_detail::TransitionState<TYPE>,
+  ::FredEmmott::GUI_detail::widget_detail::TransitionState<TYPE>,
       FUI_ENUM_STYLE_PROPERTY_TYPES(DECLARE_TRANSITION_DATA)
 #undef DECLARE_TRANSITION_DATA
         void>>

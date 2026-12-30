@@ -14,7 +14,6 @@ using namespace FredEmmott::GUI;
 using namespace FredEmmott::GUI::Immediate;
 
 using Widget = Widgets::Widget;
-using namespace Widgets::widget_detail;
 
 // The current container is `mNewSiblings.back()` on the top-except-one entry
 struct StackEntry final {
@@ -33,7 +32,8 @@ T* GetCurrentNode() {
   if (tStack.back().mNewSiblings.empty()) {
     return nullptr;
   }
-  return widget_cast<T>(tStack.back().mNewSiblings.back());
+  return ::FredEmmott::GUI_detail::widget_detail::widget_cast<T>(
+    tStack.back().mNewSiblings.back());
 }
 
 template <std::derived_from<Widget> T = Widget>
@@ -42,7 +42,8 @@ T* GetCurrentParentNode() {
     return nullptr;
   }
   const auto& frame = tStack.at(tStack.size() - 2);
-  return widget_cast<T>(frame.mNewSiblings.back());
+  return ::FredEmmott::GUI_detail::widget_detail::widget_cast<T>(
+    frame.mNewSiblings.back());
 }
 
 struct ParsedID {

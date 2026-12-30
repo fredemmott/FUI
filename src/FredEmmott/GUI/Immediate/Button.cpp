@@ -4,6 +4,7 @@
 #include "Button.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 using namespace immediate_detail;
 
 ButtonResult<&EndButton> BeginButton(bool* const clicked, const ID id) {

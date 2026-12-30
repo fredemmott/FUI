@@ -11,6 +11,7 @@
 using namespace FredEmmott::GUI::StaticTheme::Generic;
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 namespace {
 

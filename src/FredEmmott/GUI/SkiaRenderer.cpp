@@ -27,6 +27,8 @@
 #include <skia/gpu/ganesh/d3d/GrD3DBackendSurface.h>
 
 namespace FredEmmott::GUI {
+namespace renderer_detail = ::FredEmmott::GUI_detail::renderer_detail;
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
 
 namespace {
 struct ImportedSkiaTexture : ImportedTexture {

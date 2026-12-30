@@ -53,9 +53,9 @@ namespace FredEmmott::GUI::Immediate {
 using SliderResult = Result<
   nullptr,
   bool,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::SliderResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::SliderResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 /** Create a horizontal slider.
  *

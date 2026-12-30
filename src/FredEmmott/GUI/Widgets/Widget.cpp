@@ -19,6 +19,7 @@
 #include "WidgetList.hpp"
 
 namespace FredEmmott::GUI::Widgets {
+namespace widget_detail = ::FredEmmott::GUI_detail::widget_detail;
 using namespace widget_detail;
 
 namespace {

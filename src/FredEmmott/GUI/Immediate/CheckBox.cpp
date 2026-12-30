@@ -6,6 +6,7 @@
 #include <FredEmmott/GUI/Immediate/Label.hpp>
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 CheckBoxResult<&EndCheckBox, void>
 BeginCheckBox(bool* const pIsChanged, bool* const pIsChecked, const ID id) {

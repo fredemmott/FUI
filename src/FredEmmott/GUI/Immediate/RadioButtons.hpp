@@ -38,8 +38,10 @@ Result<&EndRadioButtons> BeginRadioButtons(
   T* const selectedKey,
   const std::string_view title = {},
   const ID id = ID {std::source_location::current()}) {
-  const auto [outer, inner] = immediate_detail::BeginRadioButtons(title, id);
-  immediate_detail::SelectionManager<T>::BeginContainer(inner, selectedKey);
+  const auto [outer, inner]
+    = GUI_detail::immediate_detail::BeginRadioButtons(title, id);
+  GUI_detail::immediate_detail::SelectionManager<T>::BeginContainer(
+    inner, selectedKey);
   return outer;
 }
 }// namespace FredEmmott::GUI::Immediate

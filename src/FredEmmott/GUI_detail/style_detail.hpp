@@ -224,7 +224,3 @@ void VisitStyleProperty(
 }
 
 }// namespace FredEmmott::GUI_detail::style_detail
-
-namespace FredEmmott::GUI {
-using namespace ::FredEmmott::GUI_detail;
-}

@@ -14,7 +14,7 @@ void EndComboBoxItem();
 
 template <void (*TEndWidget)(), class TValue>
 using ComboBoxItemResult
-  = Result<TEndWidget, TValue, immediate_detail::ToolTipResultMixin>;
+  = Result<TEndWidget, TValue, GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 ComboBoxItemResult<&EndComboBoxItem, void> BeginComboBoxItem(
   bool* selected,
@@ -33,8 +33,9 @@ ComboBoxItemResult<nullptr, bool> ComboBoxItem(
   bool initiallySelected,
   std::format_string<Args...> fmt,
   Args&&... args) {
-  using namespace immediate_detail;
-  const auto [id, label] = ParsedID {fmt, std::forward<Args>(args)...};
+  const auto [id, label]
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID {
+      fmt, std::forward<Args>(args)...};
   return ComboBoxItem(initiallySelected, label, id);
 }
 

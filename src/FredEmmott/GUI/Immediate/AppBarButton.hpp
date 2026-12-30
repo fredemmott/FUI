@@ -15,14 +15,14 @@ namespace FredEmmott::GUI::Immediate {
 using AppBarButtonResult = Result<
   nullptr,
   bool,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 [[nodiscard]]
 inline AppBarButtonResult AppBarButton(
   const std::string_view glyph,
   const std::string_view label,
   const ID id = ID {std::source_location::current()}) {
-  const auto w = immediate_detail::ChildlessWidget<Widgets::AppBarButton>(id);
+  const auto w = GUI_detail::immediate_detail::ChildlessWidget<Widgets::AppBarButton>(id);
   w->SetGlyph(glyph);
   w->SetLabel(label);
   return {w, w->ConsumeWasActivated()};

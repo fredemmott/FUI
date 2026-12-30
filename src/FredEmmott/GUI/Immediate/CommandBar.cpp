@@ -13,6 +13,7 @@ thread_local bool tIsCommandBarOpen {};
 }
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 CommandBarResult BeginCommandBar(const ID id) {
   FUI_ASSERT(

@@ -79,17 +79,17 @@ template <void (*TEndWidget)() = nullptr, class TValue = void, class... TMixins>
 using ToggleSwitchResult = Result<
   TEndWidget,
   TValue,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin,
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin,
   TMixins...>;
 template <void (*TEndWidget)() = nullptr, class TValue = void>
 using LabeledToggleSwitchResult = ToggleSwitchResult<
   TEndWidget,
   TValue,
-  immediate_detail::OnOffTextResultMixin>;
+  GUI_detail::immediate_detail::OnOffTextResultMixin>;
 
 inline void EndToggleSwitch() {
-  immediate_detail::EndWidget<Widgets::ToggleSwitch>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::ToggleSwitch>();
 }
 
 ToggleSwitchResult<&EndToggleSwitch> BeginToggleSwitch(

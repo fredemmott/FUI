@@ -52,14 +52,14 @@ namespace FredEmmott::GUI::Immediate {
 using SwapChainPanelResult = Result<
   nullptr,
   void,
-  immediate_detail::SwapChainPanelResultMixin,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::SwapChainPanelResultMixin,
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 [[nodiscard]]
 inline SwapChainPanelResult SwapChainPanel(
   const ID id = ID {std::source_location::current()}) {
-  return immediate_detail::ChildlessWidget<Widgets::SwapChainPanel>(id);
+  return GUI_detail::immediate_detail::ChildlessWidget<Widgets::SwapChainPanel>(id);
 }
 
 template <class T>

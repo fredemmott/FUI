@@ -47,7 +47,3 @@ FontMetricsProvider* GetFontMetricsProvider();
 std::string_view GetRenderAPIDetails();
 
 }// namespace FredEmmott::GUI_detail::renderer_detail
-
-namespace FredEmmott::GUI {
-using namespace ::FredEmmott::GUI_detail;
-}

@@ -11,7 +11,10 @@
 namespace FredEmmott::GUI::Immediate {
 
 using TextBlockResult
-  = Result<nullptr, void, immediate_detail::TextBlockStylesResultMixin>;
+  = Result<
+    nullptr,
+    void,
+    GUI_detail::immediate_detail::TextBlockStylesResultMixin>;
 
 TextBlockResult TextBlock(
   std::string_view text,
@@ -20,7 +23,8 @@ TextBlockResult TextBlock(
 template <class... Args>
 TextBlockResult TextBlock(std::format_string<Args...> fmt, Args&&... args) {
   const auto [id, text]
-    = immediate_detail::ParsedID(fmt, std::forward<Args>(args)...);
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      fmt, std::forward<Args>(args)...);
   return TextBlock(text, id);
 }
 

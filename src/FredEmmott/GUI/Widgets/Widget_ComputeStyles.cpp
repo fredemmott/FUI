@@ -13,6 +13,8 @@
 #include "WidgetList.hpp"
 
 namespace FredEmmott::GUI::Widgets {
+namespace style_detail = ::FredEmmott::GUI_detail::style_detail;
+namespace widget_detail = ::FredEmmott::GUI_detail::widget_detail;
 
 using namespace widget_detail;
 

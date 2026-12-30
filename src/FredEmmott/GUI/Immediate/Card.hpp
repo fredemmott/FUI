@@ -8,12 +8,12 @@
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndCard() {
-  immediate_detail::EndWidget<Widgets::Card>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::Card>();
 }
 
 using CardResult = Result<&EndCard>;
 inline CardResult BeginCard(ID id = ID {std::source_location::current()}) {
-  return {immediate_detail::BeginWidget<Widgets::Card>(ID {id})};
+  return {GUI_detail::immediate_detail::BeginWidget<Widgets::Card>(ID {id})};
 }
 
 }// namespace FredEmmott::GUI::Immediate

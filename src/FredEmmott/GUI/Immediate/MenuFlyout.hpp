@@ -15,14 +15,14 @@ void EndMenuFlyout();
 using MenuFlyoutResult = Result<
   &EndMenuFlyout,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin>;
 using MenuFlyoutSubItemResult = Result<
   &EndMenuFlyout,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin,
-  immediate_detail::InternalWidgetResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin,
+  GUI_detail::immediate_detail::InternalWidgetResultMixin>;
 
 [[nodiscard]]
 MenuFlyoutResult BeginMenuFlyout(ID = ID {std::source_location::current()});
@@ -52,7 +52,8 @@ MenuFlyoutSubItemResult BeginMenuFlyoutSubItem(
   std::format_string<std::string_view> format,
   Args&&... args) {
   const auto [id, label]
-    = immediate_detail::ParsedID(format, std::forward<Args>(args)...);
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      format, std::forward<Args>(args)...);
   return BeginMenuFlyoutSubItem(glyph, label, id);
 }
 
@@ -90,7 +91,8 @@ MenuFlyoutItemResult MenuFlyoutItem(
   std::format_string<std::string_view> format,
   Args&&... args) {
   const auto [id, label]
-    = immediate_detail::ParsedID(format, std::forward<Args>(args)...);
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      format, std::forward<Args>(args)...);
   return MenuFlyoutItem(glyph, label, id);
 }
 

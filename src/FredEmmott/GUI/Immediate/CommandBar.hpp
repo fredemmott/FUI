@@ -22,7 +22,7 @@ struct CommandBarResultMixin {
   decltype(auto) LabelPosition(
     this Self&& self, const Widgets::CommandBarLabelPosition labelPosition) {
     const auto w
-      = immediate_detail::GetCurrentParentNode<Widgets::CommandBar>();
+      = GUI_detail::immediate_detail::GetCurrentParentNode<Widgets::CommandBar>();
     w->SetLabelPosition(labelPosition);
     return std::forward<Self>(self);
   }
@@ -33,14 +33,17 @@ namespace FredEmmott::GUI::Immediate {
 
 void EndCommandBar();
 using CommandBarResult
-  = Result<&EndCommandBar, void, immediate_detail::CommandBarResultMixin>;
+  = Result<
+    &EndCommandBar,
+    void,
+    GUI_detail::immediate_detail::CommandBarResultMixin>;
 
 void EndCommandBarSecondaryItems();
 using CommandBarSecondaryItemsResult = Result<
   &EndCommandBarSecondaryItems,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin>;
 
 [[nodiscard]]
 CommandBarResult BeginCommandBar(ID = ID {std::source_location::current()});

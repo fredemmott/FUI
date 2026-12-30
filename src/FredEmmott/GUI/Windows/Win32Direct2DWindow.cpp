@@ -18,6 +18,9 @@
 #include <format>
 
 namespace FredEmmott::GUI {
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
+namespace direct_write_detail = ::FredEmmott::GUI_detail::direct_write_detail;
+namespace renderer_detail = ::FredEmmott::GUI_detail::renderer_detail;
 
 using namespace win32_detail;
 using namespace direct_write_detail;

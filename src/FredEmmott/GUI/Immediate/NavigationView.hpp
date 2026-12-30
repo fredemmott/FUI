@@ -111,8 +111,9 @@ struct totally_ordered_msvc_workaround_t<std::variant<Ts...>>
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndNavigationView() {
-  immediate_detail::PopParentOverride();
-  auto* const nav = immediate_detail::GetCurrentNode<Widgets::NavigationView>();
+  GUI_detail::immediate_detail::PopParentOverride();
+  auto* const nav
+    = GUI_detail::immediate_detail::GetCurrentNode<Widgets::NavigationView>();
   nav->ApplyItemReordering();
   nav->WriteReorderResult(nav->ConsumeOrderChanged());
   // **NOT** calling EndWidget<NavigationView> because we created it as a
@@ -122,19 +123,19 @@ inline void EndNavigationView() {
 using NavigationViewResult = Result<
   &EndNavigationView,
   void,
-  immediate_detail::NavigationViewResultMixin<void>>;
+  GUI_detail::immediate_detail::NavigationViewResultMixin<void>>;
 
 template <selectable_key_storage TKey>
 using NavigationViewResultFor = Result<
   &EndNavigationView,
   void,
-  immediate_detail::NavigationViewResultMixin<TKey>>;
+  GUI_detail::immediate_detail::NavigationViewResultMixin<TKey>>;
 
 template <selectable_key_storage T>
 NavigationViewResultFor<T> BeginNavigationView(
   T* selectedKey,
   const ID id = ID {std::source_location::current()}) {
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto w = ChildlessWidget<Widgets::NavigationView>(id);
   w->SetItemsReorderable(false);
 
@@ -201,14 +202,14 @@ NavigationViewResultFor<T> BeginNavigationView(
 }
 
 inline void EndNavigationViewItem() {
-  immediate_detail::PopParentOverride();
+  GUI_detail::immediate_detail::PopParentOverride();
 }
 
 using NavigationViewItemResult = Result<
   &EndNavigationViewItem,
   bool,
-  immediate_detail::ToolTipResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin>;
+  GUI_detail::immediate_detail::ToolTipResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin>;
 
 }// namespace FredEmmott::GUI::Immediate
 namespace FredEmmott::GUI_detail::immediate_detail {
@@ -262,10 +263,11 @@ NavigationViewItemResult BeginNavigationViewItem(
   const std::string_view headerText,
   const ID id = ID {std::source_location::current()}) {
   const auto w
-    = immediate_detail::ChildlessWidget<Widgets::NavigationViewItem>(id)
+    = GUI_detail::immediate_detail::ChildlessWidget<Widgets::NavigationViewItem>(id)
         ->SetIcon(icon)
         ->SetText(label);
-  return immediate_detail::BeginNavigationViewItemImpl(key, w, headerText);
+  return GUI_detail::immediate_detail::BeginNavigationViewItemImpl(
+    key, w, headerText);
 }
 
 /** A NavigationViewItem with the fancy spinning gear on click/release
@@ -280,9 +282,10 @@ NavigationViewItemResult BeginNavigationViewSettingsItem(
   const std::string_view headerText = "Settings",
   const ID id = ID {std::source_location::current()}) {
   const auto w
-    = immediate_detail::ChildlessWidget<Widgets::NavigationViewSettingsItem>(id)
+    = GUI_detail::immediate_detail::ChildlessWidget<Widgets::NavigationViewSettingsItem>(id)
         ->SetText(label);
-  return immediate_detail::BeginNavigationViewItemImpl(key, w, headerText);
+  return GUI_detail::immediate_detail::BeginNavigationViewItemImpl(
+    key, w, headerText);
 }
 
 inline void EndNavigationViewSettingsItem() {
@@ -299,19 +302,19 @@ NavigationViewItemResult BeginNavigationViewItem(
 }
 
 inline void EndNavigationViewFooterItems() {
-  immediate_detail::PopParentOverride();
+  GUI_detail::immediate_detail::PopParentOverride();
 }
 
 inline void EndNavigationViewHeaderItems() {
-  immediate_detail::PopParentOverride();
+  GUI_detail::immediate_detail::PopParentOverride();
 }
 
 inline Result<
   &EndNavigationViewFooterItems,
   void,
-  immediate_detail::WidgetlessResultMixin>
+  GUI_detail::immediate_detail::WidgetlessResultMixin>
 BeginNavigationViewFooterItems() {
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto nav = GetCurrentParentNode()// non-footer items
                      ->GetStructuralParent()// pane
                      ->GetStructuralParent<Widgets::NavigationView>();
@@ -322,9 +325,9 @@ BeginNavigationViewFooterItems() {
 inline Result<
   &EndNavigationViewHeaderItems,
   void,
-  immediate_detail::WidgetlessResultMixin>
+  GUI_detail::immediate_detail::WidgetlessResultMixin>
 BeginNavigationViewHeaderItems() {
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto nav = GetCurrentParentNode()// non-footer items
                      ->GetStructuralParent()// pane
                      ->GetStructuralParent<Widgets::NavigationView>();

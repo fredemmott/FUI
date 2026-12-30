@@ -8,11 +8,13 @@
 
 namespace FredEmmott::GUI_detail::direct_write_detail {
 using namespace FredEmmott::GUI;
-struct DirectWriteFontProvider final : renderer_detail::FontMetricsProvider {
+struct DirectWriteFontProvider final
+  : ::FredEmmott::GUI_detail::renderer_detail::FontMetricsProvider {
   DirectWriteFontProvider() = delete;
   DirectWriteFontProvider(wil::com_ptr<IDWriteFactory> dWriteFactory)
     : mDWriteFactory(std::move(dWriteFactory)) {
-    win32_detail::CheckHResult(mDWriteFactory->GetSystemFontCollection(
+    ::FredEmmott::GUI_detail::win32_detail::CheckHResult(
+      mDWriteFactory->GetSystemFontCollection(
       mSystemFontCollection.put(), FALSE));
   }
 
@@ -27,7 +29,7 @@ struct DirectWriteFontProvider final : renderer_detail::FontMetricsProvider {
   wil::com_ptr<IDWriteFontCollection> mSystemFontCollection;
 
   static DirectWriteFontProvider* Get() {
-    using namespace renderer_detail;
+    using namespace ::FredEmmott::GUI_detail::renderer_detail;
     FUI_ASSERT(GetRenderAPI() == RenderAPI::Direct2D);
     if constexpr (Config::Debug) {
       return dynamic_cast<DirectWriteFontProvider*>(GetFontMetricsProvider());
@@ -37,7 +39,3 @@ struct DirectWriteFontProvider final : renderer_detail::FontMetricsProvider {
   }
 };
 }// namespace FredEmmott::GUI_detail::direct_write_detail
-
-namespace FredEmmott::GUI {
-using namespace ::FredEmmott::GUI_detail;
-}

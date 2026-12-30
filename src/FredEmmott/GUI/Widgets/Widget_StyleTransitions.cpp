@@ -11,6 +11,8 @@
 #include "Widget.hpp"
 
 namespace FredEmmott::GUI::Widgets {
+namespace style_detail = ::FredEmmott::GUI_detail::style_detail;
+namespace widget_detail = ::FredEmmott::GUI_detail::widget_detail;
 using namespace widget_detail;
 
 namespace {
@@ -64,7 +66,7 @@ Widget::StyleTransitions::ApplyResult Widget::StyleTransitions::Apply(
   const std::chrono::steady_clock::time_point now,
   const Style& oldStyle,
   Style* newStyle,
-  const StylePropertyKey key) {
+  const style_detail::StylePropertyKey key) {
   using enum ApplyResult;
   constexpr auto DefaultValue = transition_default_value_v<TValue>;
 

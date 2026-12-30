@@ -30,6 +30,9 @@
 #include "FredEmmott/GUI_detail/win32_detail/CopySoftwareBitmap.hpp"
 
 namespace FredEmmott::GUI {
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
+namespace renderer_detail = ::FredEmmott::GUI_detail::renderer_detail;
+namespace font_detail = ::FredEmmott::GUI_detail::font_detail;
 namespace {
 using namespace win32_detail;
 

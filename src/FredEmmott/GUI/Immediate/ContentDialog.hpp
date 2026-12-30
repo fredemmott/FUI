@@ -38,8 +38,8 @@ void EndContentDialog();
 using ContentDialogResult = Result<
   &EndContentDialog,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin>;
 
 ContentDialogResult BeginContentDialog(
   ID id = ID {std::source_location::current()});
@@ -56,21 +56,24 @@ void ContentDialogTitle(std::format_string<Args...> fmt, Args&&... args) {
 }
 
 void EndContentDialogButtons();
-Result<&EndContentDialogButtons, void, immediate_detail::WidgetlessResultMixin>
+Result<
+  &EndContentDialogButtons,
+  void,
+  GUI_detail::immediate_detail::WidgetlessResultMixin>
 BeginContentDialogButtons();
 
-template <immediate_detail::ContentDialogButton T>
+template <GUI_detail::immediate_detail::ContentDialogButton T>
 using ContentDialogButtonResult = Result<
   nullptr,
   bool,
-  immediate_detail::ContentDialogButtonResultMixin<T>,
-  immediate_detail::WidgetlessResultMixin>;
+  GUI_detail::immediate_detail::ContentDialogButtonResultMixin<T>,
+  GUI_detail::immediate_detail::WidgetlessResultMixin>;
 
-ContentDialogButtonResult<immediate_detail::ContentDialogButton::Primary>
+ContentDialogButtonResult<GUI_detail::immediate_detail::ContentDialogButton::Primary>
 ContentDialogPrimaryButton(std::string_view label);
-ContentDialogButtonResult<immediate_detail::ContentDialogButton::Secondary>
+ContentDialogButtonResult<GUI_detail::immediate_detail::ContentDialogButton::Secondary>
 ContentDialogSecondaryButton(std::string_view label);
-ContentDialogButtonResult<immediate_detail::ContentDialogButton::Close>
+ContentDialogButtonResult<GUI_detail::immediate_detail::ContentDialogButton::Close>
 ContentDialogCloseButton(std::string_view label = "Close");
 
 }// namespace FredEmmott::GUI::Immediate

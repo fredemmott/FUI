@@ -22,6 +22,7 @@ using namespace FredEmmott::GUI_detail::font_detail;
 using namespace FredEmmott::GUI_detail::win32_detail;
 
 namespace FredEmmott::GUI {
+namespace renderer_detail = ::FredEmmott::GUI_detail::renderer_detail;
 
 #ifdef FUI_ENABLE_SKIA
 Font::Font(const SkFont& font) : mFont(font) {

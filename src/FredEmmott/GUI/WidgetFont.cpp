@@ -7,6 +7,7 @@
 #include "FredEmmott/GUI_detail/font_detail.hpp"
 
 namespace FredEmmott::GUI::WidgetFont {
+namespace font_detail = ::FredEmmott::GUI_detail::font_detail;
 
 using namespace font_detail;
 

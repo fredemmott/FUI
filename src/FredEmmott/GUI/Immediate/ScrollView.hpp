@@ -10,13 +10,13 @@
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndVScrollView() {
-  immediate_detail::EndWidget<Widgets::ScrollView>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::ScrollView>();
 }
 
 inline Result<&EndVScrollView> BeginVScrollView(
   const ID id = ID {std::source_location::current()}) {
   using Widgets::ScrollView;
-  using namespace immediate_detail;
+  using namespace ::FredEmmott::GUI_detail::immediate_detail;
   const auto ret = BeginWidget<ScrollView>(id);
   ret->SetHorizontalScrollBarVisibility(
     ScrollView::ScrollBarVisibility::Hidden);

@@ -15,10 +15,10 @@
 namespace FredEmmott::GUI::Immediate {
 template <void (*TEndWidget)() = nullptr, class TValue = void, class... TMixins>
 class Result final
-  : public immediate_detail::StyledResultMixin<TMixins...>,
-    public immediate_detail::ValueResultMixin<TValue>,
-    public immediate_detail::EnableDisableResultMixin,
-    public immediate_detail::
+  : public GUI_detail::immediate_detail::StyledResultMixin<TMixins...>,
+    public GUI_detail::immediate_detail::ValueResultMixin<TValue>,
+    public GUI_detail::immediate_detail::EnableDisableResultMixin,
+    public GUI_detail::immediate_detail::
       ScopeableResultMixin<TEndWidget, TValue, TMixins...>,
     public TMixins... {
  public:
@@ -28,21 +28,23 @@ class Result final
   using type = extended_type<>;
 
   static constexpr bool ExposesWidget
-    = !(std::same_as<immediate_detail::WidgetlessResultMixin, TMixins> || ...);
+    = !(std::same_as<
+          GUI_detail::immediate_detail::WidgetlessResultMixin,
+          TMixins> || ...);
   static constexpr bool HasValue = !std::is_void_v<TValue>;
   static constexpr bool HasWidget
     = ExposesWidget
    || (std::derived_from<
          TMixins,
-         immediate_detail::InternalWidgetResultMixin>
+          GUI_detail::immediate_detail::InternalWidgetResultMixin>
        || ...);
 
   template <void (*)(), class, class...>
   friend class Result;
-  friend struct immediate_detail::EnableDisableResultMixin;
-  friend struct immediate_detail::ValueResultMixin<TValue>;
+  friend struct GUI_detail::immediate_detail::EnableDisableResultMixin;
+  friend struct GUI_detail::immediate_detail::ValueResultMixin<TValue>;
   friend std::conditional_t<
-    ExposesWidget, immediate_detail::widget_from_result_t, void>;
+    ExposesWidget, GUI_detail::immediate_detail::widget_from_result_t, void>;
 
   Result() = delete;
 

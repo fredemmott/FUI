@@ -27,7 +27,7 @@ class ToggleSwitchKnob final : public Widget {
   };
 
   template <class T>
-  using Animated = widget_detail::TransitionState<T>;
+  using Animated = GUI_detail::widget_detail::TransitionState<T>;
 
   Animated<float> mThumbHeight {};
   Animated<float> mThumbCenter {};

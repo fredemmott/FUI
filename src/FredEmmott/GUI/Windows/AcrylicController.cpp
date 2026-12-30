@@ -23,6 +23,7 @@
 #include "FredEmmott/utility/almost_equal.hpp"
 
 namespace FredEmmott::GUI {
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
 namespace {
 using namespace win32_detail;
 namespace WUC = ABI::Windows::UI::Composition;

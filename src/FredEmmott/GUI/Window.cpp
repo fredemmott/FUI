@@ -14,7 +14,12 @@
 #include "assert.hpp"
 #include "FredEmmott/GUI_detail/immediate_detail.hpp"
 
+namespace FredEmmott::GUI::StaticTheme {
+namespace static_theme_detail = ::FredEmmott::GUI_detail::static_theme_detail;
+}
+
 namespace FredEmmott::GUI {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 Window::Window(
   Widgets::Widget* actualRoot,
@@ -74,15 +79,13 @@ std::expected<void, int> Window::BeginFrame() {
   if (mExitCode.has_value()) {
     return std::unexpected {mExitCode.value()};
   }
-  using namespace Immediate::immediate_detail;
-
   mBeginFrameTime = std::chrono::steady_clock::now();
   this->ProcessNativeEvents();
   if (mExitCode.has_value()) {
     return std::unexpected {mExitCode.value()};
   }
-  FUI_ASSERT(!tWindow);
-  tWindow = this;
+  FUI_ASSERT(!immediate_detail::tWindow);
+  immediate_detail::tWindow = this;
   mFUIRoot.BeginFrame();
   return {};
 }
@@ -128,11 +131,11 @@ void Window::WaitFrame(unsigned int minFPS, unsigned int maxFPS) const {
 }
 
 void Window::EndFrame() {
-  using namespace Immediate::immediate_detail;
   mFUIRoot.EndFrame();
 
-  FUI_ASSERT(tWindow == this, "Improperly nested windows");
-  const auto resetWindowAtExit = felly::scope_exit([] { tWindow = nullptr; });
+  FUI_ASSERT(immediate_detail::tWindow == this, "Improperly nested windows");
+  const auto resetWindowAtExit = felly::scope_exit(
+    [] { immediate_detail::tWindow = nullptr; });
 
   if (mExitCode) {
     this->HideWindow();

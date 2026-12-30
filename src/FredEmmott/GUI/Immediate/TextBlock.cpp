@@ -9,6 +9,7 @@
 #include "Button.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 TextBlockResult TextBlock(const std::string_view text, const ID id) {
   using Widgets::TextBlock;

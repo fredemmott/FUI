@@ -114,7 +114,7 @@ class Slider final : public Widget, public IFocusable {
   bool mDidReceiveKeyboardInput {};
 
   uint8_t mThumbState {};
-  widget_detail::TransitionState<float> mInnerThumbScale {};
+  GUI_detail::widget_detail::TransitionState<float> mInnerThumbScale {};
   bool mWasThumbStationaryHovered {};
 
   [[nodiscard]]

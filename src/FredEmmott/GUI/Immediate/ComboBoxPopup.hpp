@@ -9,7 +9,10 @@ namespace FredEmmott::GUI::Immediate {
 void EndComboBoxPopup();
 
 using ComboBoxPopupResult
-  = Result<&EndComboBoxPopup, bool, immediate_detail::WidgetlessResultMixin>;
+  = Result<
+    &EndComboBoxPopup,
+    bool,
+    GUI_detail::immediate_detail::WidgetlessResultMixin>;
 
 [[nodiscard]]
 ComboBoxPopupResult BeginComboBoxPopup(

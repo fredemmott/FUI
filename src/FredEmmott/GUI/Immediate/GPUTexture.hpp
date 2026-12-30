@@ -12,8 +12,8 @@ namespace FredEmmott::GUI::Immediate {
 using GPUTextureResult = Result<
   nullptr,
   void,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 GPUTextureResult GPUTexture(
   ImportedTexture::HandleKind,

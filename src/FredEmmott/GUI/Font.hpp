@@ -53,7 +53,7 @@ class Font {
   Font(const SkFont&);
 #endif
 #ifdef FUI_ENABLE_DIRECT2D
-  Font(const font_detail::DirectWriteFont&);
+  Font(const GUI_detail::font_detail::DirectWriteFont&);
 #endif
 
   [[nodiscard]]
@@ -90,7 +90,7 @@ class Font {
     SkFont,
 #endif
 #ifdef FUI_ENABLE_DIRECT2D
-    font_detail::DirectWriteFont,
+    GUI_detail::font_detail::DirectWriteFont,
 #endif
     std::monostate>
     mFont {std::monostate {}};

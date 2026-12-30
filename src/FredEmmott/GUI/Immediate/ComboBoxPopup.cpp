@@ -13,6 +13,7 @@
 #include "PopupWindow.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 using namespace immediate_detail;
 using Widgets::ComboBoxItem;
 

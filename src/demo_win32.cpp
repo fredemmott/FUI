@@ -12,6 +12,10 @@
 
 namespace fui = FredEmmott::GUI;
 namespace fuii = fui::Immediate;
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
+namespace FredEmmott::GUI {
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
+}
 
 namespace {
 struct TextureProducer {
@@ -339,7 +343,7 @@ void demo_win32() {
 
       if (
         const auto hwnd
-        = fuii::immediate_detail::tWindow->GetNativeHandle().mValue) {
+        = immediate_detail::tWindow->GetNativeHandle().mValue) {
         // TODO: make the Window* accessible from the BasicPopupWindowResult
         const BOOL isDarkMode
           = (effectiveTheme == fui::StaticTheme::Theme::Dark) ? TRUE : FALSE;

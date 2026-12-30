@@ -39,6 +39,7 @@ void OnOffTextResultMixin::SetOffText(
 }// namespace FredEmmott::GUI_detail::immediate_detail
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 ToggleSwitchResult<&EndToggleSwitch>
 BeginToggleSwitch(bool* pIsChanged, bool* pIsOn, const ID id) {

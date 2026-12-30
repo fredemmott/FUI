@@ -11,14 +11,14 @@
 namespace FredEmmott::GUI::Immediate {
 
 inline void EndTextBox() {
-  immediate_detail::EndWidget<Widgets::TextBox>();
+  GUI_detail::immediate_detail::EndWidget<Widgets::TextBox>();
 }
 
 using TextBoxResult = Result<
   &EndTextBox,
   bool,
-  immediate_detail::CaptionResultMixin,
-  immediate_detail::ToolTipResultMixin>;
+  GUI_detail::immediate_detail::CaptionResultMixin,
+  GUI_detail::immediate_detail::ToolTipResultMixin>;
 
 [[nodiscard]]
 TextBoxResult TextBox(

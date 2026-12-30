@@ -12,7 +12,10 @@
 namespace FredEmmott::GUI::Immediate {
 
 using LabelResult
-  = Result<nullptr, void, immediate_detail::TextBlockStylesResultMixin>;
+  = Result<
+    nullptr,
+    void,
+    GUI_detail::immediate_detail::TextBlockStylesResultMixin>;
 
 LabelResult Label(
   std::string_view text,
@@ -21,7 +24,8 @@ LabelResult Label(
 template <class... Args>
 LabelResult Label(std::format_string<Args...> fmt, Args&&... args) {
   const auto [id, text]
-    = immediate_detail::ParsedID(fmt, std::forward<Args>(args)...);
+    = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      fmt, std::forward<Args>(args)...);
   return Label(text, id);
 }
 

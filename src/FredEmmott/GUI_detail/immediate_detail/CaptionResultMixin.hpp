@@ -20,7 +20,8 @@ struct CaptionResultMixin {
     requires(sizeof...(Args) >= 1)
   decltype(auto)
   Caption(this Self&& self, std::format_string<Args...> fmt, Args&&... args) {
-    const auto [id, text] = ParsedID(fmt, std::forward<Args>(args)...);
+    const auto [id, text] = ::FredEmmott::GUI_detail::immediate_detail::ParsedID(
+      fmt, std::forward<Args>(args)...);
     AttachCaption(widget_from_result(self), text, id);
     return std::forward<Self>(self);
   }

@@ -6,6 +6,7 @@
 #include "FredEmmott/GUI_detail/immediate_detail.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 bool WasActivated() noexcept {
   return immediate_detail::GetCurrentNode()->ConsumeWasActivated();
 }

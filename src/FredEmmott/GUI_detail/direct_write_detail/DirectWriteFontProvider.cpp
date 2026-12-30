@@ -5,6 +5,8 @@
 #include <FredEmmott/GUI_detail/win32_detail.hpp>
 
 namespace FredEmmott::GUI_detail::direct_write_detail {
+namespace renderer_detail = ::FredEmmott::GUI_detail::renderer_detail;
+namespace win32_detail = ::FredEmmott::GUI_detail::win32_detail;
 using namespace win32_detail;
 
 float DirectWriteFontProvider::MeasureTextWidth(

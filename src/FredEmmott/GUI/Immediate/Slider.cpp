@@ -185,6 +185,7 @@ void SliderResultMixin::SetValueFormatter(
 }// namespace FredEmmott::GUI_detail::immediate_detail
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 SliderResult
 HSlider(float* pValue, const float minimum, const float maximum, const ID id) {
   return immediate_detail::SliderImpl(

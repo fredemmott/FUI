@@ -5,6 +5,7 @@
 #include "FredEmmott/GUI_detail/immediate_detail.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 
 void WindowTitle(const std::string_view title) {
   immediate_detail::tWindow->SetTitle(title);

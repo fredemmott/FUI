@@ -9,7 +9,7 @@
 namespace FredEmmott::GUI::Immediate {
 
 void PopID();
-Result<&PopID, void, immediate_detail::WidgetlessResultMixin> PushID(
+Result<&PopID, void, GUI_detail::immediate_detail::WidgetlessResultMixin> PushID(
   const ID id);
 
 template <class... Args>

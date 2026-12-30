@@ -15,8 +15,8 @@ void EndToolTip();
 using ToolTipResult = Result<
   &EndToolTip,
   bool,
-  immediate_detail::WidgetlessResultMixin,
-  immediate_detail::ConditionallyScopeableResultMixin>;
+  GUI_detail::immediate_detail::WidgetlessResultMixin,
+  GUI_detail::immediate_detail::ConditionallyScopeableResultMixin>;
 
 [[nodiscard]]
 ToolTipResult BeginToolTipForPreviousWidget(

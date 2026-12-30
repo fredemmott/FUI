@@ -7,6 +7,7 @@
 #include "FredEmmott/GUI_detail/immediate_detail/Widget.hpp"
 
 namespace FredEmmott::GUI::Immediate {
+namespace immediate_detail = ::FredEmmott::GUI_detail::immediate_detail;
 HyperlinkButtonResult<void>
 HyperlinkButton(bool* clicked, const std::string_view label, const ID id) {
   using namespace immediate_detail;
