@@ -21,14 +21,13 @@ class AppBarToggleButton final : public AppBarButton, public IToggleable {
 
   [[nodiscard]]
   bool ConsumeWasChanged() noexcept {
-    return std::exchange(mWasChanged, false);
+    const auto ret = mWasChanged;
+    mWasChanged = false;
+    return ret;
   }
 
- protected:
-  EventHandlerResult OnClick(const MouseEvent&) override;
-
  private:
-  bool mWasChanged {false};
+  bool mWasChanged {};
 };
 
 }// namespace FredEmmott::GUI::Widgets

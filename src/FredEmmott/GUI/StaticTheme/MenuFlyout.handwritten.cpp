@@ -2,6 +2,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // SPDX-License-Identifier: MIT
 #include <FredEmmott/GUI/StaticTheme/MenuFlyout.hpp>
+#include <FredEmmott/GUI/StaticTheme/MenuFlyout.handwritten.hpp>
 
 namespace FredEmmott::GUI::StaticTheme::MenuFlyout {
 
@@ -21,6 +22,9 @@ static const ImmutableStyle& DefaultMenuFlyoutItemStyle() {
       .Padding(MenuFlyoutItemThemePadding)
       .Margin(MenuFlyoutItemMargin)
       .Font(SystemFont::Resolve(ControlContentThemeFontSize))
+      .And(
+        MenuFlyoutItemHiddenBySelectionStyleClass,
+        Style().Display(Display::None))
       .And(
         Disabled,
         Style()

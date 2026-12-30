@@ -28,11 +28,6 @@ class RadioButton final : public Widget, public ISelectionItem {
     return mSelectionContainer;
   }
 
-  [[nodiscard]]
-  bool ConsumeWasSelected() noexcept override {
-    return std::exchange(mWasSelected, false);
-  }
-
  protected:
   ComputedStyleFlags OnComputedStyleChange(const Style& style, StateFlags state)
     override;
@@ -41,7 +36,6 @@ class RadioButton final : public Widget, public ISelectionItem {
  private:
   mutable ISelectionContainer* mSelectionContainer {};
   Widget* mFosterParent {};
-  bool mWasSelected {false};
 };
 
 }// namespace FredEmmott::GUI::Widgets

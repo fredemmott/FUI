@@ -34,8 +34,11 @@ class ComboBoxItem : public Button, public ISelectionItem {
   }
 
   [[nodiscard]]
-  bool ConsumeWasSelected() noexcept override {
-    return ConsumeWasActivated();
+  std::optional<uint64_t> ConsumeWasSelected() noexcept override {
+    if (ConsumeWasActivated()) {
+      MarkSelected();
+    }
+    return ISelectionItem::ConsumeWasSelected();
   }
 
   void Tick(const std::chrono::steady_clock::time_point& now) override;

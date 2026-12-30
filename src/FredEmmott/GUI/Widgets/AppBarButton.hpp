@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include <string>
+#include <string_view>
 
 #include "Button.hpp"
-#include "LabelPosition.hpp"
+#include "CommandBarLabelPosition.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 class Label;
@@ -21,14 +21,9 @@ class AppBarButton : public Button {
   std::string_view GetLabel() const noexcept;
   [[nodiscard]]
   std::string_view GetGlyph() const noexcept;
-  void SetLabelPosition(LabelPosition, bool commandBarOpen);
+  void SetLabelPosition(CommandBarLabelPosition);
   void SetIsOutline(bool);
-  void SetHasFlyout(bool);
-  [[nodiscard]]
-  bool HasFlyout() const noexcept {
-    return mHasFlyout;
-  }
-  void SetIsFlyoutOpen(bool);
+  void SetCommandBarIsOpen(bool);
 
   [[nodiscard]]
   const Widget* GetFocusDelegate() const noexcept override {
@@ -37,11 +32,10 @@ class AppBarButton : public Button {
 
  protected:
   void SetIsToggleButton();
+  EventHandlerResult OnClick(const MouseEvent&) override;
 
  private:
   bool mIsOutline {false};
-  bool mHasFlyout {false};
-  std::string mLabelText;
 
   /* To reproduce WinUI3 accurately, we annoyingly have 3 layers of containers:
    * - this widget (hit-test target for clicks)

@@ -9,7 +9,6 @@ namespace FredEmmott::GUI::Widgets {
 class ToggleMenuFlyoutItem final : public MenuFlyoutItem {
  public:
   explicit ToggleMenuFlyoutItem(Window*);
-
   using Widget::IsChecked;
   using Widget::SetIsChecked;
 

@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: MIT
 #include "AppBarToggleButton.hpp"
 
-#include <FredEmmott/GUI/Widgets/CommandBar.hpp>
-
 namespace FredEmmott::GUI::Immediate {
 
 AppBarToggleButtonResult AppBarToggleButton(
@@ -19,23 +17,6 @@ AppBarToggleButtonResult AppBarToggleButton(
   bool changed = widget->ConsumeWasChanged();
   if (isOn && changed) {
     *isOn = widget->IsOn();
-  } else if (isOn) {
-    widget->SetIsOn(*isOn);
-  }
-  for (
-    auto* parent = widget->GetLogicalParentOrNull(); parent;
-    parent = parent->GetLogicalParentOrNull()) {
-    if (const auto commandBar = dynamic_cast<Widgets::CommandBar*>(parent)) {
-      if (
-        const auto overflowState
-        = commandBar->ConsumeAppBarToggleButtonOverflowState(widget)) {
-        changed = true;
-        if (isOn) {
-          *isOn = *overflowState;
-        }
-      }
-      break;
-    }
   }
   if (isOn) {
     widget->SetIsOn(*isOn);

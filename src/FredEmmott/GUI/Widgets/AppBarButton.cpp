@@ -6,6 +6,7 @@
 #include "FredEmmott/GUI/StaticTheme/AppBarButton.hpp"
 #include "FredEmmott/GUI/StaticTheme/AppBarToggleButton.hpp"
 #include "FredEmmott/GUI/StaticTheme/CommandBar.hpp"
+#include "FredEmmott/GUI/Window.hpp"
 #include "Label.hpp"
 
 namespace FredEmmott::GUI::Widgets {
@@ -16,18 +17,14 @@ constexpr LiteralStyleClass AppBarButtonOutlineStyleClass {
   "AppBarButton/Outline"};
 constexpr LiteralStyleClass AppBarButtonLabelRightStyleClass {
   "AppBarButton/LabelRight"};
-constexpr LiteralStyleClass AppBarButtonLabelHiddenStyleClass {
-  "AppBarButton/LabelHidden"};
 constexpr LiteralStyleClass AppBarButtonLabelCollapsedStyleClass {
   "AppBarButton/LabelCollapsed"};
-constexpr LiteralStyleClass AppBarButtonLabelBottomClosedStyleClass {
-  "AppBarButton/LabelBottomClosed"};
-constexpr LiteralStyleClass AppBarButtonHasFlyoutStyleClass {
-  "AppBarButton/HasFlyout"};
-constexpr LiteralStyleClass AppBarButtonFlyoutOpenStyleClass {
-  "AppBarButton/FlyoutOpen"};
+constexpr LiteralStyleClass AppBarButtonLabelBottomStyleClass {
+  "AppBarButton/LabelBottom"};
 constexpr LiteralStyleClass AppBarButtonToggleStyleClass {
   "AppBarButton/Toggle"};
+constexpr LiteralStyleClass AppBarButtonCommandBarOpenStyleClass {
+  "AppBarButton/CommandBarOpen"};
 
 constexpr LiteralStyleClass AppBarButtonBorderContainerStyleClass {
   "AppBarButton/Border"};
@@ -69,7 +66,12 @@ const auto& AppBarButtonLabelStyle() {
       .Margin(AppBarButtonTextLabelMargin)
       .And(AppBarButtonLabelCollapsedStyleClass, Style().Display(Display::None))
       .And(
-        AppBarButtonLabelBottomClosedStyleClass, Style().Display(Display::None))
+        AppBarButtonLabelBottomStyleClass,
+        Style()
+          .Display(Display::None)
+          .And(
+            AppBarButtonCommandBarOpenStyleClass,
+            Style().Display(Display::Flex)))
       .And(
         AppBarButtonToggleStyleClass,
         Style().Margin(AppBarToggleButtonTextLabelMargin))};
@@ -144,15 +146,6 @@ const auto& AppBarButtonBorderStyle() {
       .Color(AppBarButtonForeground)
       .BorderRadius(ControlCornerRadius)
       .FlexDirection(FlexDirection::Column)
-      .And(
-        Checked,
-        Style().And(
-          !*AppBarButtonToggleStyleClass,
-          Style()
-            .BackgroundColor(AppBarButtonBackgroundSubMenuOpened)
-            .BorderColor(AppBarButtonBorderBrushSubMenuOpened)
-            .Color(AppBarButtonForegroundSubMenuOpened)))
-      // TODO: overflow margin
       .Margin(AppBarButtonInnerBorderMargin)
       .And(
         Hover,
@@ -186,22 +179,19 @@ const auto& AppBarButtonContentContainerStyle() {
       .AlignItems(Align::Center)
       .FlexDirection(FlexDirection::Column)
       .FlexGrow(0)
-      .MinHeight(AppBarThemeMinHeight)
-      // In the XAML, the content is not a child of the border - it's a z-order
-      // overlap. We don't currently support that, so we have to use a child,
-      // and undo the spacing.
-      .Margin(-AppBarButtonInnerBorderMargin)
+      .MinHeight(AppBarThemeCompactHeight)
       .Descendants(
         AppBarButtonGlyphStyleClass,
         Style().Margin(AppBarButtonContentViewboxCollapsedMargin))
       .And(
-        AppBarButtonLabelHiddenStyleClass,
-        Style().MinHeight(AppBarThemeCompactHeight))
+        AppBarButtonLabelBottomStyleClass,
+        Style().And(
+          AppBarButtonCommandBarOpenStyleClass,
+          Style().MinHeight(AppBarThemeMinHeight)))
       .And(
         AppBarButtonLabelRightStyleClass,
         Style()
           .AlignItems(Align::FlexStart)
-          .MinHeight(AppBarThemeCompactHeight)
           .FlexDirection(FlexDirection::Row)
           .JustifyContent(Justify::Center)
           .Descendants(
@@ -248,7 +238,6 @@ void AppBarButton::SetIsToggleButton() {
 }
 
 void AppBarButton::SetLabel(const std::string_view label) {
-  mLabelText = label;
   mLabel->SetText(label);
 }
 
@@ -257,29 +246,37 @@ void AppBarButton::SetGlyph(const std::string_view glyph) {
 }
 
 std::string_view AppBarButton::GetLabel() const noexcept {
-  return mLabelText;
+  return mLabel->GetText();
 }
 
 std::string_view AppBarButton::GetGlyph() const noexcept {
   return mGlyph->GetText();
 }
 
-void AppBarButton::SetLabelPosition(
-  const LabelPosition value,
-  const bool commandBarOpen) {
-  const bool labelVisible = value == LabelPosition::Right
-    || (value == LabelPosition::Bottom && commandBarOpen);
+Widget::EventHandlerResult AppBarButton::OnClick(const MouseEvent& event) {
+  if (
+    event.Get<MouseEvent::ButtonReleaseEvent>().mReleasedButtons
+    == MouseButtons::Left) {
+    Invoke();
+    return EventHandlerResult::StopPropagation;
+  }
+  return Widget::OnClick(event);
+}
+
+void AppBarButton::SetLabelPosition(const CommandBarLabelPosition value) {
   this->ToggleStyleClass(
-    AppBarButtonLabelRightStyleClass, value == LabelPosition::Right);
+    AppBarButtonLabelRightStyleClass, value == CommandBarLabelPosition::Right);
   mContentContainer->ToggleStyleClass(
-    AppBarButtonLabelRightStyleClass, value == LabelPosition::Right);
+    AppBarButtonLabelRightStyleClass, value == CommandBarLabelPosition::Right);
   mContentContainer->ToggleStyleClass(
-    AppBarButtonLabelHiddenStyleClass, !labelVisible);
+    AppBarButtonLabelBottomStyleClass,
+    value == CommandBarLabelPosition::Bottom);
   mLabel->ToggleStyleClass(
-    AppBarButtonLabelCollapsedStyleClass, value == LabelPosition::Collapsed);
+    AppBarButtonLabelCollapsedStyleClass,
+    value == CommandBarLabelPosition::Collapsed);
   mLabel->ToggleStyleClass(
-    AppBarButtonLabelBottomClosedStyleClass,
-    value == LabelPosition::Bottom && !commandBarOpen);
+    AppBarButtonLabelBottomStyleClass,
+    value == CommandBarLabelPosition::Bottom);
 }
 
 void AppBarButton::SetIsOutline(const bool value) {
@@ -290,13 +287,10 @@ void AppBarButton::SetIsOutline(const bool value) {
   this->ToggleStyleClass(AppBarButtonOutlineStyleClass, mIsOutline);
 }
 
-void AppBarButton::SetHasFlyout(const bool value) {
-  mHasFlyout = value;
-  this->ToggleStyleClass(AppBarButtonHasFlyoutStyleClass, value);
-}
-
-void AppBarButton::SetIsFlyoutOpen(const bool value) {
-  this->ToggleStyleClass(AppBarButtonFlyoutOpenStyleClass, value);
+void AppBarButton::SetCommandBarIsOpen(const bool value) {
+  mLabel->ToggleStyleClass(AppBarButtonCommandBarOpenStyleClass, value);
+  mContentContainer->ToggleStyleClass(
+    AppBarButtonCommandBarOpenStyleClass, value);
 }
 
 }// namespace FredEmmott::GUI::Widgets

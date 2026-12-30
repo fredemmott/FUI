@@ -19,6 +19,7 @@ add_library(
   FredEmmott/GUI/FrameRateRequirement.hpp
   FredEmmott/GUI/IconProvider.cpp
   FredEmmott/GUI/IconProvider.hpp
+  FredEmmott/GUI/Immediate/AppBarButton.cpp
   FredEmmott/GUI/Immediate/AppBarButton.hpp
   FredEmmott/GUI/Immediate/AppBarSeparator.cpp FredEmmott/GUI/Immediate/AppBarSeparator.hpp
   FredEmmott/GUI/Immediate/AppBarToggleButton.cpp FredEmmott/GUI/Immediate/AppBarToggleButton.hpp
@@ -125,11 +126,14 @@ add_library(
   FredEmmott/GUI/Widgets/AppBarToggleButton.cpp FredEmmott/GUI/Widgets/AppBarToggleButton.hpp
   FredEmmott/GUI/Widgets/Button.cpp FredEmmott/GUI/Widgets/Button.hpp
   FredEmmott/GUI/Widgets/Card.cpp FredEmmott/GUI/Widgets/Card.hpp
+  FredEmmott/GUI/Widgets/PopupAnchor.hpp
   FredEmmott/GUI/Widgets/Expander.cpp FredEmmott/GUI/Widgets/Expander.hpp
   FredEmmott/GUI/Widgets/CheckBox.cpp FredEmmott/GUI/Widgets/CheckBox.hpp
   FredEmmott/GUI/Widgets/ComboBoxItem.cpp
   FredEmmott/GUI/Widgets/ComboBoxItem.hpp
   FredEmmott/GUI/Widgets/CommandBar.cpp FredEmmott/GUI/Widgets/CommandBar.hpp
+  FredEmmott/GUI/Widgets/CommandBarSecondaryItemsButton.cpp
+  FredEmmott/GUI/Widgets/CommandBarSecondaryItemsButton.hpp
   FredEmmott/GUI/Widgets/Focusable.hpp
   FredEmmott/GUI/Widgets/GPUTexture.cpp
   FredEmmott/GUI/Widgets/GPUTexture.hpp
@@ -137,6 +141,8 @@ add_library(
   FredEmmott/GUI/Widgets/Label.cpp
   FredEmmott/GUI/Widgets/Label.hpp
   FredEmmott/GUI/Widgets/LabelPosition.hpp
+  FredEmmott/GUI/Widgets/MenuFlyout.cpp
+  FredEmmott/GUI/Widgets/MenuFlyout.hpp
   FredEmmott/GUI/Widgets/MenuFlyoutItem.cpp
   FredEmmott/GUI/Widgets/MenuFlyoutItem.hpp
   FredEmmott/GUI/Widgets/MenuFlyoutSubItem.hpp
@@ -223,7 +229,6 @@ add_library(
   FredEmmott/GUI_detail/win32_detail/TSFTextStore.cpp FredEmmott/GUI_detail/win32_detail/TSFTextStore.hpp
   FredEmmott/GUI_detail/win32_detail/UIANode.cpp FredEmmott/GUI_detail/win32_detail/UIANode.hpp
   FredEmmott/GUI_detail/win32_detail/UIARoot.cpp FredEmmott/GUI_detail/win32_detail/UIARoot.hpp
-  FredEmmott/GUI_detail/widget_detail/CommandBarContext.hpp
   FredEmmott/GUI_detail/scroll_bar_detail.hpp
   FredEmmott/GUI_detail/widget_detail/transitions.hpp
   FredEmmott/GUI/events/Event.hpp

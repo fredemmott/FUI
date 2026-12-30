@@ -7,6 +7,8 @@
 namespace FredEmmott::GUI::StaticTheme::MenuFlyout {
 
 inline constexpr float MenuFlyoutIconSize = 16;
+inline constexpr LiteralStyleClass MenuFlyoutItemHiddenBySelectionStyleClass {
+  "MenuFlyoutItem/HiddenBySelection"};
 const ImmutableStyle& MenuFlyoutItemStyle();
 const ImmutableStyle& MenuFlyoutStyle();
 const ImmutableStyle& MenuFlyoutSeparatorStyle();

@@ -2,19 +2,20 @@
 // SPDX-License-Identifier: MIT
 #include "CommandBar.hpp"
 
+#include <algorithm>
+
 #include <FredEmmott/GUI/StaticTheme/CommandBar.hpp>
 #include <FredEmmott/GUI/StaticTheme/Common.hpp>
 #include <FredEmmott/GUI/Widgets/AppBarButton.hpp>
-#include <FredEmmott/GUI/Widgets/AppBarToggleButton.hpp>
-#include <FredEmmott/GUI_detail/widget_detail/CommandBarContext.hpp>
-#include <FredEmmott/GUI_detail/widget_detail.hpp>
+#include <FredEmmott/GUI/Widgets/CommandBarSecondaryItemsButton.hpp>
+#include <FredEmmott/GUI/Widgets/PopupWindow.hpp>
 
 namespace FredEmmott::GUI::Widgets {
 
 namespace {
 constexpr LiteralStyleClass CommandBarStyleClass {"CommandBar"};
-constexpr LiteralStyleClass CommandBarOverflowOpenStyleClass {
-  "CommandBar/OverflowOpen"};
+constexpr LiteralStyleClass CommandBarMenuOpenStyleClass {
+  "CommandBar/MenuOpen"};
 
 const ImmutableStyle& DefaultCommandBarStyle() {
   using namespace StaticTheme::Common;
@@ -24,89 +25,77 @@ const ImmutableStyle& DefaultCommandBarStyle() {
       .AlignItems(Align::Stretch)
       .AlignSelf(Align::Stretch)
       .BackgroundColor(CommandBarBackground)
+      .BorderColor(Colors::Transparent)
+      .BorderWidth(CommandBarBorderThicknessOpen)
       .Color(CommandBarForeground)
       .FlexDirection(FlexDirection::Row)
       .MinHeight(AppBarThemeCompactHeight)
       .PaddingLeft(4)
       .And(
-        CommandBarOverflowOpenStyleClass,
+        CommandBarMenuOpenStyleClass,
         Style()
           .BackgroundColor(CommandBarBackgroundOpen)
           .BorderColor(CommandBarBorderBrushOpen)
-          .BorderRadius(ControlCornerRadius)
-          .BorderWidth(CommandBarBorderThicknessOpen)),
+          .BorderRadius(ControlCornerRadius)),
   };
   return ret;
 }
+
+void ApplyCommandBarState(
+  Widget* const widget,
+  const CommandBarLabelPosition labelPosition,
+  const bool isOpen) {
+  if (auto* const button = dynamic_cast<AppBarButton*>(widget)) {
+    button->SetLabelPosition(labelPosition);
+    button->SetCommandBarIsOpen(isOpen);
+  }
+  for (auto* const child: widget->GetLogicalChildren()) {
+    ApplyCommandBarState(child, labelPosition, isOpen);
+  }
+}
+
 }// namespace
 
 CommandBar::CommandBar(Window* const window)
-  : Widget(window, CommandBarStyleClass, DefaultCommandBarStyle()) {}
+  : Widget(window, CommandBarStyleClass, DefaultCommandBarStyle()),
+    mSecondaryItemsButton(new CommandBarSecondaryItemsButton(window)) {
+  this->SetStructuralChildren({mSecondaryItemsButton});
+}
 
-CommandBar::~CommandBar() = default;
-
-void CommandBar::SetLabelPosition(const LabelPosition value) {
+void CommandBar::SetLabelPosition(const CommandBarLabelPosition value) {
   mLabelPosition = value;
-}
-
-std::optional<float> CommandBar::GetMaxWidthOverride() const {
-  const auto maxWidth = GetMutableStyles().MaxWidth();
-  if (!maxWidth.has_value()) {
-    return std::nullopt;
-  }
-  return maxWidth.value();
-}
-
-void CommandBar::SetIsOverflowOpen(const bool value) {
-  this->ToggleStyleClass(CommandBarOverflowOpenStyleClass, value);
-}
-
-void CommandBar::InvokeAppBarButtonIfOverflowActivated(
-  AppBarButton* const widget) {
-  const auto context = GetContext<GUI_detail::widget_detail::CommandBarContext>();
-  if (!context) {
-    return;
-  }
-
-  const auto it = context->mOverflowActivations.find(
-    GUI_detail::widget_detail::GetCommandBarCommandID(widget, this));
-  if (it == context->mOverflowActivations.end()) {
-    return;
-  }
-  const auto activation = it->second;
-  context->mOverflowActivations.erase(it);
-  if (activation) {
-    widget->GetOrCreateContext<widget_detail::PopupAnchorContext>(nullptr)
-      ->mNativePosition = *activation;
-  }
-  if (widget->HasFlyout()) {
-    widget->GetOrCreateContext<widget_detail::PopupAnchorContext>(nullptr)
-      ->mCloseRequests = context->mPopupCloseRequests;
-  }
-  widget->Invoke();
-  if (!widget->HasFlyout()) {
-    context->mPopupCloseRequests->mCloseParentPopupRequested = true;
-    context->mPopupCloseRequests->mCloseAttachedPopupRequested = true;
+  const auto isOpen = mSecondaryItemsButton->IsMenuOpen();
+  for (auto* const child: GetLogicalChildren()) {
+    ApplyCommandBarState(child, value, isOpen);
   }
 }
 
-std::optional<bool> CommandBar::ConsumeAppBarToggleButtonOverflowState(
-  AppBarToggleButton* const widget) {
-  const auto context = GetContext<GUI_detail::widget_detail::CommandBarContext>();
-  if (!context) {
-    return std::nullopt;
+void CommandBar::SetLogicalChildren(const std::vector<Widget*>& children) {
+  const bool hasSecondaryItemsButton
+    = std::ranges::find(children, mSecondaryItemsButton) != children.end();
+  if (hasSecondaryItemsButton) {
+    mSecondaryItemsButton->SetMutableStyles(Style {});
+  } else {
+    if (mSecondaryItemsButton->IsMenuOpen()) {
+      PopupWindow::CloseForAnchor(mSecondaryItemsButton);
+    }
+    mSecondaryItemsButton->SetMenuOpen(false);
+    static_cast<void>(mSecondaryItemsButton->ConsumeWasActivated());
+    mSecondaryItemsButton->SetMutableStyles(
+      Style().Display(Display::None));
   }
 
-  const auto it = context->mOverflowToggleStates.find(
-    GUI_detail::widget_detail::GetCommandBarCommandID(widget, this));
-  if (it == context->mOverflowToggleStates.end()) {
-    return std::nullopt;
+  auto logicalChildren = children;
+  if (!hasSecondaryItemsButton) {
+    logicalChildren.push_back(mSecondaryItemsButton);
   }
-  const auto isOn = it->second;
-  context->mOverflowToggleStates.erase(it);
-  context->mPopupCloseRequests->mCloseParentPopupRequested = true;
-  context->mPopupCloseRequests->mCloseAttachedPopupRequested = true;
-  return isOn;
+  Widget::SetLogicalChildren(logicalChildren);
+
+  const auto isOpen = mSecondaryItemsButton->IsMenuOpen();
+  this->ToggleStyleClass(CommandBarMenuOpenStyleClass, isOpen);
+  for (auto* const child: logicalChildren) {
+    ApplyCommandBarState(child, mLabelPosition, isOpen);
+  }
 }
 
 }// namespace FredEmmott::GUI::Widgets

@@ -3,7 +3,6 @@
 #pragma once
 
 #include <FredEmmott/GUI/Point.hpp>
-#include <memory>
 #include <optional>
 
 namespace FredEmmott::GUI::Widgets {
@@ -63,11 +62,6 @@ struct constant_t {
   static constexpr auto value = GetValue();
 };
 
-struct PopupCloseRequestState {
-  bool mCloseParentPopupRequested {false};
-  bool mCloseAttachedPopupRequested {false};
-};
-
 class PopupAnchorContext final : public Context {
  public:
   PopupAnchorContext() = delete;
@@ -76,7 +70,6 @@ class PopupAnchorContext final : public Context {
   explicit PopupAnchorContext(Widget* anchor) : mAnchor(anchor) {}
   Widget* const mAnchor {nullptr};
   std::optional<NativePoint> mNativePosition;
-  std::shared_ptr<PopupCloseRequestState> mCloseRequests;
 };
 static_assert(context<PopupAnchorContext>);
 

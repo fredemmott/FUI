@@ -14,10 +14,6 @@ class Widget;
 namespace FredEmmott::GUI_detail::immediate_detail {
 using namespace FredEmmott::GUI;
 using namespace FredEmmott::GUI::Immediate;
-void MarkCurrentPopupWindowAsMenuFlyout();
-void CloseMenuFlyoutSubmenus(Widgets::Widget*);
-void CloseMenuFlyoutHierarchy();
-
 struct BasicPopupWindowResultMixin {
   template <class Self>
   decltype(auto) Modal(this Self&& self, bool modal = true) {

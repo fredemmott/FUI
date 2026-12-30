@@ -4,6 +4,11 @@
 
 #include "Widget.hpp"
 
+#include <chrono>
+#include <cstdint>
+#include <optional>
+#include <utility>
+
 namespace FredEmmott::GUI::Widgets {
 
 /// Any widget that can receive focus
@@ -71,12 +76,20 @@ class ISelectionItem : public IFocusable {
   virtual bool IsSelected() const noexcept = 0;
   virtual void Select() = 0;
   [[nodiscard]]
-  virtual bool ConsumeWasSelected() noexcept = 0;
+  virtual std::optional<uint64_t> ConsumeWasSelected() noexcept {
+    return std::exchange(mSelectedAt, std::nullopt);
+  }
 
   [[nodiscard]]
   virtual ISelectionContainer* GetSelectionContainer() const noexcept = 0;
 
  protected:
+  void MarkSelected() noexcept {
+    const auto selectedAt = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::steady_clock::now().time_since_epoch());
+    mSelectedAt = static_cast<uint64_t>(selectedAt.count());
+  }
+
   template <std::derived_from<Widget> TContainerWidget>
     requires std::derived_from<TContainerWidget, ISelectionContainer>
   static ISelectionContainer* CastToSelectionContainer(Widget* container) {
@@ -100,6 +113,9 @@ class ISelectionItem : public IFocusable {
       return static_cast<TSiblingWidget*>(item);
     }
   }
+
+ private:
+  std::optional<uint64_t> mSelectedAt;
 };
 
 }// namespace FredEmmott::GUI::Widgets

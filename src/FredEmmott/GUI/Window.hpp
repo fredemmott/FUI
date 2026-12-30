@@ -6,7 +6,9 @@
 
 #include <chrono>
 #include <expected>
+#include <functional>
 #include <memory>
+#include <vector>
 
 #include "Immediate/Root.hpp"
 #include "Point.hpp"
@@ -48,11 +50,22 @@ class Window {
     Widgets::Widget* actualRoot,
     Widgets::Widget* immediateRoot,
     uint8_t swapChainLength);
-  virtual ~Window() = default;
+  virtual ~Window();
 
   [[nodiscard]]
   virtual std::unique_ptr<Window> CreatePopup() const = 0;
   virtual void SetParent(NativeHandle) = 0;
+  void SetParent(Window*);
+  [[nodiscard]]
+  Window* GetParentWindow() const noexcept {
+    return mParentWindow;
+  }
+  void CloseChildWindows();
+  [[nodiscard]]
+  const std::vector<Window*>& GetChildWindows() const noexcept {
+    return mChildWindows;
+  }
+  void Close();
   virtual void SetTitle(std::string_view) = 0;
   // return false if window subtitles are not supported
   [[nodiscard]]
@@ -107,6 +120,7 @@ class Window {
   FocusManager* GetFocusManager() const noexcept;
 
  protected:
+  virtual void OnNewChildWindow();
   virtual void SetBackdrop(const WindowBackdrop&) = 0;
   virtual void ProcessNativeEvents() = 0;
   virtual void InitializeWindow() = 0;
@@ -160,6 +174,8 @@ class Window {
 
   std::optional<int> mExitCode;
   Immediate::Root mFUIRoot;
+  Window* mParentWindow {};
+  std::vector<Window*> mChildWindows;
 
   std::function<void()> mDefaultAction;
   std::function<void()> mCancelAction;

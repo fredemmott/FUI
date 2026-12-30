@@ -62,7 +62,7 @@ void NavigationViewItem::Select() {
     peers, [this](auto peer) { return (peer != this) && peer->IsSelected(); });
 
   this->MarkActivated();
-  mWasSelected = true;
+  this->MarkSelected();
   this->SetIsChecked(true);
 
   if (selectedPeer == peers.end()) {

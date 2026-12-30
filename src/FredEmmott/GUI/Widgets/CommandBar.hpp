@@ -2,35 +2,29 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
+#include <vector>
+
+#include "CommandBarLabelPosition.hpp"
 #include "Widget.hpp"
-
-#include "LabelPosition.hpp"
-
-#include <optional>
 
 namespace FredEmmott::GUI::Widgets {
 
-class AppBarButton;
-class AppBarToggleButton;
+class CommandBarSecondaryItemsButton;
 
 class CommandBar final : public Widget {
  public:
   explicit CommandBar(Window*);
-  ~CommandBar() override;
 
-  std::optional<float> GetMaxWidthOverride() const;
-  void SetLabelPosition(LabelPosition);
+  void SetLabelPosition(CommandBarLabelPosition);
+  void SetLogicalChildren(const std::vector<Widget*>&);
   [[nodiscard]]
-  LabelPosition GetLabelPosition() const noexcept {
-    return mLabelPosition;
+  CommandBarSecondaryItemsButton* GetSecondaryItemsButton() const noexcept {
+    return mSecondaryItemsButton;
   }
-  void SetIsOverflowOpen(bool);
-  void InvokeAppBarButtonIfOverflowActivated(AppBarButton*);
-  std::optional<bool> ConsumeAppBarToggleButtonOverflowState(
-    AppBarToggleButton*);
 
  private:
-  LabelPosition mLabelPosition {LabelPosition::Bottom};
+  CommandBarLabelPosition mLabelPosition {CommandBarLabelPosition::Bottom};
+  CommandBarSecondaryItemsButton* mSecondaryItemsButton {};
 };
 
 }// namespace FredEmmott::GUI::Widgets

@@ -16,16 +16,17 @@ static_assert(std::same_as<ID::value_type, Widgets::Widget::id_type>);
 template <std::derived_from<Widgets::Widget> T, class... Args>
 T* ChildlessWidget(const ID id, Args&&... args) {
   auto& frame = tStack.back();
+  const auto hasID = [value = id.GetValue()](const Widget* const widget) {
+    return widget->GetIDIfSet() == value;
+  };
 
   if constexpr (Config::Debug) {
-    if (std::ranges::contains(
-          frame.mNewSiblings, id.GetValue(), &Widget::GetID)) {
+    if (std::ranges::any_of(frame.mNewSiblings, hasID)) {
       throw std::logic_error("All siblings must have different IDs");
     }
   }
 
-  const auto pending
-    = std::ranges::find(frame.mPending, id.GetValue(), &Widget::GetID);
+  const auto pending = std::ranges::find_if(frame.mPending, hasID);
 
   if (pending == frame.mPending.end()) {
     const auto w = new T {
@@ -53,15 +54,22 @@ T* BeginWidget(const ID id, Args&&... args) {
   return it;
 }
 
-template <class T = Widgets::Widget>
-void EndWidget() {
+template <class T, class ApplyLogicalChildren>
+void EndWidget(ApplyLogicalChildren&& applyLogicalChildren) {
   const auto parent = GetCurrentParentNode<T>();
   FUI_ASSERT(
     parent,
     "in EndWidget without a parent, or with a parent of a differing type");
 
-  parent->SetLogicalChildren(tStack.back().mNewSiblings);
+  applyLogicalChildren(parent, tStack.back().mNewSiblings);
   tStack.pop_back();
+}
+
+template <class T = Widgets::Widget>
+void EndWidget() {
+  EndWidget<T>([](auto* const parent, const auto& children) {
+    parent->SetLogicalChildren(children);
+  });
 }
 
 void PushParentOverride(Widgets::Widget*);

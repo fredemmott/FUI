@@ -22,9 +22,6 @@ struct ParentContext {
   Window* mWindow {nullptr};
   decltype(tStack) mWindowStack;
   bool mNeedAdditionalFrame {false};
-  bool mIsMenuFlyout {false};
-  std::shared_ptr<Widgets::widget_detail::PopupCloseRequestState>
-    mCloseRequests;
 };
 thread_local std::vector<ParentContext> tPopupStack;
 
@@ -40,54 +37,16 @@ static void PopParentContext() {
   tPopupStack.pop_back();
 }
 
-void BasicPopupWindowResultMixin::MakeModal(const bool modal) {
-  static_cast<Win32Window*>(tWindow)->SetIsModal(modal);
-}
-
-void MarkCurrentPopupWindowAsMenuFlyout() {
-  FUI_ASSERT(!tPopupStack.empty());
-  tPopupStack.back().mIsMenuFlyout = true;
-}
-
-void CloseMenuFlyoutHierarchy() {
-  FredEmmott::GUI::Immediate::ClosePopupWindow();
-  for (auto popup = tPopupStack.rbegin(); popup != tPopupStack.rend();
-       ++popup) {
-    if (!popup->mIsMenuFlyout) {
-      break;
-    }
-    if (popup->mCloseRequests) {
-      popup->mCloseRequests->mCloseParentPopupRequested = true;
-    }
-    CloseMenuFlyoutSubmenus(popup->mWindow->GetRootWidget());
-    popup->mWindow->RequestStop(EXIT_SUCCESS);
-  }
-}
-}// namespace FredEmmott::GUI_detail::immediate_detail
-
-namespace FredEmmott::GUI::Immediate {
-using Widgets::PopupWindow;
-using namespace immediate_detail;
-
-BasicPopupWindowResult BeginBasicPopupWindow(const ID id) {
-  return BeginBasicPopupWindow(Point{}, id);
-}
-
-BasicPopupWindowResult BeginBasicPopupWindow(
+template <class TPopupWidget>
+BasicPopupWindowResult BeginBasicPopupWindowImpl(
   const Point initialPositionOffset,
   const ID id) {
   auto anchor = GetCurrentNode();
   const auto anchorContext
     = anchor ? anchor->GetContext<PopupAnchorContext>() : nullptr;
-  if (
-    anchorContext && anchorContext->mCloseRequests
-    && anchorContext->mCloseRequests->mCloseAttachedPopupRequested) {
-    return false;
-  }
 
-  BeginWidget<PopupWindow>(id);
-  auto window = GetCurrentParentNode<PopupWindow>()->GetWindow();
-  window->SetParent(tWindow->GetNativeHandle());
+  auto* const popupWidget = BeginWidget<TPopupWidget>(id, anchor);
+  auto window = popupWidget->GetWindow();
   if (anchor && !window->GetNativeHandle()) {
     bool positioned {false};
     if (anchorContext) {
@@ -105,24 +64,43 @@ BasicPopupWindowResult BeginBasicPopupWindow(
         anchor->GetTopLeftCanvasPoint() + initialPositionOffset));
     }
   }
+  popupWidget->SetPopupAnchor(anchor);
 
   tPopupStack.emplace_back(
     tWindow, window, std::move(tStack), tNeedAdditionalFrame);
-  if (anchorContext) {
-    tPopupStack.back().mCloseRequests = anchorContext->mCloseRequests;
-  }
   tWindow = nullptr;
   tStack = {};
 
   // TODO: mark as closed, handle re-open
-  if (window->BeginFrame()) {
+  if (popupWidget->BeginFrame()) {
     return true;
   }
 
+  window->Close();
   PopParentContext();
-  EndWidget<PopupWindow>();
+  EndWidget<Widgets::PopupWindow>();
   tStack.back().mNewSiblings.pop_back();
   return false;
+}
+
+void BasicPopupWindowResultMixin::MakeModal(const bool modal) {
+  static_cast<Win32Window*>(tWindow)->SetIsModal(modal);
+}
+
+}// namespace FredEmmott::GUI_detail::immediate_detail
+
+namespace FredEmmott::GUI::Immediate {
+using Widgets::PopupWindow;
+using namespace immediate_detail;
+
+BasicPopupWindowResult BeginBasicPopupWindow(const ID id) {
+  return BeginBasicPopupWindow(Point{}, id);
+}
+
+BasicPopupWindowResult BeginBasicPopupWindow(
+  const Point initialPositionOffset,
+  const ID id) {
+  return BeginBasicPopupWindowImpl<PopupWindow>(initialPositionOffset, id);
 }
 
 BasicPopupWindowResult BeginBasicPopupWindow(bool* open, ID id) {
@@ -136,8 +114,11 @@ BasicPopupWindowResult BeginBasicPopupWindow(bool* open, ID id) {
 }
 
 void ClosePopupWindow() {
-  immediate_detail::CloseMenuFlyoutSubmenus(tWindow->GetRootWidget());
-  tWindow->RequestStop(EXIT_SUCCESS);
+  if (!tPopupStack.empty()) {
+    tPopupStack.back().mWindow->Close();
+    return;
+  }
+  tWindow->Close();
 }
 
 void EndBasicPopupWindow() {

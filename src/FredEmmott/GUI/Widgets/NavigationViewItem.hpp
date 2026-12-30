@@ -39,11 +39,6 @@ class NavigationViewItem : public ReorderableItem, public ISelectionItem {
   }
   ISelectionContainer* GetSelectionContainer() const noexcept override;
 
-  [[nodiscard]]
-  bool ConsumeWasSelected() noexcept override {
-    return std::exchange(mWasSelected, false);
-  }
-
  protected:
   void SetIconRotation(const float degrees) noexcept {
     mIcon->SetMutableStyles(Style().Rotate(degrees));
@@ -59,7 +54,6 @@ class NavigationViewItem : public ReorderableItem, public ISelectionItem {
  private:
   friend class NavigationView;
 
-  bool mWasSelected = false;
   bool mCanReorder {};
 
   Widget* mIconHolder {};

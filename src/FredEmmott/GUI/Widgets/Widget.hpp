@@ -97,6 +97,10 @@ class Widget {
     FUI_ASSERT(mID.has_value());
     return mID.value();
   }
+  [[nodiscard]]
+  std::optional<id_type> GetIDIfSet() const noexcept {
+    return mID;
+  }
 
   /** Attach user-supplied data, derived from the `Context` class.
    *

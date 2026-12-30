@@ -33,7 +33,9 @@ class SelectionManager : public Widgets::Context {
     mHaveFinalizedKeys = true;
   }
 
-  void BeginContainer(T* state) {
+  Widgets::ISelectionItem* BeginContainer(
+    T* state,
+    const bool selectFirstIfMissing = true) {
     mSelectedKey = *state;
     mNextIndex = 0;
     mHaveChangedKeys = false;
@@ -69,12 +71,24 @@ class SelectionManager : public Widgets::Context {
     // 2. Then current selection by key
     // 3. Then min(size, last, index)
 
-    for (auto&& [idx, item, ctx, key]: items) {
-      if (item->ConsumeWasSelected()) {
-        mSelectedKey = *state = key;
-        ctx->mSelectedThisFrame = true;
-      } else {
-        ctx->mSelectedThisFrame = false;
+    std::optional<uint64_t> latestSelectionTime;
+    Widgets::ISelectionItem* latestSelectedItem {};
+    T latestSelectedKey {};
+    for (auto& item: items) {
+      const auto selectedAt = item.mItem->ConsumeWasSelected();
+      item.mContext->mSelectedThisFrame = false;
+      if (
+        selectedAt
+        && (!latestSelectionTime || *selectedAt >= *latestSelectionTime)) {
+        latestSelectionTime = selectedAt;
+        latestSelectedItem = item.mItem;
+        latestSelectedKey = item.mKey;
+      }
+    }
+    if (latestSelectedItem) {
+      mSelectedKey = *state = latestSelectedKey;
+      for (auto& item: items) {
+        item.mContext->mSelectedThisFrame = item.mItem == latestSelectedItem;
       }
     }
 
@@ -82,7 +96,7 @@ class SelectionManager : public Widgets::Context {
     if (
       mSelectedKey == *state && mSelectedIndex < items.size()
       && items.at(mSelectedIndex).mKey == *state) {
-      return;
+      return latestSelectedItem;
     }
 
     if (
@@ -91,12 +105,16 @@ class SelectionManager : public Widgets::Context {
       mSelectedKey = it->mKey;
       it->mItem->Select();
       std::ignore = it->mItem->ConsumeWasSelected();
-      return;
+      return latestSelectedItem;
     }
 
     if (items.empty()) {
       mSelectedIndex = 0;
-      return;
+      return latestSelectedItem;
+    }
+
+    if (!selectFirstIfMissing) {
+      return latestSelectedItem;
     }
 
     mSelectedIndex
@@ -104,7 +122,14 @@ class SelectionManager : public Widgets::Context {
     auto& item = items.at(mSelectedIndex);
     mSelectedKey = *state = item.mKey;
     item.mItem->Select();
-    item.mContext->mSelectedThisFrame = item.mItem->ConsumeWasSelected();
+    item.mContext->mSelectedThisFrame
+      = item.mItem->ConsumeWasSelected().has_value();
+    return latestSelectedItem;
+  }
+
+  Widgets::ISelectionItem* BeginContainer(
+    const bool selectFirstIfMissing) {
+    return BeginContainer(&mSelectedKey, selectFirstIfMissing);
   }
 
   [[nodiscard]]
@@ -118,11 +143,14 @@ class SelectionManager : public Widgets::Context {
   static void BeginContainer(
     Widgets::ISelectionContainer* const container,
     T* state) {
-    Get(container).BeginContainer(state);
+    std::ignore = Get(container).BeginContainer(state);
   }
 
   [[nodiscard]]
-  static bool BeginItem(const T& key, Widgets::ISelectionItem* item) {
+  static bool BeginItem(
+    const T& key,
+    Widgets::ISelectionItem* item,
+    const bool synchronizeSelection = true) {
     auto& self = *item->GetSelectionContainer()
                     ->GetWidget()
                     ->GetContext<SelectionManager<T>>();
@@ -143,7 +171,7 @@ class SelectionManager : public Widgets::Context {
       self.mAllKeys.push_back(key);
     }
 
-    if (key != self.mSelectedKey) {
+    if (key != self.mSelectedKey || !synchronizeSelection) {
       return false;
     }
     self.mSelectedIndex = idx;
@@ -156,8 +184,14 @@ class SelectionManager : public Widgets::Context {
     requires std::same_as<T, selectable_key_storage_t<std::decay_t<U>>>
     && (!std::same_as<T, std::decay_t<U>>)
   [[nodiscard]]
-  static bool BeginItem(U&& key, Widgets::ISelectionItem* item) {
-    return BeginItem(selectable_key_traits<std::decay_t<U>>::to_key(key), item);
+  static bool BeginItem(
+    U&& key,
+    Widgets::ISelectionItem* item,
+    const bool synchronizeSelection = true) {
+    return BeginItem(
+      selectable_key_traits<std::decay_t<U>>::to_key(key),
+      item,
+      synchronizeSelection);
   }
 
  private:

@@ -219,25 +219,18 @@ void demo_buttons() {
 
   fuii::TextBlock("CommandBar").Caption().Styled(fui::Style().MarginBottom(-4));
   {
-    static bool forceOverflow {false};
     static bool isPinned {false};
     static bool isSyncEnabled {false};
-    static bool isSecondaryFlyoutOpen {false};
     static int selectedLabelPosition {1};
-    fuii::ToggleSwitch(&forceOverflow).Caption("Force overflow");
     constexpr auto labelPositionOptions
       = std::array {"Bottom", "Right", "Collapsed"};
     fuii::ComboBox(&selectedLabelPosition, labelPositionOptions)
       .Caption("Label position");
-    auto style = fui::Style().AlignSelf(fui::Align::Stretch);
-    if (forceOverflow) {
-      style = std::move(style).MaxWidth(300);
-    }
     const auto commandBar
       = fuii::BeginCommandBar()
           .LabelPosition(
             static_cast<fuii::LabelPosition>(selectedLabelPosition))
-          .Styled(style)
+          .Styled(fui::Style().AlignSelf(fui::Align::Stretch))
           .Scoped();
 
     if (fuii::AppBarButton("\ue8a7", "New spam spam spam")) {
@@ -259,26 +252,28 @@ void demo_buttons() {
       std::println(stderr, "CommandBar Share clicked");
     }
     {
-      const auto secondaryItems
-        = fuii::BeginCommandBarSecondaryItems().Scoped();
-      if (fuii::AppBarButton("\ue713", "Settings")) {
-        std::println(stderr, "CommandBar Settings clicked");
-      }
       if (
-        const auto flyout = fuii::BeginAppBarFlyoutButton(
-                              &isSecondaryFlyoutOpen, "\ue712", "More")
-                              .Scoped()) {
-        std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi").Disabled();
-        std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
-      }
-      if (
-        const auto flyout
-        = fuii::BeginAppBarFlyoutButton("\ue712", "Second flyout").Scoped()) {
-        std::ignore = fuii::MenuFlyoutItem({}, "Foo");
-        std::ignore = fuii::MenuFlyoutItem({}, "Bar");
-      }
-      if (fuii::AppBarToggleButton(&isSyncEnabled, "\ue895", "Sync")) {
-        std::println(stderr, "CommandBar Sync toggled to {}", isSyncEnabled);
+        const auto secondaryItems
+        = fuii::BeginCommandBarSecondaryItems().Scoped()) {
+        if (fuii::MenuFlyoutItem("\ue713", "Settings")) {
+          std::println(stderr, "CommandBar Settings clicked");
+        }
+        if (
+          const auto more
+          = fuii::BeginMenuFlyoutSubItem("\ue968", "More").Scoped()) {
+          std::ignore = fuii::MenuFlyoutItem("\ue701", "Wifi").Disabled();
+          std::ignore = fuii::MenuFlyoutItem("\ue839", "Ethernet");
+        }
+        if (
+          const auto secondFlyout
+          = fuii::BeginMenuFlyoutSubItem("\ue712", "Second flyout").Scoped()) {
+          std::ignore = fuii::MenuFlyoutItem({}, "Foo");
+          std::ignore = fuii::MenuFlyoutItem({}, "Bar");
+        }
+        fuii::MenuFlyoutSeparator();
+        if (fuii::ToggleMenuFlyoutItem(&isSyncEnabled, "Sync")) {
+          std::println(stderr, "CommandBar Sync toggled to {}", isSyncEnabled);
+        }
       }
     }
   }

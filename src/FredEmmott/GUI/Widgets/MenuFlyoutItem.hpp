@@ -1,13 +1,15 @@
 // Copyright 2026 Fred Emmott <fred@fredemmott.com>
 // SPDX-License-Identifier: MIT
 #pragma once
+
 #include "Button.hpp"
+#include "Focusable.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
 class Label;
 
-class MenuFlyoutItem : public Button {
+class MenuFlyoutItem : public Button, public ISelectionItem {
  public:
   explicit MenuFlyoutItem(Window*);
   ~MenuFlyoutItem() override;
@@ -15,8 +17,16 @@ class MenuFlyoutItem : public Button {
   void SetGlyph(std::string_view);
   void SetLabel(std::string_view);
   [[nodiscard]]
+  bool IsSelected() const noexcept override {
+    return mIsSelected;
+  }
+  void Select() override;
+  [[nodiscard]]
+  ISelectionContainer* GetSelectionContainer() const noexcept override;
+  [[nodiscard]]
   bool HasGlyph() const noexcept;
   void SetGlyphColumnVisible(bool);
+  void SetIsHiddenBySelection(bool);
 
  protected:
   MenuFlyoutItem(Window*, const ImmutableStyle&, const StyleClasses& = {});
@@ -27,9 +37,13 @@ class MenuFlyoutItem : public Button {
   }
 
  private:
+  [[nodiscard]]
+  std::string_view GetDisplayGlyph() const noexcept;
+
   Font mGlyphFont;
   Font mLabelFont {};
   std::string mGlyph;
+  bool mIsSelected {};
   Label* mLabel {};
   Point mGlyphOffset {};
   Point mLabelOffset {};

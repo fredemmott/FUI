@@ -1380,7 +1380,7 @@ Win32Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     }
     case WM_LBUTTONDOWN: {
       for (auto&& child: mChildren) {
-        Get(child).RequestStop();
+        Get(child).Close();
       }
       SetCapture(mHwnd.get());
       auto e = MakeMouseEventFromClient(wParam, lParam);
@@ -1446,7 +1446,7 @@ Win32Window::WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
       break;
     }
     case WM_CLOSE:
-      this->RequestStop();
+      this->Close();
       break;
     default:
       break;

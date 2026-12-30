@@ -10,7 +10,7 @@
 
 namespace FredEmmott::GUI::Immediate {
 
-using LabelPosition = Widgets::LabelPosition;
+using LabelPosition = Widgets::CommandBarLabelPosition;
 
 }// namespace FredEmmott::GUI::Immediate
 namespace FredEmmott::GUI_detail::immediate_detail {
@@ -20,7 +20,7 @@ using namespace FredEmmott::GUI::Immediate;
 struct CommandBarResultMixin {
   template <class Self>
   decltype(auto) LabelPosition(
-    this Self&& self, const Widgets::LabelPosition labelPosition) {
+    this Self&& self, const Widgets::CommandBarLabelPosition labelPosition) {
     const auto w
       = immediate_detail::GetCurrentParentNode<Widgets::CommandBar>();
     w->SetLabelPosition(labelPosition);
@@ -38,8 +38,9 @@ using CommandBarResult
 void EndCommandBarSecondaryItems();
 using CommandBarSecondaryItemsResult = Result<
   &EndCommandBarSecondaryItems,
-  void,
-  immediate_detail::WidgetlessResultMixin>;
+  bool,
+  immediate_detail::WidgetlessResultMixin,
+  immediate_detail::ConditionallyScopeableResultMixin>;
 
 [[nodiscard]]
 CommandBarResult BeginCommandBar(ID = ID {std::source_location::current()});

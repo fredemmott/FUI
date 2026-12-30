@@ -3,8 +3,13 @@
 
 #include "MenuFlyoutItem.hpp"
 
+#include <utility>
+
+#include "FredEmmott/GUI/Window.hpp"
 #include "FredEmmott/GUI/StaticTheme/MenuFlyout.hpp"
+#include "FredEmmott/GUI/StaticTheme/MenuFlyout.handwritten.hpp"
 #include "Label.hpp"
+#include "MenuFlyout.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
@@ -33,6 +38,7 @@ MenuFlyoutItem::MenuFlyoutItem(
   const ImmutableStyle& style,
   const StyleClasses& classes)
   : Button(window, MenuFlyoutItemStyleClass, style, classes),
+    ISelectionItem(this),
     mGlyphFont(SystemFont::ResolveGlyphFont(GlyphSize)),
     mLabel(new Label(
       window,
@@ -53,6 +59,35 @@ MenuFlyoutItem::MenuFlyoutItem(
 
 MenuFlyoutItem::~MenuFlyoutItem() = default;
 
+void MenuFlyoutItem::Select() {
+  for (const auto sibling: GetSelectionContainer()->GetSelectionItems()) {
+    if (sibling != this) {
+      if (const auto item = dynamic_cast<MenuFlyoutItem*>(sibling->GetWidget())) {
+        item->mIsSelected = false;
+      }
+    }
+  }
+  mIsSelected = true;
+  MarkSelected();
+}
+
+ISelectionContainer* MenuFlyoutItem::GetSelectionContainer() const noexcept {
+  auto parent = GetLogicalParentOrNull();
+  while (parent) {
+    if (const auto menu = dynamic_cast<MenuFlyout*>(parent)) {
+      return menu;
+    }
+    parent = parent->GetLogicalParentOrNull();
+  }
+  FUI_ASSERT(false, "MenuFlyoutItem does not belong to a MenuFlyout");
+  return nullptr;
+}
+
+void MenuFlyoutItem::SetIsHiddenBySelection(const bool value) {
+  this->ToggleStyleClass(
+    StaticTheme::MenuFlyout::MenuFlyoutItemHiddenBySelectionStyleClass, value);
+}
+
 void MenuFlyoutItem::SetGlyph(const std::string_view glyph) {
   mGlyph = glyph;
 }
@@ -62,7 +97,7 @@ void MenuFlyoutItem::SetLabel(const std::string_view label) {
 }
 
 bool MenuFlyoutItem::HasGlyph() const noexcept {
-  return !mGlyph.empty();
+  return !GetDisplayGlyph().empty();
 }
 
 void MenuFlyoutItem::SetGlyphColumnVisible(const bool visible) {
@@ -78,7 +113,7 @@ void MenuFlyoutItem::PaintOwnContent(
   const Style& style) const {
   Button::PaintOwnContent(renderer, rect, style);
 
-  if (!IsGlyphVisible()) {
+  if (!IsGlyphVisible() || GetDisplayGlyph().empty()) {
     return;
   }
 
@@ -87,7 +122,12 @@ void MenuFlyoutItem::PaintOwnContent(
       0,
       (rect.GetHeight() - mGlyphFont.GetMetrics().mSize) / 2,
     };
-  renderer->DrawText(*style.Color(), rect, mGlyphFont, mGlyph, glyphPos);
+  renderer->DrawText(
+    *style.Color(), rect, mGlyphFont, GetDisplayGlyph(), glyphPos);
+}
+
+std::string_view MenuFlyoutItem::GetDisplayGlyph() const noexcept {
+  return mGlyph;
 }
 
 }// namespace FredEmmott::GUI::Widgets

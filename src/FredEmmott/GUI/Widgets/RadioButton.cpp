@@ -192,7 +192,7 @@ void RadioButton::Select() {
     return;
   }
   this->SetIsChecked(true);
-  mWasSelected = true;
+  this->MarkSelected();
 
   for (auto&& sibling: GetSelectionContainer()->GetSelectionItems()) {
     if (sibling != this) {

@@ -12,33 +12,20 @@ AppBarToggleButton::AppBarToggleButton(Window* const window)
 AppBarToggleButton::~AppBarToggleButton() = default;
 
 bool AppBarToggleButton::IsOn() const noexcept {
-  return this->IsChecked();
+  return IsChecked();
 }
 
 void AppBarToggleButton::SetIsOn(const bool value) noexcept {
-  if (value == this->IsOn()) {
-    return;
-  }
-  this->SetIsChecked(value);
+  SetIsChecked(value);
 }
 
 void AppBarToggleButton::Toggle() {
-  this->SetIsOn(!this->IsOn());
+  SetIsOn(!IsOn());
   mWasChanged = true;
 }
 
 void AppBarToggleButton::Invoke() {
-  this->Toggle();
-  AppBarButton::Invoke();
-}
-
-Widget::EventHandlerResult AppBarToggleButton::OnClick(const MouseEvent& event) {
-  if (
-    event.Get<MouseEvent::ButtonReleaseEvent>().mReleasedButtons
-    == MouseButtons::Left) {
-    this->Toggle();
-  }
-  return Widget::OnClick(event);
+  Toggle();
 }
 
 }// namespace FredEmmott::GUI::Widgets

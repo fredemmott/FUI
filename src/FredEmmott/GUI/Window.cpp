@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: MIT
 #include "Window.hpp"
 
+#include <algorithm>
 #include <FredEmmott/GUI/StaticTheme/Generic.hpp>
+#include <FredEmmott/GUI/Widgets/PopupWindow.hpp>
 #include <thread>
+#include <utility>
 
 #include "FredEmmott/GUI/events/KeyEvent.hpp"
 #include "Immediate/ContentDialog.hpp"
@@ -19,6 +22,45 @@ Window::Window(
   const uint8_t swapChainLength)
   : mSwapChainLength(swapChainLength),
     mFUIRoot(actualRoot, immediateRoot) {}
+
+Window::~Window() {
+  if (mParentWindow) {
+    std::erase(mParentWindow->mChildWindows, this);
+  }
+  for (auto* const child: mChildWindows) {
+    child->mParentWindow = nullptr;
+  }
+}
+
+void Window::SetParent(Window* const parent) {
+  if (mParentWindow == parent) {
+    return;
+  }
+  if (mParentWindow) {
+    std::erase(mParentWindow->mChildWindows, this);
+  }
+  mParentWindow = parent;
+  if (parent) {
+    parent->OnNewChildWindow();
+    parent->mChildWindows.push_back(this);
+  }
+  this->SetParent(parent ? parent->GetNativeHandle() : NativeHandle {});
+}
+
+void Window::OnNewChildWindow() {}
+
+void Window::CloseChildWindows() {
+  for (auto* const child: mChildWindows) {
+    child->Close();
+  }
+}
+
+void Window::Close() {
+  CloseChildWindows();
+  Widgets::PopupWindow::OnWindowClosing(this);
+  RequestStop(EXIT_SUCCESS);
+  Hide();
+}
 
 std::expected<void, int> Window::BeginFrame() {
   std::call_once(mGraphicsAPIFlag, [this]() {
@@ -213,7 +255,7 @@ void Window::DispatchEvent(const KeyEvent& e) {
         return;
       }
       if (this->IsPopup()) {
-        this->RequestStop(EXIT_SUCCESS);
+        this->Close();
       }
       return;
     case Key_Return:
