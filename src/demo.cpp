@@ -580,11 +580,13 @@ static void AppTick(fui::Window&) {
     Selections,
     Input,
     Popups,
+    SubItems,
 #ifdef _WIN32
     Win32,
 #endif
     About,
   };
+  enum class SubItemPage { Foo, Bar, BarInner };
   static Page sCurrentPage {Page::Display};
   static std::vector<Page> savedNavigationOrder;
 
@@ -643,6 +645,51 @@ static void AppTick(fui::Window&) {
     = fuii::BeginNavigationViewItem(Page::Popups, "\ueb91", "Popups")
         .Scoped()) {
     demo_popups();
+  }
+
+  // Demo of NavigationView where 'selected item' isn't necessarily a unique key
+  // for the current page, e.g. "Settings -> Foo Settings"
+  static SubItemPage sSelectedSubItem {SubItemPage::Foo};
+  static SubItemPage sCurrentSubItemPage {sSelectedSubItem};
+  if (
+    const auto page = fuii::BeginNavigationViewItem(
+                        Page::SubItems, "\ue8a5", "NavigationView Sub-Items")
+                        .Scoped()) {
+    const auto subItemNav
+      = fuii::BeginNavigationView(&sSelectedSubItem, &sCurrentSubItemPage)
+          .Scoped();
+    fuii::NavigationViewItem(SubItemPage::Foo, "\ue8a5", "Foo");
+    fuii::NavigationViewItem(SubItemPage::Bar, "\ue8a5", "Bar");
+
+    {
+      const auto content = fuii::BeginNavigationViewContent().Scoped();
+      const auto card = BeginDemoCard().Scoped();
+      switch (sSelectedSubItem) {
+        case SubItemPage::Foo:
+          fuii::Label("Selected: Foo");
+          break;
+        case SubItemPage::Bar:
+          fuii::Label("Selected: Bar");
+          break;
+        case SubItemPage::BarInner:
+          fuii::Label("Selected: BarInner");
+          break;
+      }
+      switch (sCurrentSubItemPage) {
+        case SubItemPage::Foo:
+          fuii::Label("Current: Foo");
+          break;
+        case SubItemPage::Bar:
+          fuii::Label("Current: Bar");
+          if (fuii::HyperlinkButton("BarInner")) {
+            sCurrentSubItemPage = SubItemPage::BarInner;
+          }
+          break;
+        case SubItemPage::BarInner:
+          fuii::Label("Current: BarInner");
+          break;
+      }
+    }
   }
 
 #ifdef _WIN32
