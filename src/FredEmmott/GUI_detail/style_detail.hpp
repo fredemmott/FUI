@@ -19,6 +19,7 @@ class StyleProperty;
   X(GUI::Cursor, Cursor) \
   X(GUI::Display, Display) \
   X(GUI::FlexDirection, FlexDirection) \
+  X(GUI::FlexWrap, FlexWrap) \
   X(GUI::Font, Font) \
   X(GUI::Justify, Justify) \
   X(GUI::Length, Length) \
@@ -75,6 +76,7 @@ class StyleProperty;
   X(FlexDirection, GUI::FlexDirection, Self) \
   X(FlexGrow, float, Self) \
   X(FlexShrink, float, Self) \
+  X(FlexWrap, GUI::FlexWrap, Self) \
   X(Font, GUI::Font, SelfAndDescendants) \
   X(Gap, float, Self) \
   X(Height, float, Self) \

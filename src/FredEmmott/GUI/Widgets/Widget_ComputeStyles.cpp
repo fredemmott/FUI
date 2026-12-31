@@ -26,6 +26,13 @@ constexpr auto MakeYogaValue(const auto v) {
   return v;
 }
 
+constexpr auto MakeYogaValue(const FlexWrap value) {
+  static_assert(std::to_underlying(FlexWrap::NoWrap) == YGWrapNoWrap);
+  static_assert(std::to_underlying(FlexWrap::Wrap) == YGWrapWrap);
+  static_assert(std::to_underlying(FlexWrap::WrapReverse) == YGWrapWrapReverse);
+  return std::bit_cast<YGWrap>(value);
+}
+
 constexpr auto MakeYogaValue(const Overflow overflow) {
   static_assert(std::to_underlying(Overflow::Hidden) == YGOverflowHidden);
   static_assert(std::to_underlying(Overflow::Visible) == YGOverflowVisible);
@@ -267,6 +274,7 @@ void Widget::ComputeStyles(const Style& inherited) {
   X(FlexDirection, FlexDirection)
   X(FlexGrow, FlexGrow)
   X(FlexShrink, FlexShrink)
+  X(FlexWrap, FlexWrap)
   X(Gap, Gap, YGGutterAll)
   X(Height, Height)
   X(JustifyContent, JustifyContent)

@@ -45,6 +45,12 @@ struct Length {
   float mValue {};
 };
 
+enum class FlexWrap {
+  NoWrap,
+  Wrap,
+  WrapReverse,
+};
+
 enum class PointerEvents {
   Auto,
   None,
