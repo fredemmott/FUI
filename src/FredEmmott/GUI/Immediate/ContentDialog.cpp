@@ -5,6 +5,7 @@
 #include "FredEmmott/GUI/Immediate/Label.hpp"
 #include "FredEmmott/GUI/StaticTheme/ContentDialog.hpp"
 #include "FredEmmott/GUI/Widgets/Button.hpp"
+#include "FredEmmott/GUI/Widgets/ButtonBase.hpp"
 #include "FredEmmott/GUI/Widgets/Label.hpp"
 #include "FredEmmott/GUI/Widgets/PopupWindow.hpp"
 #include "FredEmmott/GUI/assert.hpp"
@@ -37,7 +38,7 @@ struct ButtonsContext : Widgets::Context {
   static constexpr uint8_t AccentFlag = 4;
 
   struct LayoutButton {
-    Widgets::Button* mButton {nullptr};
+    Widgets::ButtonBase* mButton {nullptr};
     Widgets::Label* mLabel {nullptr};
   };
   struct LogicalButton {
@@ -59,8 +60,8 @@ struct ButtonsContext : Widgets::Context {
   LogicalButton mClose {"Close"};
 
   bool mInitialized = false;
-  Widgets::Button* mDefaultButton {};
-  Widgets::Button* mCancelButton {};
+  Widgets::ButtonBase* mDefaultButton {};
+  Widgets::ButtonBase* mCancelButton {};
 };
 thread_local ButtonsContext* tButtonsContext {nullptr};
 
@@ -305,11 +306,11 @@ BeginContentDialogButtons() {
     static const ImmutableStyle LabelStyles {
       Style().FlexGrow(1),
     };
-    it.mButton = BeginWidget<Widgets::Button>(
+    it.mButton = BeginWidget<Widgets::ButtonBase>(
       id, ContentDialogButtonClass, ButtonStyles);
     it.mLabel = ChildlessWidget<Widgets::Label>(
       ID {0}, ContentDialogLabelStyleClass, LabelStyles);
-    EndWidget<Widgets::Button>();
+    EndWidget<Widgets::ButtonBase>();
   };
   const auto spacer = [](const ID& id = ID {std::source_location::current()}) {
     static const ImmutableStyle SpacerStyle {

@@ -5,8 +5,8 @@
 
 #include <FredEmmott/GUI/StaticTheme.hpp>
 #include <FredEmmott/GUI/StaticTheme/ComboBox.hpp>
+#include <FredEmmott/GUI/Widgets/ButtonBase.hpp>
 
-#include "Button.hpp"
 #include "FontIcon.hpp"
 
 namespace FredEmmott::GUI::Immediate {
@@ -60,9 +60,9 @@ auto& ComboBoxButtonStyles() {
 ComboBoxButtonResult<&EndComboBoxButton, void> BeginComboBoxButton(
   bool* clicked,
   const ID id) {
-  using Button = Widgets::Button;
   const auto button
-    = BeginWidget<Button>(id, ComboBoxButtonStyleClass, ComboBoxButtonStyles());
+    = BeginWidget<Widgets::ButtonBase>(
+      id, ComboBoxButtonStyleClass, ComboBoxButtonStyles());
 
   if (clicked) {
     *clicked = button->ConsumeWasActivated();
@@ -89,7 +89,6 @@ ComboBoxButtonResult<&EndComboBoxButton, void> BeginComboBoxButton(
 };
 
 void EndComboBoxButton() {
-  using Button = Widgets::Button;
   EndWidget<Widget>();// inner
   EndWidget<Widget>();// container
 
@@ -111,7 +110,7 @@ void EndComboBoxButton() {
       .TranslateY(0, FasterAnimation)
       .And(Active, Style().TranslateY(2)));
 
-  EndWidget<Button>();
+  EndWidget<Widgets::ButtonBase>();
 }
 
 ComboBoxButtonResult<nullptr, bool> ComboBoxButton(

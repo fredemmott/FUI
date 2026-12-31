@@ -7,7 +7,7 @@
 
 #include "Disabled.hpp"
 #include "FredEmmott/GUI/StaticTheme/TextBox.hpp"
-#include "FredEmmott/GUI/Widgets/Button.hpp"
+#include "FredEmmott/GUI/Widgets/ButtonBase.hpp"
 #include "FredEmmott/GUI/Widgets/TextBox.hpp"
 #include "FredEmmott/GUI_detail/icu_detail/icu.hpp"
 #include "FredEmmott/utility/almost_equal.hpp"
@@ -263,13 +263,13 @@ NumberBoxResult NumberBox(float* const value, const ID id) {
   }
 
   if (!w->GetText().empty()) {
-    const auto clearButton = immediate_detail::BeginWidget<Widgets::Button>(
+    const auto clearButton = immediate_detail::BeginWidget<Widgets::ButtonBase>(
       ID {0},
       NumberBoxClearButtonStyleClass,
       DefaultTextBoxButtonStyle(),
       StyleClasses {TextBoxButtonInvisibleWhenInactiveStyleClass});
     Label("\ue894");
-    immediate_detail::EndWidget<Widgets::Button>();
+    immediate_detail::EndWidget<Widgets::ButtonBase>();
 
     if (clearButton->ConsumeWasActivated()) {
       ctx->mValue = ctx->FilterValue(std::numeric_limits<float>::quiet_NaN());
@@ -278,13 +278,14 @@ NumberBoxResult NumberBox(float* const value, const ID id) {
 
   BeginDisabled(std::isnan(ctx->mValue));
   BeginEnabled(std::isnan(ctx->mMaximum) || ctx->mValue < ctx->mMaximum);
-  const auto incrementButton = immediate_detail::BeginWidget<Widgets::Button>(
+  const auto incrementButton
+    = immediate_detail::BeginWidget<Widgets::ButtonBase>(
     ID {1},
     NumberBoxIncrementButtonStyleClass,
     DefaultTextBoxButtonStyle(),
     StyleClasses {});
   Label("\ue70e");
-  immediate_detail::EndWidget<Widgets::Button>();
+  immediate_detail::EndWidget<Widgets::ButtonBase>();
   EndEnabled();
 
   if (incrementButton->ConsumeWasActivated()) {
@@ -292,13 +293,14 @@ NumberBoxResult NumberBox(float* const value, const ID id) {
   }
 
   BeginEnabled(std::isnan(ctx->mMinimum) || ctx->mValue > ctx->mMinimum);
-  const auto decrementButton = immediate_detail::BeginWidget<Widgets::Button>(
+  const auto decrementButton
+    = immediate_detail::BeginWidget<Widgets::ButtonBase>(
     ID {2},
     NumberBoxDecrementButtonStyleClass,
     DefaultTextBoxButtonStyle(),
     StyleClasses {});
   Label("\ue70d");
-  immediate_detail::EndWidget<Widgets::Button>();
+  immediate_detail::EndWidget<Widgets::ButtonBase>();
   EndEnabled();
   EndDisabled();
 

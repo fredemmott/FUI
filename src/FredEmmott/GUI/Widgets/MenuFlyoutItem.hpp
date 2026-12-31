@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include "Button.hpp"
+#include "ButtonBase.hpp"
 #include "Focusable.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
 class Label;
 
-class MenuFlyoutItem : public Button, public ISelectionItem {
+class MenuFlyoutItem : public ButtonBase, public ISelectionItem {
  public:
   explicit MenuFlyoutItem(Window*);
   ~MenuFlyoutItem() override;

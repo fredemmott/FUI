@@ -20,23 +20,10 @@ auto& ButtonStyles() {
 }// namespace
 
 Button::Button(Window* const window)
-  : Button(
+  : ButtonBase(
       window,
       ButtonStyleClass,
-      ButtonStyles(),
-      {PseudoClasses::ExplicitMouseButtonSink}) {}
-
-Button::Button(
-  Window* const window,
-  const StyleClass primaryStyleClass,
-  const ImmutableStyle& style,
-  const StyleClasses& classes)
-  : Widget(
-      window,
-      primaryStyleClass,
-      style,
-      classes + PseudoClasses::ExplicitMouseButtonSink),
-    IInvocable(this) {}
+      ButtonStyles()) {}
 
 Button::~Button() = default;
 
@@ -48,18 +35,6 @@ ImmutableStyle Button::MakeImmutableStyle(const Style& mixin) {
           .Descendants({}, Style().PointerEvents(PointerEvents::None))
       + mixin,
   };
-}
-
-void Button::Invoke() {
-  this->MarkActivated();
-}
-
-Widget::ComputedStyleFlags Button::OnComputedStyleChange(
-  const Style& style,
-  const StateFlags state) {
-  return Widget::OnComputedStyleChange(style, state)
-    | ComputedStyleFlags::InheritableActiveState
-    | ComputedStyleFlags::InheritableHoverState;
 }
 
 }// namespace FredEmmott::GUI::Widgets

@@ -210,7 +210,7 @@ const auto& AppBarButtonContentContainerStyle() {
 }// namespace
 
 AppBarButton::AppBarButton(Window* const window)
-  : Button(window, AppBarButtonStyleClass, AppBarButtonStyle()) {
+  : ButtonBase(window, AppBarButtonStyleClass, AppBarButtonStyle()) {
   this->SetStructuralChildren({
     mBorderContainer = new Widget(
       window, AppBarButtonBorderContainerStyleClass, AppBarButtonBorderStyle()),

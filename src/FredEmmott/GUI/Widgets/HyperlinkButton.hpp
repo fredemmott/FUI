@@ -2,21 +2,14 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include "Focusable.hpp"
-#include "Widget.hpp"
+#include "ButtonBase.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
-class HyperlinkButton final : public Widget, public IInvocable {
+class HyperlinkButton final : public ButtonBase {
  public:
   explicit HyperlinkButton(Window*, const StyleClasses& classes = {});
   ~HyperlinkButton() override;
-
-  void Invoke() override;
-
- protected:
-  ComputedStyleFlags OnComputedStyleChange(const Style& style, StateFlags state)
-    override;
 };
 
 }// namespace FredEmmott::GUI::Widgets

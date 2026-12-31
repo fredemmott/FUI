@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 
-#include "Button.hpp"
+#include "ButtonBase.hpp"
 #include "Focusable.hpp"
 #include "FredEmmott/GUI_detail/selection_pill_detail/SelectionPill.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 
-class ComboBoxItem : public Button, public ISelectionItem {
+class ComboBoxItem : public ButtonBase, public ISelectionItem {
  public:
   explicit ComboBoxItem(Window*);
   ~ComboBoxItem() override;

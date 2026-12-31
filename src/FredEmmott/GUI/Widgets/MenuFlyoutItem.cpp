@@ -37,7 +37,7 @@ MenuFlyoutItem::MenuFlyoutItem(
   Window* const window,
   const ImmutableStyle& style,
   const StyleClasses& classes)
-  : Button(window, MenuFlyoutItemStyleClass, style, classes),
+  : ButtonBase(window, MenuFlyoutItemStyleClass, style, classes),
     ISelectionItem(this),
     mGlyphFont(SystemFont::ResolveGlyphFont(GlyphSize)),
     mLabel(new Label(
@@ -111,7 +111,7 @@ void MenuFlyoutItem::PaintOwnContent(
   Renderer* renderer,
   const Rect& rect,
   const Style& style) const {
-  Button::PaintOwnContent(renderer, rect, style);
+  ButtonBase::PaintOwnContent(renderer, rect, style);
 
   if (!IsGlyphVisible() || GetDisplayGlyph().empty()) {
     return;

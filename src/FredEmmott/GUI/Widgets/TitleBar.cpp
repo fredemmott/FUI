@@ -5,7 +5,7 @@
 
 #include <felly/numeric_cast.hpp>
 
-#include "Button.hpp"
+#include "ButtonBase.hpp"
 #include "FredEmmott/GUI/IconProvider.hpp"
 #include "FredEmmott/GUI/StaticTheme/TitleBar.hpp"
 #include "FredEmmott/utility/almost_equal.hpp"
@@ -34,9 +34,9 @@ constexpr std::string_view MaximizeGlyph = "\ue922";
 constexpr std::string_view RestoreGlyph = "\ue923";
 constexpr std::string_view CloseGlyph = "\ue8bb";
 
-class TitleBarIconButton : public Button {
+class TitleBarIconButton : public ButtonBase {
  public:
-  using Button::Button;
+  using ButtonBase::ButtonBase;
   ~TitleBarIconButton() override = default;
 
  protected:
@@ -197,17 +197,17 @@ TitleBar::TitleBar(Window* const window)
   this->SetLeftWidgets({});
 
   chromeButtons->SetStructuralChildren({
-    mMinimizeButton = new Button(
+    mMinimizeButton = new ButtonBase(
       window,
       TitleBarMinimizeButtonStyleClass,
       WindowMinimizeMaximizeButtonStyle(),
       {}),
-    mMaximizeButton = new Button(
+    mMaximizeButton = new ButtonBase(
       window,
       TitleBarMaximizeButtonStyleClass,
       WindowMinimizeMaximizeButtonStyle(),
       {}),
-    mCloseButton = new Button(
+    mCloseButton = new ButtonBase(
       window, TitleBarCloseButtonStyleClass, WindowCloseButtonStyle(), {}),
   });
   mMinimizeButton->SetStructuralChildren({

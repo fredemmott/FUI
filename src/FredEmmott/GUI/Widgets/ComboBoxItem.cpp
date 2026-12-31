@@ -82,7 +82,7 @@ auto& ComboBoxItemStyles() {
 }// namespace
 
 ComboBoxItem::ComboBoxItem(Window* const window)
-  : Button(window, ComboBoxItemButtonStyleClass, ComboBoxItemStyles()),
+  : ButtonBase(window, ComboBoxItemButtonStyleClass, ComboBoxItemStyles()),
     ISelectionItem(this) {
   using namespace StaticTheme::ComboBox;
   mSelectionPill.SetSelectedPressedAnimation(
@@ -92,7 +92,7 @@ ComboBoxItem::ComboBoxItem(Window* const window)
 ComboBoxItem::~ComboBoxItem() = default;
 
 void ComboBoxItem::Tick(const std::chrono::steady_clock::time_point& now) {
-  Button::Tick(now);
+  ButtonBase::Tick(now);
   mSelectionPill.Tick(now);
 
   if (
@@ -107,7 +107,7 @@ void ComboBoxItem::PaintOwnContent(
   const Style& style) const {
   using namespace StaticTheme::ComboBox;
 
-  Button::PaintOwnContent(renderer, rect, style);
+  ButtonBase::PaintOwnContent(renderer, rect, style);
 
   const Rect pillRect {
     rect.GetTopLeft(),
@@ -131,11 +131,11 @@ Widget::EventHandlerResult ComboBoxItem::OnMouseButtonPress(
   if (IsChecked()) {
     mSelectionPill.Transition(SelectionPill::State::SelectedPressed);
   }
-  return Button::OnMouseButtonPress(e);
+  return ButtonBase::OnMouseButtonPress(e);
 }
 
 void ComboBoxItem::OnMouseEnter(const MouseEvent& e) {
-  Button::OnMouseEnter(e);
+  ButtonBase::OnMouseEnter(e);
   if (
     mSelectionPill.GetState() == SelectionPill::State::SelectedReleased
     && (e.mButtons == MouseButton::Left)) {
@@ -145,14 +145,14 @@ void ComboBoxItem::OnMouseEnter(const MouseEvent& e) {
 }
 
 void ComboBoxItem::OnMouseLeave(const MouseEvent& e) {
-  Button::OnMouseLeave(e);
+  ButtonBase::OnMouseLeave(e);
   if (mSelectionPill.GetState() == SelectionPill::State::SelectedPressed) {
     mSelectionPill.Transition(SelectionPill::State::SelectedReleased);
   }
 }
 
 FrameRateRequirement ComboBoxItem::GetFrameRateRequirement() const noexcept {
-  return Button::GetFrameRateRequirement()
+  return ButtonBase::GetFrameRateRequirement()
     + mSelectionPill.GetFrameRateRequirement();
 }
 

@@ -4,7 +4,7 @@
 #include "TextBox.hpp"
 
 #include "FredEmmott/GUI/StaticTheme/TextBox.hpp"
-#include "FredEmmott/GUI/Widgets/Button.hpp"
+#include "FredEmmott/GUI/Widgets/ButtonBase.hpp"
 #include "Label.hpp"
 
 namespace FredEmmott::GUI::Immediate {
@@ -29,13 +29,13 @@ TextBoxResult TextBox(std::string* text, const ID id) {
   });
 
   if (!w->GetText().empty()) {
-    const auto clearButton = immediate_detail::BeginWidget<Widgets::Button>(
+    const auto clearButton = immediate_detail::BeginWidget<Widgets::ButtonBase>(
       ID {0},
       TextBoxClearButtonStyleClass,
       DefaultTextBoxButtonStyle(),
       StyleClasses {TextBoxButtonInvisibleWhenInactiveStyleClass});
     Label("\ue894");
-    immediate_detail::EndWidget<Widgets::Button>();
+    immediate_detail::EndWidget<Widgets::ButtonBase>();
 
     if (clearButton->ConsumeWasActivated()) {
       *text = {};

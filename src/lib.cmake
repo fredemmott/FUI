@@ -25,6 +25,8 @@ add_library(
   FredEmmott/GUI/Immediate/AppBarToggleButton.cpp FredEmmott/GUI/Immediate/AppBarToggleButton.hpp
   FredEmmott/GUI/Immediate/Button.cpp
   FredEmmott/GUI/Immediate/Button.hpp
+  FredEmmott/GUI/Immediate/ButtonBase.cpp
+  FredEmmott/GUI/Immediate/ButtonBase.hpp
   FredEmmott/GUI/Immediate/Card.hpp
   FredEmmott/GUI/Immediate/CheckBox.cpp FredEmmott/GUI/Immediate/CheckBox.hpp
   FredEmmott/GUI/Immediate/ComboBox.cpp FredEmmott/GUI/Immediate/ComboBox.hpp
@@ -124,6 +126,7 @@ add_library(
   FredEmmott/GUI/Widgets/AppBarButton.hpp
   FredEmmott/GUI/Widgets/AppBarSeparator.cpp FredEmmott/GUI/Widgets/AppBarSeparator.hpp
   FredEmmott/GUI/Widgets/AppBarToggleButton.cpp FredEmmott/GUI/Widgets/AppBarToggleButton.hpp
+  FredEmmott/GUI/Widgets/ButtonBase.cpp FredEmmott/GUI/Widgets/ButtonBase.hpp
   FredEmmott/GUI/Widgets/Button.cpp FredEmmott/GUI/Widgets/Button.hpp
   FredEmmott/GUI/Widgets/Card.cpp FredEmmott/GUI/Widgets/Card.hpp
   FredEmmott/GUI/Widgets/CommandBarLabelPosition.hpp

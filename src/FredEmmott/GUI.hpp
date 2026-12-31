@@ -6,6 +6,7 @@
 #include <FredEmmott/GUI/Immediate/AppBarSeparator.hpp>
 #include <FredEmmott/GUI/Immediate/AppBarToggleButton.hpp>
 #include <FredEmmott/GUI/Immediate/Button.hpp>
+#include <FredEmmott/GUI/Immediate/ButtonBase.hpp>
 #include <FredEmmott/GUI/Immediate/Card.hpp>
 #include <FredEmmott/GUI/Immediate/CheckBox.hpp>
 #include <FredEmmott/GUI/Immediate/ComboBox.hpp>

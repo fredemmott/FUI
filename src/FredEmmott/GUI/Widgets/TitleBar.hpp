@@ -6,7 +6,7 @@
 
 namespace FredEmmott::GUI::Widgets {
 
-class Button;
+class ButtonBase;
 class Label;
 
 class TitleBar final : public Widget {
@@ -55,11 +55,11 @@ class TitleBar final : public Widget {
   Widget* mContent {};
 
   // On Win32, clicking this should trigger the restore/min/max dropdown
-  Button* mIconButton {};
+  ButtonBase* mIconButton {};
 
-  Button* mMinimizeButton {};
-  Button* mMaximizeButton {};
-  Button* mCloseButton {};
+  ButtonBase* mMinimizeButton {};
+  ButtonBase* mMaximizeButton {};
+  ButtonBase* mCloseButton {};
 
   Label* mMaximizeLabel {};
 

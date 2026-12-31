@@ -4,13 +4,13 @@
 
 #include <string_view>
 
-#include "Button.hpp"
+#include "ButtonBase.hpp"
 #include "CommandBarLabelPosition.hpp"
 
 namespace FredEmmott::GUI::Widgets {
 class Label;
 
-class AppBarButton : public Button {
+class AppBarButton : public ButtonBase {
  public:
   explicit AppBarButton(Window*);
   ~AppBarButton() override;

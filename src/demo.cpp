@@ -110,6 +110,11 @@ static void demo_display() {
                      {"\ueb51"},
                    })
       .Caption("FontIcon({HeartFill, Heart})");
+
+    const auto button = fuii::BeginButtonBase().Scoped();
+    if (button) {
+      std::println(stderr, "Heart icon clicked");
+    }
     fuii::FontIcon("\ueb51").Display().Caption("FontIcon(Heart).Display()");
   }
 
